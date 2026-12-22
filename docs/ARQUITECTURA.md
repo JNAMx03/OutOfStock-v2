@@ -3,23 +3,32 @@
 > Estado actual del código y arquitectura objetivo. Ver también [VISION.md](VISION.md) y [ROADMAP.md](ROADMAP.md).
 > Lo que se aprendió de la v1 (problemas de diseño) está en [v1/ARQUITECTURA.md](v1/ARQUITECTURA.md).
 
-## 1. Estado actual (2026-12-21, Fase 0)
+## 1. Estado actual (2026-12-22, Fase 1 en curso)
 
-Esqueleto listo, sin backend todavía.
+Cuentas, negocios y permisos sobre Supabase. Todavía no hay productos ni ventas.
 
 | Pieza | Versión / estado |
 |---|---|
 | UI | Ionic 9 + Vue 3.5 (`<script setup>`) |
-| Estado | Pinia 4 (aún sin stores) |
-| Rutas | `@ionic/vue-router` + vue-router 5; una página temporal (`HomePage.vue`) |
+| Estado | Pinia 4; `stores/session.ts` (usuario, negocio, permisos) |
+| Rutas | `@ionic/vue-router` + vue-router 5; páginas de cuenta e inicio provisional |
 | Lenguaje | TypeScript 6, modo estricto (incluye `noUncheckedIndexedAccess`) |
 | Build | Vite 8 (Rolldown); quita `console.log/info/debug` en producción |
 | PWA | `vite-plugin-pwa` 2: la app se guarda para abrir sin internet |
-| Pruebas | Vitest 5 + jsdom; 33 pruebas de `src/models/` traídas de la v1 |
+| Pruebas | Vitest 5: funciones y sesión (jsdom), reglas de la base (PGlite) |
 | Calidad | ESLint 10 (flat config) + `vue-tsc`; GitHub Actions corre lint, pruebas y build |
-| Backend | Ninguno aún → Supabase en la Fase 1 |
+| Backend | Supabase: Auth + Postgres con RLS |
 
 `src/models/` (Product, Sale, Client) viene de la v1 con sus pruebas: sirve como base de las funciones de cálculo, pero sus tipos siguen el modelo viejo (un solo `stock` editable, una unidad por producto). Se adaptan al modelo nuevo en las Fases 2–4.
+
+### Cuentas y sesión
+
+1. **Registro:** nombre, correo, clave y si crea un negocio o trae un código. Esa elección se guarda en los datos del usuario hasta que confirme el correo.
+2. **Enlace del correo:** vuelve a la app con la sesión, `/bienvenida` completa la elección y pasa al inicio. Si el código falla, muestra el formulario.
+3. **Abrir la app:** usa la copia guardada en el celular al instante y verifica en segundo plano. Sin internet sigue funcionando, aunque la sesión haya vencido.
+4. **Permisos:** se vuelven a leer al abrir, al volver a la app y al recuperar la conexión. La copia local solo decide qué se muestra; los datos los protege la base.
+
+`router/access.ts` decide a qué página puede entrar cada estado: `guest`, `unknown`, `no-business`, `disabled` o `member`. Una página sin `meta.access` exige `member`.
 
 ## 2. Arquitectura objetivo
 

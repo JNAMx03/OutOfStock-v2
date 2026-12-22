@@ -5,6 +5,27 @@
 
 ---
 
+## 2026-12-22 — Fase 1: registro, login y sesión
+
+**Qué se hizo**
+- Cliente de Supabase, con los tipos generados desde la base real (`database.types.ts`).
+- Pantallas: iniciar sesión, crear cuenta, recuperar y cambiar contraseña, bienvenida (crear negocio o usar código) e inicio provisional.
+- Sesión guardada: la app abre sin internet, incluso con la sesión vencida, y la renueva al volver la conexión.
+- Páginas protegidas según la sesión. Si el dueño desactiva a un vendedor, la app lo saca al volver a consultar; si lo reactiva, entra solo.
+- Errores en español, sin mensajes técnicos.
+- 26 pruebas nuevas (74 en total).
+
+**Cómo se comprobó:** en el navegador, a tamaño de celular, contra un Supabase simulado en memoria: registro, enlace de confirmación, clave incorrecta, recuperar clave, código malo y bueno, desactivar, reactivar, sin conexión y enlace vencido. **Falta** probarlo contra el proyecto real.
+
+**Decisiones**
+- Enlaces con flujo `implicit` y no `pkce`: el correo suele abrirse en otro navegador, y `pkce` solo funciona en el mismo.
+- "Salir" cierra solo ese celular y funciona sin internet.
+- Un vendedor desactivado solo puede volver con un código o si el dueño lo reactiva.
+
+**Pendiente:** el servicio de correo incluido en Supabase es solo para pruebas (2 correos por hora, y solo a miembros del equipo del proyecto); para los vendedores hará falta un correo propio (SMTP).
+
+---
+
 ## 2026-12-22 — Fase 1: proyecto Supabase, tablas base y permisos
 
 Rama `fase-1-supabase`.
