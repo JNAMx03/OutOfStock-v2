@@ -1,0 +1,68 @@
+# Roadmap — OutOfStock v2
+
+> Fases para pasar de esqueleto a herramienta real del negocio, y luego a producto.
+> Marcar `[x]` al completar. Ver [VISION.md](VISION.md), [ARQUITECTURA.md](ARQUITECTURA.md) y [BITACORA.md](BITACORA.md) (qué se hizo y por qué).
+> La Fase 0 de la v1 (limpieza) está en [v1/ROADMAP.md](v1/ROADMAP.md).
+>
+> Forma de trabajo: cada fase empieza discutiendo sus pasos y decisiones con el dueño; cada paso es un commit y queda registrado en la bitácora. Desde la Fase 1, una rama por fase.
+
+## Fase 0 — Esqueleto *(directo en `main`, repo nuevo)*
+- [x] Cerrar la v1: etiqueta `v1-final`, repo renombrado a `OutOfStock-v1` y archivado, carpetas separadas
+- [x] Proyecto nuevo: Ionic 9 + Vue 3.5 + Pinia 4 + TS 6 estricto + Vite 8 + PWA, sin AWS
+- [x] Calidad: ESLint 10, `vue-tsc`, Vitest 5; modelos de la v1 con sus 33 pruebas
+- [x] Documentos adaptados a la v2, `CLAUDE.md`, README, `.env.example`
+- [x] GitHub Actions: lint + pruebas + build en cada push y pull request
+- [ ] Íconos reales de la app (192×192 y 512×512; hoy son de 64×64 y no sirven para instalar)
+
+## Fase 1 — Supabase, cuentas y roles *(1–2 semanas)*
+- [ ] Crear proyecto en Supabase (guía paso a paso) y `.env.local`
+- [ ] Cliente único `src/services/supabase.ts`
+- [ ] Migraciones SQL del esquema en `supabase/migrations/` (ver modelo en ARQUITECTURA.md)
+- [ ] Políticas RLS por `business_id` y rol
+- [ ] Login / registro / recuperar contraseña con Supabase Auth; el registro crea el negocio y deja al usuario como `owner`
+- [ ] Guard de rutas por sesión y rol (rol leído de `members`)
+- [ ] El dueño crea cuentas de vendedor
+- [ ] Respaldo de la base (`supabase db dump`)
+- [ ] Borrar los recursos de AWS que quedaron de la v1 (DynamoDB, Pinpoint, identity pool)
+
+## Fase 2 — Inventario con presentaciones *(1–2 semanas)*
+- [ ] Producto base + presentaciones (Unidad, Six, Canasta, Paca) con factor de conversión y precio
+- [ ] Registrar compra al proveedor por canasta/paca → entra en unidades
+- [ ] Ajustes, mermas y conteo físico (la diferencia se guarda como movimiento)
+- [ ] Stock calculado de movimientos; alerta de stock bajo
+- [ ] Historial de movimientos por producto
+
+## Fase 3 — Venta rápida offline *(2 semanas)*
+- [ ] Pantalla de venta tipo POS: cuadrícula de productos/presentaciones, + / −, total grande
+- [ ] Cliente opcional; obligatorio solo si el pago es fiado
+- [ ] Métodos de pago: efectivo (con cambio), transferencia, fiado
+- [ ] Outbox en IndexedDB + sincronización automática + indicador "pendientes por sincronizar"
+- [ ] Anulación de venta con movimiento inverso
+- [ ] Probar: 2 celulares vendiendo en modo avión y luego sincronizando
+
+## Fase 4 — Fiados y caja *(1–2 semanas)*
+- [ ] Clientes como entidad real (crear, buscar, editar)
+- [ ] Saldo por cliente, abonos, historial; alerta de fiados vencidos
+- [ ] Abrir caja con base; cerrar contando efectivo; esperado vs. contado; diferencia
+- [ ] Cierre separado por efectivo / transferencia y por vendedor
+
+## Fase 5 — Ganancias y reportes *(1 semana)*
+- [ ] Ventas, costo y utilidad por día / semana / mes
+- [ ] Productos más vendidos y de mayor margen
+- [ ] Resumen diario para el dueño (pantalla de inicio)
+- [ ] Exportar a CSV
+
+## Fase 6 — Uso real *(2–4 semanas)*
+- [ ] Publicar la PWA (hosting) e instalarla en los celulares del negocio
+- [ ] Usar la app en el negocio todos los días
+- [ ] Anotar fallas y fricciones en una lista y corregir
+- [ ] Medir: tiempo por venta, diferencias de caja, diferencias en conteos
+
+## Fase 7 — Producto *(futuro)*
+- [ ] Registro autoservicio de otros negocios (multi-negocio ya soportado por el modelo)
+- [ ] Varias tiendas y transferencias entre tiendas
+- [ ] App nativa con Capacitor (escáner de código de barras, impresora de recibos)
+- [ ] Envases retornables, proveedores, cuentas por pagar
+- [ ] Facturación electrónica si la normativa local lo exige
+- [ ] Landing page, planes, soporte; decidir licencia
+- [ ] Portafolio: README con capturas, demo, diagrama de arquitectura

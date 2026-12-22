@@ -1,0 +1,58 @@
+# Bitácora — OutOfStock v2
+
+> Registro de cada paso: qué cambió, por qué y qué se decidió. Lo más reciente va arriba.
+> El historial completo de la v1 (incluida su Fase 0 de limpieza) está en [v1/BITACORA.md](v1/BITACORA.md).
+
+---
+
+## 2026-12-21 — Fase 0: esqueleto de la v2
+
+**Qué se hizo**
+- Proyecto nuevo, sin nada de AWS: Ionic 9.1, Vue 3.5, vue-router 5, Pinia 4, Vite 8.4 (Rolldown), `vite-plugin-pwa` 2, Vitest 5, ESLint 10, TypeScript 6.0, `vue-tsc` 3. Node 24.
+- TypeScript estricto en dos configuraciones: `tsconfig.app.json` (app + pruebas) y `tsconfig.node.json` (archivos de configuración). Además de `strict`, se activó `noUncheckedIndexedAccess` (obliga a revisar si un elemento de una lista existe antes de usarlo) y `noUnusedLocals/Parameters`.
+- ESLint en formato nuevo (`eslint.config.js`) con las reglas de Vue + TypeScript.
+- PWA: manifiesto en español; el service worker guarda la app para abrir sin internet. **No** se cachean llamadas al backend: los datos offline los manejará la app en IndexedDB (Fase 3).
+- Build: se quitan `console.log/info/debug` en producción y se conservan `warn/error`. En Vite 8 la opción vieja (`esbuild.pure`) ya no existe en los tipos; ahora es `build.rolldownOptions.treeshake.manualPureFunctions`. Verificado: 0 `console.log` en `dist/`.
+- Archivos: solo se agrupa el núcleo de Vue (`vue-core`). Ionic se deja que se divida solo, porque agruparlo en un archivo subía la carga inicial (~280 → ~261 KB comprimidos al no agruparlo).
+- Una página temporal (`HomePage.vue`) para comprobar que todo funciona; se reemplaza en la Fase 1.
+- Carpetas `db/`, `sync/`, `services/`, `stores/`, `components/` con una nota de qué irá en cada una.
+- GitHub Actions (`.github/workflows/ci.yml`): en cada push a `main` y en cada pull request corre lint, chequeo de tipos, pruebas y build.
+- Documentos: VISION, ARQUITECTURA y ROADMAP adaptados a la v2; los de la v1 copiados tal cual en `docs/v1/` como historial (la bitácora de la Fase 0 de la v1 no está en GitHub, solo aquí y en la rama local).
+
+**Qué se reutilizó de la v1** (de la rama local `fase-0-limpieza`)
+- `src/models/` Product, Sale, Client + sus 33 pruebas. Dos ajustes para el TypeScript más estricto: `createSaleItemFromProduct` ya no recibe `any` sino `Pick<Product, ...>`, y `generateSaleNumber` revisa que el número exista antes de usarlo.
+- Tema de colores (`src/theme/variables.css`), `index.html` en español, favicon e íconos.
+- Configuración de PWA y de división del build.
+
+**Decisiones**
+- **TypeScript 6.0 y no 7.** TS 7 (la versión reescrita en Go) ya salió, pero las reglas de lint para TypeScript (`typescript-eslint`) todavía solo soportan hasta 6.0. Se sube cuando lo soporten.
+- **Capacitor (app nativa) no se instala todavía**: primero PWA (D6). Se agrega cuando haga falta escáner o impresora.
+- **Sin licencia por ahora** (D8): el código se puede ver pero no reutilizar sin permiso.
+- Variable de la llave pública: `VITE_SUPABASE_PUBLISHABLE_KEY` (Supabase ahora la llama *publishable key*; antes *anon key*).
+
+**Pendientes / avisos**
+- Los íconos `icon-192.png` e `icon-512.png` miden en realidad 64×64 (igual que en la v1). Para que Android ofrezca instalar la app bien hacen falta íconos reales. Queda en el ROADMAP.
+- `npm audit` muestra 4 avisos moderados en `glob`/`minimatch`, dependencias de `workbox-build` (usado por `vite-plugin-pwa`). Solo corren **al compilar**, no van dentro de la app; la "solución" automática bajaría `vite-plugin-pwa` a una versión vieja. Se revisa cuando salga una versión nueva de Workbox.
+
+**Cómo revisar**
+```powershell
+npm install
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm run preview   # abrir http://localhost:4173
+```
+
+---
+
+## 2026-12-21 — Cierre de la v1
+
+**Contexto:** el login de la v1 dejó de funcionar porque el *user pool* de AWS Cognito ya no existe. Como casi todo lo que hay bajo las pantallas se iba a reemplazar de todos modos (datos de prueba, Amplify), se decidió empezar una v2 limpia en un repo nuevo (D7).
+
+**Qué se hizo**
+- El dueño pidió que el repo de la v1 quedara **exactamente como estaba**: la rama `fase-0-limpieza` **no** se unió a `main`.
+- Etiqueta `v1-final` en el último commit de `main` (`6d86303`).
+- La rama `fase-0-limpieza` se borró de GitHub (su pull request #1 se cerró sin unirse); sigue en la copia local de la v1 con sus 14 commits.
+- Carpetas: `D:\Projects\OutOfStock\OutOfStock-v1\` (la v1, en `main`) y `D:\Projects\OutOfStock\OutOfStock-v2\` (este proyecto).
+- GitHub: el repo se renombró a `JNAMx03/OutOfStock-v1`, con descripción "Versión 1 (congelada)", y se **archivó** (solo lectura). Se creó `JNAMx03/OutOfStock-v2` (público).

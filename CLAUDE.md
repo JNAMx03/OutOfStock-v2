@@ -1,0 +1,45 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project
+
+OutOfStock v2: inventory / fast sales / credit ("fiados") / daily cash app for the owner's small beer shop (owner + 1–3 sellers, counter sales, phones with unstable internet). Built with **Ionic 9 + Vue 3.5 (`<script setup>`) + TypeScript 6 (strict) + Pinia 4 + Vite 8**, shipped as a PWA. Backend will be **Supabase** (Postgres + Auth + RLS) from Fase 1; there is no backend code yet. v1 (Amplify, mock data) is archived at `JNAMx03/OutOfStock-v1` and in the sibling folder `../OutOfStock-v1` — reference only, never modify it.
+
+Code comments, UI text, docs and commit messages are in **Spanish** — keep that convention.
+
+**Read `docs/` before planning work:** [VISION.md](docs/VISION.md) (purpose, MVP, decisions D1–D8), [ARQUITECTURA.md](docs/ARQUITECTURA.md) (current state, target offline-first ledger architecture, data model, Supabase plan), [ROADMAP.md](docs/ROADMAP.md) (phases with checkboxes — tick them as work lands), [BITACORA.md](docs/BITACORA.md) (change log, newest on top: add an entry for every step — what changed, why, decisions). `docs/v1/` is frozen history; don't edit it.
+
+**Work style the owner asked for:** ask and discuss decisions before acting; explain every step clearly in Spanish; one commit per roadmap step; a branch per phase from Fase 1 on; keep the docs updated. Prefer simple, offline-safe solutions over "big store" features.
+
+## Commands
+
+```powershell
+npm run dev          # Vite dev server, port 5173, reachable from LAN
+npm run build        # vue-tsc -b, then vite build -> dist/
+npm run preview      # serve the production build (port 4173)
+npm run typecheck    # vue-tsc -b only
+npm run lint         # eslint . (flat config: eslint.config.js)
+npm test             # vitest run (tests/unit/**/*.spec.ts)
+npm run test:watch   # vitest watch; one file: npx vitest run tests/unit/models/sale.spec.ts
+```
+
+CI (`.github/workflows/ci.yml`) runs lint, typecheck, tests and build on every push to `main` and every PR.
+
+## Architecture
+
+Target (see ARQUITECTURA.md): offline-first. Every write (sale, purchase, adjustment, payment, cash close) is a new record with a client-generated UUID, stored first in IndexedDB (outbox) and synced with idempotent upserts. **Stock = sum of `stock_movements`**, never an editable number. Every table carries `business_id`.
+
+Folders: `src/models/` pure types + functions (with tests) · `src/db/` IndexedDB + outbox (Fase 3) · `src/sync/` sync engine (Fase 3) · `src/services/` the only code that talks to Supabase (Fase 1) · `src/stores/` Pinia setup stores (read from db/, write via outbox) · `src/views/`, `src/components/`, `src/router/`, `src/theme/`.
+
+`src/models/` (Product, Sale, Client) was carried over from v1 with its 33 tests; its types still follow the old model (single editable stock, one unit per product) and will be reshaped in Fases 2–4.
+
+Notes:
+- Path alias `@` → `src/` (in vite.config.ts, vitest.config.ts and tsconfig.app.json).
+- TS is strict with `noUncheckedIndexedAccess` and `verbatimModuleSyntax` (use `import type` for types).
+- Vitest has its own `vitest.config.ts` — don't add a `test` block to `vite.config.ts`.
+- Pages are lazy-loaded via `() => import(...)` in the router so each gets its own chunk.
+- Production build strips `console.log/info/debug` via `build.rolldownOptions.treeshake.manualPureFunctions`; `console.warn/error` are kept.
+- The service worker caches only the app shell; don't add Workbox runtime caching for Supabase — offline data belongs in IndexedDB.
+- Env vars: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` in `.env.local` (gitignored; template in `.env.example`). Never put the Supabase secret/service_role key in the app, the repo or chat.
+- Pinned on purpose: TypeScript `~6.0` (typescript-eslint doesn't support TS 7 yet).
