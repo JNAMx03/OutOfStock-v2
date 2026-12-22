@@ -52,14 +52,15 @@ export default defineConfig({
         manualPureFunctions: ['console.log', 'console.info', 'console.debug'],
       },
       output: {
-        // Se agrupa el núcleo de Vue en un archivo con nombre fijo para que el
-        // navegador lo guarde entre versiones. El código propio se divide solo,
+        // El núcleo de Vue y Supabase van en archivos con nombre fijo para que el
+        // navegador los guarde entre versiones. El código propio se divide solo,
         // por página, según los import() del router.
         // Ionic NO se agrupa a propósito: así carga aparte los componentes que no
         // se usan al inicio (agruparlo subía la carga inicial ~20 KB comprimidos).
         manualChunks(id: string) {
           if (!id.includes('/node_modules/')) return undefined;
           if (/\/node_modules\/(vue|@vue|vue-router|pinia)\//.test(id)) return 'vue-core';
+          if (id.includes('/node_modules/@supabase/')) return 'supabase';
           return undefined;
         },
       },

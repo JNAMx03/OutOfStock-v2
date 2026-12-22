@@ -5,6 +5,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest';
+import { PERMISSIONS } from '../../src/models/Permission';
 
 const DUENO = '00000000-0000-4000-8000-000000000001';
 const VENDEDOR = '00000000-0000-4000-8000-000000000002';
@@ -106,6 +107,12 @@ describe('permisos del vendedor', () => {
     await como(DUENO, `update public.members set permissions = '{costs.view}' where user_id = $1`, [VENDEDOR]);
     expect(await puede(VENDEDOR, 'costs.view')).toBe(true);
     expect(await puede(VENDEDOR, 'sales.create')).toBe(false);
+  });
+
+  test('la app y la base conocen los mismos permisos', async () => {
+    const { rows } = await db.query<{ def: string }>(`select prosrc as def from pg_proc where proname = 'permisos_validos'`);
+    const enBase = [...(rows[0]?.def ?? '').matchAll(/'([a-z]+\.[a-z]+)'/g)].map((m) => m[1]);
+    expect(enBase.sort()).toEqual(Object.keys(PERMISSIONS).sort());
   });
 
   test('rechaza permisos que no existen', async () => {
