@@ -23,7 +23,12 @@ Rama `fase-1-supabase`.
 - Los costos irán en tablas aparte, porque RLS protege filas y no columnas.
 - No se conectó Supabase con GitHub: las migraciones se suben con la CLI.
 
-**Pendiente:** aplicar la migración en la nube, anotar la región del proyecto y confirmar si los vendedores nuevos pueden fiar desde el inicio (hoy no).
+**Aplicada en la nube**
+- El dueño corrió `npx supabase@latest db push --remote`. El primer intento falló sin cambiar nada: la CLI 3 apunta a una base local si no se le pasa `--remote`.
+- Comprobado desde afuera con la llave pública y sin sesión: las 4 tablas y las 3 funciones existen y responden "permission denied".
+- Región del proyecto: `us-west-2` (Oregón). No es la más cercana, pero la app guarda primero en el celular, así que no frena las ventas. Cambiarla exige crear otro proyecto.
+
+**Por defecto:** un vendedor nuevo no puede fiar; el dueño le añade `sales.credit`.
 
 ---
 

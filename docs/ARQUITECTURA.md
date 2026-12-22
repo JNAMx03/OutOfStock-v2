@@ -104,7 +104,7 @@ Precaución del plan gratuito: el proyecto se pausa tras ~1 semana sin actividad
 ### Plan de conexión a Supabase (Fase 1)
 
 1. **Proyecto Supabase** (lo crea el dueño en supabase.com, con guía): región cercana; guardar la contraseña de la base en un lugar seguro. Copiar `Project URL` y la **llave pública** (publishable, antes "anon") a `.env.local` como `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` (plantilla en `.env.example`). La llave pública es segura en el navegador porque la protección la dan las políticas RLS. La llave **secreta / service_role nunca** va al front, al repo ni al chat.
-2. **Esquema versionado** en `supabase/migrations/*.sql` (Supabase CLI: `npx supabase init`, `npx supabase db push`). Nada de crear tablas a mano en el panel sin migración.
+2. **Esquema versionado** en `supabase/migrations/*.sql` (Supabase CLI: `npx supabase init`, `npx supabase@latest db push --remote`). Nada de crear tablas a mano en el panel sin migración.
 3. **RLS en todas las tablas**: un usuario solo ve filas cuyo `business_id` está en sus `members`; escrituras de dueño vs. vendedor según rol. Funciones SQL `private.es_miembro`, `private.es_dueno` y `private.tiene_permiso` para no repetir reglas.
 4. **Auth**: Supabase Auth con email + contraseña (y confirmación por email). Tras registrarse y confirmar el correo, la app llama a `create_business`, que crea el `business`, la `store` por defecto y el `member` con rol `owner`. Quien tiene un código llama a `redeem_invitation`.
 5. **Front**: un solo cliente en `src/services/supabase.ts` (`@supabase/supabase-js`). El rol sale de `members`.

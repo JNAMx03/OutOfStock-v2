@@ -19,7 +19,7 @@
 - [ ] Cliente único `src/services/supabase.ts`
 - [x] Migración SQL: negocios, tiendas, miembros con permisos e invitaciones
 - [x] Políticas RLS por `business_id`, rol y permiso, con pruebas
-- [ ] Aplicar la migración en la nube (`supabase db push`)
+- [x] Aplicar la migración en la nube (`supabase db push --remote`)
 - [ ] Login / registro / recuperar contraseña con Supabase Auth; el registro crea el negocio y deja al usuario como `owner`
 - [ ] Guard de rutas por sesión y rol (rol leído de `members`)
 - [ ] El dueño crea cuentas de vendedor (función del servidor)

@@ -7,4 +7,4 @@ Base de datos del proyecto, como código.
 
 Las reglas se prueban sin internet ni Docker en `tests/db/` (`npm test`).
 
-Aplicar las migraciones pendientes a la nube: `npx supabase db push`.
+Aplicar las migraciones pendientes a la nube: `npx supabase@latest db push --remote` (sin `--remote`, la CLI busca una base local).
