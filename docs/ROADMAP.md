@@ -15,13 +15,16 @@
 - [ ] Íconos reales de la app (192×192 y 512×512; hoy son de 64×64 y no sirven para instalar)
 
 ## Fase 1 — Supabase, cuentas y roles *(1–2 semanas)*
-- [ ] Crear proyecto en Supabase (guía paso a paso) y `.env.local`
+- [x] Crear proyecto en Supabase (guía paso a paso) y `.env.local`
 - [ ] Cliente único `src/services/supabase.ts`
-- [ ] Migraciones SQL del esquema en `supabase/migrations/` (ver modelo en ARQUITECTURA.md)
-- [ ] Políticas RLS por `business_id` y rol
+- [x] Migración SQL: negocios, tiendas, miembros con permisos e invitaciones
+- [x] Políticas RLS por `business_id`, rol y permiso, con pruebas
+- [ ] Aplicar la migración en la nube (`supabase db push`)
 - [ ] Login / registro / recuperar contraseña con Supabase Auth; el registro crea el negocio y deja al usuario como `owner`
 - [ ] Guard de rutas por sesión y rol (rol leído de `members`)
-- [ ] El dueño crea cuentas de vendedor
+- [ ] El dueño crea cuentas de vendedor (función del servidor)
+- [ ] Código de invitación: generarlo, compartirlo y usarlo
+- [ ] Pantalla de vendedores: añadir o quitar permisos, desactivar
 - [ ] Respaldo de la base (`supabase db dump`)
 - [ ] Borrar los recursos de AWS que quedaron de la v1 (DynamoDB, Pinpoint, identity pool)
 

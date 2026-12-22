@@ -5,6 +5,28 @@
 
 ---
 
+## 2026-12-22 — Fase 1: proyecto Supabase, tablas base y permisos
+
+Rama `fase-1-supabase`.
+
+**Qué se hizo**
+- El dueño creó el proyecto `OutOfStock-v2` en Supabase (plan gratis), en una cuenta aparte porque la suya ya tenía los 2 proyectos activos que permite el plan. Se evaluó Neon: queda como plan B. Conexión comprobada con la llave pública.
+- Primera migración: `businesses`, `stores`, `members` e `invitations`, con RLS en todas.
+- Tres operaciones: `create_business` (negocio + tienda + dueño, todo o nada), `create_invitation` y `redeem_invitation`.
+- 15 pruebas nuevas en `tests/db/`: corren la migración real en un Postgres en memoria (PGlite) e intentan saltarse las reglas. No necesitan Docker ni internet, y también corren en GitHub Actions. Se rompieron tres reglas a propósito y las pruebas lo detectaron.
+
+**Decisiones**
+- Vendedores: cuenta creada por el dueño **y** código de invitación (D9).
+- Permisos por vendedor, editables por el dueño (D10). Lista en ARQUITECTURA.md.
+- El código sirve una vez y vence a los 2 días.
+- El negocio se crea con una función que llama la app, no con un disparo automático al registrarse: así un vendedor con código no termina con un negocio propio, y los errores se pueden mostrar.
+- Los costos irán en tablas aparte, porque RLS protege filas y no columnas.
+- No se conectó Supabase con GitHub: las migraciones se suben con la CLI.
+
+**Pendiente:** aplicar la migración en la nube, anotar la región del proyecto y confirmar si los vendedores nuevos pueden fiar desde el inicio (hoy no).
+
+---
+
 ## 2026-12-21 — Fase 0: esqueleto de la v2
 
 **Qué se hizo**

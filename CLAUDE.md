@@ -4,11 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-OutOfStock v2: inventory / fast sales / credit ("fiados") / daily cash app for the owner's small beer shop (owner + 1–3 sellers, counter sales, phones with unstable internet). Built with **Ionic 9 + Vue 3.5 (`<script setup>`) + TypeScript 6 (strict) + Pinia 4 + Vite 8**, shipped as a PWA. Backend will be **Supabase** (Postgres + Auth + RLS) from Fase 1; there is no backend code yet. v1 (Amplify, mock data) is archived at `JNAMx03/OutOfStock-v1` and in the sibling folder `../OutOfStock-v1` — reference only, never modify it.
+OutOfStock v2: inventory / fast sales / credit ("fiados") / daily cash app for the owner's small beer shop (owner + 1–3 sellers, counter sales, phones with unstable internet). Built with **Ionic 9 + Vue 3.5 (`<script setup>`) + TypeScript 6 (strict) + Pinia 4 + Vite 8**, shipped as a PWA. Backend is **Supabase** (Postgres + Auth + RLS), being built in Fase 1; schema lives in `supabase/migrations/`. v1 (Amplify, mock data) is archived at `JNAMx03/OutOfStock-v1` and in the sibling folder `../OutOfStock-v1` — reference only, never modify it.
 
 Code comments, UI text, docs and commit messages are in **Spanish** — keep that convention.
 
-**Read `docs/` before planning work:** [VISION.md](docs/VISION.md) (purpose, MVP, decisions D1–D8), [ARQUITECTURA.md](docs/ARQUITECTURA.md) (current state, target offline-first ledger architecture, data model, Supabase plan), [ROADMAP.md](docs/ROADMAP.md) (phases with checkboxes — tick them as work lands), [BITACORA.md](docs/BITACORA.md) (change log, newest on top: add an entry for every step — what changed, why, decisions). `docs/v1/` is frozen history; don't edit it.
+**Read `docs/` before planning work:** [VISION.md](docs/VISION.md) (purpose, MVP, decisions D1–D11), [ARQUITECTURA.md](docs/ARQUITECTURA.md) (current state, target offline-first ledger architecture, data model, Supabase plan), [ROADMAP.md](docs/ROADMAP.md) (phases with checkboxes — tick them as work lands), [BITACORA.md](docs/BITACORA.md) (change log, newest on top: add an entry for every step — what changed, why, decisions). `docs/v1/` is frozen history; don't edit it.
 
 **Work style the owner asked for:** ask and discuss decisions before acting; explain every step clearly in Spanish; one commit per roadmap step; a branch per phase from Fase 1 on; keep the docs updated. Prefer simple, offline-safe solutions over "big store" features.
 
@@ -20,7 +20,7 @@ npm run build        # vue-tsc -b, then vite build -> dist/
 npm run preview      # serve the production build (port 4173)
 npm run typecheck    # vue-tsc -b only
 npm run lint         # eslint . (flat config: eslint.config.js)
-npm test             # vitest run (tests/unit/**/*.spec.ts)
+npm test             # vitest run (tests/unit + tests/db)
 npm run test:watch   # vitest watch; one file: npx vitest run tests/unit/models/sale.spec.ts
 ```
 
@@ -38,6 +38,8 @@ Notes:
 - Path alias `@` → `src/` (in vite.config.ts, vitest.config.ts and tsconfig.app.json).
 - TS is strict with `noUncheckedIndexedAccess` and `verbatimModuleSyntax` (use `import type` for types).
 - Vitest has its own `vitest.config.ts` — don't add a `test` block to `vite.config.ts`.
+- DB access rules: RLS on every table, explicit GRANTs (new tables are not auto-exposed), helpers in the unexposed `private` schema (`es_miembro`, `es_dueno`, `tiene_permiso`). Seller permissions are a list in `members.permissions`; costs must live in separate tables because RLS is per row.
+- `tests/db/` runs the real migrations in PGlite; add tests there for every new table. Never edit an applied migration — add a new one. The owner runs `supabase login/link/db push`.
 - Pages are lazy-loaded via `() => import(...)` in the router so each gets its own chunk.
 - Production build strips `console.log/info/debug` via `build.rolldownOptions.treeshake.manualPureFunctions`; `console.warn/error` are kept.
 - The service worker caches only the app shell; don't add Workbox runtime caching for Supabase — offline data belongs in IndexedDB.

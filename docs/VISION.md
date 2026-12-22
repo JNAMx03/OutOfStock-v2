@@ -32,12 +32,12 @@ OutOfStock nació para controlar el inventario de un negocio propio de venta de 
 3. **Fiados** — clientes reales con saldo, ventas a crédito y abonos.
 4. **Caja diaria** — abrir con base, cerrar contando el efectivo; la app calcula lo esperado (efectivo vs. transferencias) y muestra la diferencia.
 5. **Ganancias** — ventas, costo y utilidad del día/semana/mes; productos más vendidos; alertas de stock bajo.
-6. **Dos roles** — Dueño (todo) y Vendedor (vender, ver stock, abrir/cerrar su caja).
+6. **Dos roles** — Dueño (todo) y Vendedor. Al vendedor el dueño le **añade o quita permisos** uno por uno; empieza con vender, ver stock y manejar su caja, sin ver costos ni ganancias.
 
 ## Lo que queda para después (no se construye en el MVP)
 
 - Varias tiendas en la UI (el modelo de datos sí lleva `store_id`, con una tienda por defecto).
-- Invitaciones de personal por email → en el MVP el dueño crea la cuenta del vendedor.
+- Invitaciones de personal por email → en el MVP el dueño crea la cuenta del vendedor o le da un código.
 - Rol "admin" y preferencias avanzadas de notificaciones → solo alertas de stock bajo y de fiados vencidos.
 - App nativa con Capacitor → primero PWA instalable en Android; Capacitor cuando haga falta (escáner, impresora).
 
@@ -53,3 +53,6 @@ OutOfStock nació para controlar el inventario de un negocio propio de venta de 
 | D6 | Primero PWA; Capacitor después | Propuesta |
 | D7 | **Empezar una v2 limpia** en un repo nuevo; la v1 queda congelada y archivada sin cambios | **Confirmada (2026-12-21)** |
 | D8 | Repo público **sin licencia por ahora** (todos los derechos reservados); se puede abrir después | **Confirmada (2026-12-21)** |
+| D9 | Dos formas de agregar vendedores: **el dueño crea la cuenta** (con clave temporal) o **código de invitación** de un solo uso | **Confirmada (2026-12-22)** |
+| D10 | **Permisos por vendedor**, que el dueño añade o quita; el dueño siempre puede todo | **Confirmada (2026-12-22)** |
+| D11 | La base se crea por fases: en la Fase 1 solo negocios, tiendas, miembros e invitaciones | **Confirmada (2026-12-22)** |
