@@ -25,7 +25,8 @@ import '@ionic/vue/css/palettes/dark.system.css';
 /* Colores de la app */
 import './theme/variables.css';
 
-const app = createApp(App).use(IonicVue).use(router).use(createPinia());
+// Pinia va antes que el router: el guard de rutas usa la sesión
+const app = createApp(App).use(IonicVue).use(createPinia()).use(router);
 
 // Montar cuando el router resolvió la primera ruta (evita parpadeos)
 router.isReady().then(() => {

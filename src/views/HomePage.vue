@@ -1,50 +1,46 @@
-<!-- Página temporal de la Fase 0: confirma que el esqueleto funciona.
-     Se reemplaza en la Fase 1 por el login y la pantalla principal. -->
+<!-- Inicio provisional: muestra el negocio y los permisos.
+     El resumen diario llega en la Fase 5. -->
 <template>
   <ion-page>
     <ion-header>
       <ion-toolbar color="primary">
-        <ion-title>OutOfStock</ion-title>
+        <ion-title>{{ session.member?.businessName || 'OutOfStock' }}</ion-title>
+        <ion-buttons slot="end">
+          <ion-button @click="session.signOut()">Salir</ion-button>
+        </ion-buttons>
       </ion-toolbar>
     </ion-header>
 
-    <ion-content class="ion-padding">
-      <h1>OutOfStock v2</h1>
-      <p>Esqueleto listo. Próximo paso: conectar Supabase (Fase 1).</p>
+    <ion-content v-if="session.member" class="ion-padding">
+      <h1>Hola, {{ session.member.displayName }}</h1>
+      <p>{{ session.member.role === 'owner' ? 'Eres el dueño: puedes hacer todo.' : 'Esto es lo que puedes hacer:' }}</p>
 
-      <ion-list inset>
-        <ion-item>
-          <ion-icon :icon="cubeOutline" slot="start" />
-          <ion-label>Inventario con presentaciones</ion-label>
+      <ion-list v-if="session.member.role === 'seller'" inset>
+        <ion-item v-for="label in allowed" :key="label">
+          <ion-icon slot="start" :icon="checkmarkOutline" aria-hidden="true" />
+          <ion-label>{{ label }}</ion-label>
         </ion-item>
-        <ion-item>
-          <ion-icon :icon="cartOutline" slot="start" />
-          <ion-label>Venta rápida sin internet</ion-label>
-        </ion-item>
-        <ion-item>
-          <ion-icon :icon="peopleOutline" slot="start" />
-          <ion-label>Fiados y abonos</ion-label>
-        </ion-item>
-        <ion-item>
-          <ion-icon :icon="cashOutline" slot="start" />
-          <ion-label>Caja diaria y ganancias</ion-label>
+        <ion-item v-if="!allowed.length">
+          <ion-label>Todavía no tienes permisos. Habla con el dueño.</ion-label>
         </ion-item>
       </ion-list>
+
+      <p>El inventario llega en la próxima fase.</p>
     </ion-content>
   </ion-page>
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue';
 import {
-  IonContent,
-  IonHeader,
-  IonIcon,
-  IonItem,
-  IonLabel,
-  IonList,
-  IonPage,
-  IonTitle,
-  IonToolbar,
+  IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonItem, IonLabel, IonList, IonPage, IonTitle, IonToolbar,
 } from '@ionic/vue';
-import { cartOutline, cashOutline, cubeOutline, peopleOutline } from 'ionicons/icons';
+import { checkmarkOutline } from 'ionicons/icons';
+import { PERMISSIONS, type Permission } from '@/models/Permission';
+import { useSessionStore } from '@/stores/session';
+
+const session = useSessionStore();
+const allowed = computed(() =>
+  (Object.keys(PERMISSIONS) as Permission[]).filter(session.can).map((p) => PERMISSIONS[p]),
+);
 </script>
