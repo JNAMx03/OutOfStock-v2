@@ -1,0 +1,76 @@
+// vite.config.ts
+// Configuración de Vite: servidor de desarrollo, build de producción y PWA.
+// Las pruebas tienen su propia configuración en vitest.config.ts.
+
+import { fileURLToPath, URL } from 'node:url';
+import { defineConfig } from 'vite';
+import vue from '@vitejs/plugin-vue';
+import { VitePWA } from 'vite-plugin-pwa';
+
+export default defineConfig({
+  plugins: [
+    vue(),
+    VitePWA({
+      // El service worker se actualiza solo cuando hay una versión nueva
+      registerType: 'autoUpdate',
+      includeAssets: ['favicon.png'],
+      manifest: {
+        name: 'OutOfStock',
+        short_name: 'OutOfStock',
+        description: 'Inventario, ventas, fiados y caja para tu negocio',
+        lang: 'es',
+        theme_color: '#3880ff',
+        background_color: '#ffffff',
+        display: 'standalone',
+        orientation: 'portrait',
+        icons: [
+          { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+        ],
+      },
+      workbox: {
+        // La app (HTML, JS, CSS, íconos) queda guardada para abrir sin internet.
+        // Los DATOS no se guardan aquí: los maneja la app en IndexedDB (carpetas db/ y sync/).
+        // Por eso NO hay reglas de caché para las llamadas a Supabase.
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+      },
+    }),
+  ],
+
+  resolve: {
+    alias: {
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
+    },
+  },
+
+  build: {
+    rolldownOptions: {
+      // Logs en producción: el build elimina console.log / info / debug.
+      // Se CONSERVAN console.warn y console.error para diagnosticar fallas reales.
+      // (Los `debugger` los quita el minificador por defecto.) En `npm run dev` no se quita nada.
+      treeshake: {
+        manualPureFunctions: ['console.log', 'console.info', 'console.debug'],
+      },
+      output: {
+        // Se agrupa el núcleo de Vue en un archivo con nombre fijo para que el
+        // navegador lo guarde entre versiones. El código propio se divide solo,
+        // por página, según los import() del router.
+        // Ionic NO se agrupa a propósito: así carga aparte los componentes que no
+        // se usan al inicio (agruparlo subía la carga inicial ~20 KB comprimidos).
+        manualChunks(id: string) {
+          if (!id.includes('/node_modules/')) return undefined;
+          if (/\/node_modules\/(vue|@vue|vue-router|pinia)\//.test(id)) return 'vue-core';
+          return undefined;
+        },
+      },
+    },
+    // El archivo principal incluye el núcleo de Ionic (~1,1 MB, ~230 KB comprimido).
+    // Avisar solo si algún archivo pasa de 1200 KB, para notar si crece de más.
+    chunkSizeWarningLimit: 1200,
+  },
+
+  server: {
+    port: 5173,
+    host: true, // Accesible desde la red local (para probar en el celular)
+  },
+});

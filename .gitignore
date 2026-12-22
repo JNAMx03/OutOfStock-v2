@@ -1,0 +1,23 @@
+# Dependencias y resultados de build
+node_modules/
+dist/
+dev-dist/
+coverage/
+*.tsbuildinfo
+
+# Variables de entorno (NUNCA subir llaves): solo se sube .env.example
+.env
+.env.*
+!.env.example
+
+# Supabase CLI (archivos locales)
+supabase/.temp/
+supabase/.branches/
+
+# Editores y sistema
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.log
