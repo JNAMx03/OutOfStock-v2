@@ -28,7 +28,10 @@
 - [x] Código de invitación: generarlo, compartirlo, cancelarlo y usarlo
 - [x] Pantalla de vendedores: añadir o quitar permisos, desactivar
 - [x] Desplegar la función `sellers`
-- [ ] Probar la función con un vendedor en el proyecto real
+- [x] Probar la función con un vendedor en el proyecto real
+- [x] Configuración para publicar en Cloudflare (`wrangler.jsonc`)
+- [ ] Unir la fase a `main` y publicar (cuenta de Cloudflare, variables, dirección en Supabase)
+- [ ] Instalar la app en un celular y probarla
 - [ ] Respaldo de la base (`supabase db dump`)
 - [ ] Borrar los recursos de AWS que quedaron de la v1 (DynamoDB, Pinpoint, identity pool)
 

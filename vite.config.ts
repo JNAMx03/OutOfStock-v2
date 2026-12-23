@@ -7,6 +7,12 @@ import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import { VitePWA } from 'vite-plugin-pwa';
 
+// Vite pone estos valores dentro de la app al compilar. Si faltan en Cloudflare,
+// es mejor que falle la publicación a publicar una app que no abre.
+if (process.env.WORKERS_CI && !(process.env.VITE_SUPABASE_URL && process.env.VITE_SUPABASE_PUBLISHABLE_KEY)) {
+  throw new Error('Faltan VITE_SUPABASE_URL y VITE_SUPABASE_PUBLISHABLE_KEY en "Build variables and secrets" de Cloudflare');
+}
+
 export default defineConfig({
   plugins: [
     vue(),

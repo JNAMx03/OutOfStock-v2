@@ -47,4 +47,5 @@ Notes:
 - Production build strips `console.log/info/debug` via `build.rolldownOptions.treeshake.manualPureFunctions`; `console.warn/error` are kept.
 - The service worker caches only the app shell; don't add Workbox runtime caching for Supabase — offline data belongs in IndexedDB.
 - Env vars: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` in `.env.local` (gitignored; template in `.env.example`). Never put the Supabase secret/service_role key in the app, the repo or chat.
+- Hosting: Cloudflare Workers static assets (`wrangler.jsonc`), auto-deployed from `main`; the `VITE_*` values are build variables in the Cloudflare dashboard.
 - Pinned on purpose: TypeScript `~6.0` (typescript-eslint doesn't support TS 7 yet).

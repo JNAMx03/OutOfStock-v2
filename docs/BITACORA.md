@@ -5,6 +5,22 @@
 
 ---
 
+## 2026-12-22 — Fase 1: preparar la publicación
+
+**Decisión:** publicar en Cloudflare (Workers, solo archivos estáticos). Es gratis y sin límite de visitas para este tipo de app, y publica solo lo que llega a `main`. Se descartó Netlify porque su plan gratis tiene un tope mensual y cada publicación gasta parte de él.
+
+**Qué se hizo**
+- `wrangler.jsonc`: qué carpeta publicar y que las rutas las resuelva la app.
+- `public/_headers`: cabeceras de seguridad (por ejemplo, que otra página no pueda mostrar la app adentro).
+- Si faltan los datos de Supabase en Cloudflare, la publicación falla en vez de subir una app que no abre.
+- Si se publica una versión nueva con la app abierta, se recarga sola al pedir una página que ya no existe.
+
+**Cómo se comprobó:** sirviendo la app compilada con el simulador local de Cloudflare.
+
+**Probado por el dueño:** la pantalla de vendedores en el proyecto real, sin problemas reportados.
+
+---
+
 ## 2026-12-22 — Fase 1: vendedores
 
 **Qué se hizo**
