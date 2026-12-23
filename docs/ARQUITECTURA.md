@@ -3,23 +3,42 @@
 > Estado actual del código y arquitectura objetivo. Ver también [VISION.md](VISION.md) y [ROADMAP.md](ROADMAP.md).
 > Lo que se aprendió de la v1 (problemas de diseño) está en [v1/ARQUITECTURA.md](v1/ARQUITECTURA.md).
 
-## 1. Estado actual (2026-12-21, Fase 0)
+## 1. Estado actual (2026-12-22, Fase 1 en curso)
 
-Esqueleto listo, sin backend todavía.
+Cuentas, negocios y permisos sobre Supabase. Todavía no hay productos ni ventas.
 
 | Pieza | Versión / estado |
 |---|---|
 | UI | Ionic 9 + Vue 3.5 (`<script setup>`) |
-| Estado | Pinia 4 (aún sin stores) |
-| Rutas | `@ionic/vue-router` + vue-router 5; una página temporal (`HomePage.vue`) |
+| Estado | Pinia 4; `stores/session.ts` (usuario, negocio, permisos) |
+| Rutas | `@ionic/vue-router` + vue-router 5; páginas de cuenta e inicio provisional |
 | Lenguaje | TypeScript 6, modo estricto (incluye `noUncheckedIndexedAccess`) |
 | Build | Vite 8 (Rolldown); quita `console.log/info/debug` en producción |
 | PWA | `vite-plugin-pwa` 2: la app se guarda para abrir sin internet |
-| Pruebas | Vitest 5 + jsdom; 33 pruebas de `src/models/` traídas de la v1 |
+| Pruebas | Vitest 5: funciones y sesión (jsdom), reglas de la base (PGlite) |
 | Calidad | ESLint 10 (flat config) + `vue-tsc`; GitHub Actions corre lint, pruebas y build |
-| Backend | Ninguno aún → Supabase en la Fase 1 |
+| Backend | Supabase: Auth + Postgres con RLS |
 
 `src/models/` (Product, Sale, Client) viene de la v1 con sus pruebas: sirve como base de las funciones de cálculo, pero sus tipos siguen el modelo viejo (un solo `stock` editable, una unidad por producto). Se adaptan al modelo nuevo en las Fases 2–4.
+
+### Cuentas y sesión
+
+1. **Registro:** nombre, correo, clave y si crea un negocio o trae un código. Esa elección se guarda en los datos del usuario hasta que confirme el correo.
+2. **Enlace del correo:** vuelve a la app con la sesión, `/bienvenida` completa la elección y pasa al inicio. Si el código falla, muestra el formulario.
+3. **Abrir la app:** usa la copia guardada en el celular al instante y verifica en segundo plano. Sin internet sigue funcionando, aunque la sesión haya vencido.
+4. **Permisos:** se vuelven a leer al abrir, al volver a la app y al recuperar la conexión. La copia local solo decide qué se muestra; los datos los protege la base.
+
+`router/access.ts` decide a qué página puede entrar cada estado: `guest`, `unknown`, `no-business`, `disabled`, `temporary-password` o `member`. Una página sin `meta.access` exige `member`.
+
+### Cuentas de vendedor
+
+La app llama a la función del servidor `supabase/functions/sellers/`, porque crear cuentas o cambiar claves ajenas exige la llave secreta, que nunca está en la app.
+
+- `index.ts` conecta con Supabase y exige una sesión válida; `logic.ts` tiene las reglas y se prueba con Vitest.
+- **Crear:** solo el dueño de ese negocio. Si no se puede agregar al negocio, borra la cuenta recién creada.
+- **Clave temporal:** solo a vendedores activos de su negocio, y nunca a quien use la misma cuenta en otro.
+- La clave se muestra una vez y no se guarda ni se registra. El usuario queda con `must_change_password` y no pasa de `/nueva-clave` hasta poner la suya. Esa marca es una comodidad de la app, no una barrera de la base.
+- Permisos, desactivar y códigos no usan la función: van directo a la base, protegidos por RLS.
 
 ## 2. Arquitectura objetivo
 
@@ -48,7 +67,8 @@ Esqueleto listo, sin backend todavía.
 | Tabla | Para qué | Campos clave |
 |---|---|---|
 | `businesses` | El negocio (tenant). Hoy: uno solo | `id, name` |
-| `members` | Usuarios del negocio y su rol | `user_id, business_id, role (owner/seller)` |
+| `members` | Usuarios del negocio, su rol y sus permisos | `user_id, business_id, role (owner/seller), display_name, permissions[], active` |
+| `invitations` | Códigos de un solo uso para vendedores | `business_id, code, permissions[], expires_at, used_by, used_at` |
 | `stores` | Punto de venta (uno por defecto) | `id, business_id, name` |
 | `products` | Producto base, se cuenta en unidades | `id, name, category, cost_per_unit, min_stock, active` |
 | `presentations` | Cómo se compra/vende | `product_id, name (Unidad/Six/Canasta), units (1/6/30), sale_price, barcode, for_sale, for_purchase` |
@@ -60,6 +80,28 @@ Esqueleto listo, sin backend todavía.
 | `cash_sessions` | Caja | `opened_by, opening_cash, closed_at, counted_cash, expected_cash, difference` |
 
 Saldo del cliente = ventas a crédito − abonos. Ganancia = Σ (precio − costo) guardando el costo en el momento de la venta.
+
+### Permisos
+
+El dueño siempre puede todo. A cada vendedor se le guarda una lista en `members.permissions`:
+
+| Permiso | Permite | Vendedor nuevo |
+|---|---|---|
+| `sales.create` | Vender | ✅ |
+| `stock.view` | Ver existencias | ✅ |
+| `cash.manage` | Abrir y cerrar su caja | ✅ |
+| `sales.credit` | Vender fiado y recibir abonos | |
+| `sales.void` | Anular ventas | |
+| `stock.adjust` | Ajustes, mermas y conteo | |
+| `products.manage` | Crear y editar productos y precios | |
+| `purchases.create` | Registrar compras al proveedor | |
+| `costs.view` | Ver costos | |
+| `reports.view` | Ver ganancias y reportes | |
+
+- Las reglas RLS preguntan con `private.tiene_permiso(business_id, 'permiso')`. La app también esconde botones, pero **quien protege es la base**.
+- RLS filtra filas, no columnas: para que un vendedor sin `costs.view` no pueda leer costos, **los costos irán en tablas aparte** (Fases 2 y 3), no en `products`, `stock_movements` ni `sale_items`.
+- A un vendedor no se le borra: se desactiva (`active = false`) y se conserva su historial.
+- Sin internet, un cambio de permisos llega al celular al sincronizar; el servidor lo aplica siempre.
 
 Todas las tablas llevan `business_id`, `created_at`, `updated_at` y, cuando aplica, `deleted_at` (borrado lógico) para que la sincronización pueda descargar "lo que cambió desde X".
 
@@ -81,9 +123,9 @@ Precaución del plan gratuito: el proyecto se pausa tras ~1 semana sin actividad
 ### Plan de conexión a Supabase (Fase 1)
 
 1. **Proyecto Supabase** (lo crea el dueño en supabase.com, con guía): región cercana; guardar la contraseña de la base en un lugar seguro. Copiar `Project URL` y la **llave pública** (publishable, antes "anon") a `.env.local` como `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` (plantilla en `.env.example`). La llave pública es segura en el navegador porque la protección la dan las políticas RLS. La llave **secreta / service_role nunca** va al front, al repo ni al chat.
-2. **Esquema versionado** en `supabase/migrations/*.sql` (Supabase CLI: `npx supabase init`, `npx supabase db push`). Nada de crear tablas a mano en el panel sin migración.
-3. **RLS en todas las tablas**: un usuario solo ve filas cuyo `business_id` está en sus `members`; escrituras de dueño vs. vendedor según rol. Funciones SQL `is_member(business_id)` / `has_role(business_id, role)` para no repetir reglas.
-4. **Auth**: Supabase Auth con email + contraseña (y confirmación por email). Al registrarse, una función crea el `business`, la `store` por defecto y el `member` con rol `owner`.
+2. **Esquema versionado** en `supabase/migrations/*.sql` (Supabase CLI: `npx supabase init`, `npx supabase@latest db push --remote`). Nada de crear tablas a mano en el panel sin migración.
+3. **RLS en todas las tablas**: un usuario solo ve filas cuyo `business_id` está en sus `members`; escrituras de dueño vs. vendedor según rol. Funciones SQL `private.es_miembro`, `private.es_dueno` y `private.tiene_permiso` para no repetir reglas.
+4. **Auth**: Supabase Auth con email + contraseña (y confirmación por email). Tras registrarse y confirmar el correo, la app llama a `create_business`, que crea el `business`, la `store` por defecto y el `member` con rol `owner`. Quien tiene un código llama a `redeem_invitation`.
 5. **Front**: un solo cliente en `src/services/supabase.ts` (`@supabase/supabase-js`). El rol sale de `members`.
 6. **Sync** (Fase 3): la outbox envía con `upsert(..., { onConflict: 'id', ignoreDuplicates: true })`; la descarga pide filas con `updated_at > última_sync`.
 7. **Respaldo**: exportar con `npx supabase db dump` de forma periódica (o plan Pro cuando el negocio dependa de la app).

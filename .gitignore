@@ -21,3 +21,6 @@ supabase/.branches/
 .DS_Store
 Thumbs.db
 *.log
+
+# Cloudflare (archivos locales)
+.wrangler/

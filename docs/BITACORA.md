@@ -5,6 +5,95 @@
 
 ---
 
+## 2026-12-22 — Fase 1: preparar la publicación
+
+**Decisión:** publicar en Cloudflare (Workers, solo archivos estáticos). Es gratis y sin límite de visitas para este tipo de app, y publica solo lo que llega a `main`. Se descartó Netlify porque su plan gratis tiene un tope mensual y cada publicación gasta parte de él.
+
+**Qué se hizo**
+- `wrangler.jsonc`: qué carpeta publicar y que las rutas las resuelva la app.
+- `public/_headers`: cabeceras de seguridad (por ejemplo, que otra página no pueda mostrar la app adentro).
+- Si faltan los datos de Supabase en Cloudflare, la publicación falla en vez de subir una app que no abre.
+- Si se publica una versión nueva con la app abierta, se recarga sola al pedir una página que ya no existe.
+
+- Ícono propio: una canasta con tres botellas, elegida por el dueño entre cuatro opciones. Reemplaza el logo de Ionic, que medía 64×64 y no servía para instalar.
+
+**Cómo se comprobó:** sirviendo la app compilada con el simulador local de Cloudflare.
+
+**Probado por el dueño:** la pantalla de vendedores en el proyecto real, sin problemas reportados.
+
+---
+
+## 2026-12-22 — Fase 1: vendedores
+
+**Qué se hizo**
+- Pantalla "Vendedores" (solo el dueño): lista, ficha con un interruptor por permiso, desactivar y reactivar.
+- Agregar vendedor: crear su cuenta con clave temporal, o generar un código. Ambos se pueden compartir o copiar.
+- "Olvidó su clave": el dueño le pone otra temporal.
+- Función del servidor `sellers`, que comprueba que quien la llama sea el dueño.
+- El vendedor debe cambiar la clave temporal al entrar.
+- 26 pruebas nuevas (100 en total).
+
+**Cómo se comprobó:** en el navegador, a tamaño de celular, con la función real corriendo contra un Supabase simulado: crear, correo repetido, permisos, fallo al guardar, desactivar, reactivar, clave temporal, código, y un vendedor intentando crear cuentas. **Falta** probarla con un vendedor en el proyecto real.
+
+**Despliegue:** hecho por el dueño con `functions deploy sellers --use-api`. El primer intento dio 403 porque la terminal tenía la sesión de otra cuenta de Supabase. La función publicada responde y rechaza con 401 las llamadas sin sesión.
+
+**Decisiones**
+- La clave temporal se muestra una sola vez; si se pierde, se genera otra.
+- Cada permiso se guarda al tocar su interruptor; si falla, vuelve a su lugar.
+- No se cambia la clave de alguien que también está en otro negocio: el dueño podría entrar a ese otro negocio.
+
+**Pendiente:** los mensajes para compartir llevan la dirección actual de la app. Mientras no esté publicada, es `localhost` y solo sirve en la PC de desarrollo.
+
+---
+
+## 2026-12-22 — Fase 1: registro, login y sesión
+
+**Qué se hizo**
+- Cliente de Supabase, con los tipos generados desde la base real (`database.types.ts`).
+- Pantallas: iniciar sesión, crear cuenta, recuperar y cambiar contraseña, bienvenida (crear negocio o usar código) e inicio provisional.
+- Sesión guardada: la app abre sin internet, incluso con la sesión vencida, y la renueva al volver la conexión.
+- Páginas protegidas según la sesión. Si el dueño desactiva a un vendedor, la app lo saca al volver a consultar; si lo reactiva, entra solo.
+- Errores en español, sin mensajes técnicos.
+- 26 pruebas nuevas (74 en total).
+
+**Cómo se comprobó:** en el navegador, a tamaño de celular, contra un Supabase simulado en memoria: registro, enlace de confirmación, clave incorrecta, recuperar clave, código malo y bueno, desactivar, reactivar, sin conexión y enlace vencido. Después, el dueño hizo el registro real en su proyecto de Supabase y funcionó. Recuperar la clave y los códigos aún no se han probado en el proyecto real.
+
+**Decisiones**
+- Enlaces con flujo `implicit` y no `pkce`: el correo suele abrirse en otro navegador, y `pkce` solo funciona en el mismo.
+- "Salir" cierra solo ese celular y funciona sin internet.
+- Un vendedor desactivado solo puede volver con un código o si el dueño lo reactiva.
+
+**Pendiente:** el servicio de correo incluido en Supabase es solo para pruebas (2 correos por hora, y solo a miembros del equipo del proyecto); para los vendedores hará falta un correo propio (SMTP).
+
+---
+
+## 2026-12-22 — Fase 1: proyecto Supabase, tablas base y permisos
+
+Rama `fase-1-supabase`.
+
+**Qué se hizo**
+- El dueño creó el proyecto `OutOfStock-v2` en Supabase (plan gratis), en una cuenta aparte porque la suya ya tenía los 2 proyectos activos que permite el plan. Se evaluó Neon: queda como plan B. Conexión comprobada con la llave pública.
+- Primera migración: `businesses`, `stores`, `members` e `invitations`, con RLS en todas.
+- Tres operaciones: `create_business` (negocio + tienda + dueño, todo o nada), `create_invitation` y `redeem_invitation`.
+- 15 pruebas nuevas en `tests/db/`: corren la migración real en un Postgres en memoria (PGlite) e intentan saltarse las reglas. No necesitan Docker ni internet, y también corren en GitHub Actions. Se rompieron tres reglas a propósito y las pruebas lo detectaron.
+
+**Decisiones**
+- Vendedores: cuenta creada por el dueño **y** código de invitación (D9).
+- Permisos por vendedor, editables por el dueño (D10). Lista en ARQUITECTURA.md.
+- El código sirve una vez y vence a los 2 días.
+- El negocio se crea con una función que llama la app, no con un disparo automático al registrarse: así un vendedor con código no termina con un negocio propio, y los errores se pueden mostrar.
+- Los costos irán en tablas aparte, porque RLS protege filas y no columnas.
+- No se conectó Supabase con GitHub: las migraciones se suben con la CLI.
+
+**Aplicada en la nube**
+- El dueño corrió `npx supabase@latest db push --remote`. El primer intento falló sin cambiar nada: la CLI 3 apunta a una base local si no se le pasa `--remote`.
+- Comprobado desde afuera con la llave pública y sin sesión: las 4 tablas y las 3 funciones existen y responden "permission denied".
+- Región del proyecto: `us-west-2` (Oregón). No es la más cercana, pero la app guarda primero en el celular, así que no frena las ventas. Cambiarla exige crear otro proyecto.
+
+**Por defecto:** un vendedor nuevo no puede fiar; el dueño le añade `sales.credit`.
+
+---
+
 ## 2026-12-21 — Fase 0: esqueleto de la v2
 
 **Qué se hizo**

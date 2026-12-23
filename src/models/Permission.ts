@@ -1,0 +1,39 @@
+// PERMISOS - Lo que el dueño puede añadir o quitar a cada vendedor.
+// Debe coincidir con private.permisos_validos en supabase/migrations/.
+// Aquí solo sirven para mostrar u ocultar cosas: quien protege los datos es la base.
+
+export const PERMISSIONS = {
+  'sales.create': 'Vender',
+  'sales.credit': 'Vender fiado y recibir abonos',
+  'sales.void': 'Anular ventas',
+  'stock.view': 'Ver existencias',
+  'stock.adjust': 'Ajustar stock, mermas y conteo',
+  'products.manage': 'Crear productos y cambiar precios',
+  'purchases.create': 'Registrar compras',
+  'cash.manage': 'Abrir y cerrar su caja',
+  'costs.view': 'Ver costos',
+  'reports.view': 'Ver ganancias y reportes',
+} as const;
+
+export type Permission = keyof typeof PERMISSIONS;
+
+/** Con qué empieza un vendedor nuevo (igual que el valor por defecto en la base) */
+export const DEFAULT_PERMISSIONS: readonly Permission[] = ['sales.create', 'stock.view', 'cash.manage'];
+
+/** El usuario dentro de un negocio */
+export interface Member {
+  id: string;
+  userId: string;
+  businessId: string;
+  /** Vacío si el miembro está desactivado (la base ya no le muestra el negocio) */
+  businessName: string;
+  role: 'owner' | 'seller';
+  displayName: string;
+  permissions: string[];
+  active: boolean;
+}
+
+export function can(member: Member | null | undefined, permission: Permission): boolean {
+  if (!member?.active) return false;
+  return member.role === 'owner' || member.permissions.includes(permission);
+}

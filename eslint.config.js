@@ -11,7 +11,7 @@ export default defineConfigWithVueTs(
   },
   {
     name: 'app/ignorados',
-    ignores: ['dist/**', 'dev-dist/**', 'coverage/**', 'node_modules/**'],
+    ignores: ['dist/**', 'dev-dist/**', 'coverage/**', '.wrangler/**', 'node_modules/**'],
   },
   pluginVue.configs['flat/essential'],
   vueTsConfigs.recommended,

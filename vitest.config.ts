@@ -16,6 +16,6 @@ export default defineConfig({
   test: {
     // jsdom simula un navegador (window, document, IndexedDB no incluido)
     environment: 'jsdom',
-    include: ['tests/unit/**/*.spec.ts'],
+    include: ['tests/unit/**/*.spec.ts', 'tests/db/**/*.spec.ts', 'tests/functions/**/*.spec.ts'],
   },
 });

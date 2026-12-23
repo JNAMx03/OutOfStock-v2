@@ -12,16 +12,26 @@
 - [x] Calidad: ESLint 10, `vue-tsc`, Vitest 5; modelos de la v1 con sus 33 pruebas
 - [x] Documentos adaptados a la v2, `CLAUDE.md`, README, `.env.example`
 - [x] GitHub Actions: lint + pruebas + build en cada push y pull request
-- [ ] Íconos reales de la app (192×192 y 512×512; hoy son de 64×64 y no sirven para instalar)
+- [x] Íconos reales de la app: una canasta con botellas (original en `public/icons/icon.svg`)
 
 ## Fase 1 — Supabase, cuentas y roles *(1–2 semanas)*
-- [ ] Crear proyecto en Supabase (guía paso a paso) y `.env.local`
-- [ ] Cliente único `src/services/supabase.ts`
-- [ ] Migraciones SQL del esquema en `supabase/migrations/` (ver modelo en ARQUITECTURA.md)
-- [ ] Políticas RLS por `business_id` y rol
-- [ ] Login / registro / recuperar contraseña con Supabase Auth; el registro crea el negocio y deja al usuario como `owner`
-- [ ] Guard de rutas por sesión y rol (rol leído de `members`)
-- [ ] El dueño crea cuentas de vendedor
+- [x] Crear proyecto en Supabase (guía paso a paso) y `.env.local`
+- [x] Cliente único `src/services/supabase.ts`
+- [x] Migración SQL: negocios, tiendas, miembros con permisos e invitaciones
+- [x] Políticas RLS por `business_id`, rol y permiso, con pruebas
+- [x] Aplicar la migración en la nube (`supabase db push --remote`)
+- [x] Login / registro / recuperar contraseña con Supabase Auth; el registro crea el negocio y deja al usuario como `owner`
+- [x] Guard de rutas por sesión y negocio (rol y permisos leídos de `members`)
+- [x] Configurar las direcciones de retorno en Supabase y probar el registro real
+- [ ] Correo propio (SMTP) para que los vendedores reciban sus enlaces
+- [x] El dueño crea cuentas de vendedor (función del servidor `sellers`) y les pone claves temporales
+- [x] Código de invitación: generarlo, compartirlo, cancelarlo y usarlo
+- [x] Pantalla de vendedores: añadir o quitar permisos, desactivar
+- [x] Desplegar la función `sellers`
+- [x] Probar la función con un vendedor en el proyecto real
+- [x] Configuración para publicar en Cloudflare (`wrangler.jsonc`)
+- [ ] Unir la fase a `main` y publicar (cuenta de Cloudflare, variables, dirección en Supabase)
+- [ ] Instalar la app en un celular y probarla
 - [ ] Respaldo de la base (`supabase db dump`)
 - [ ] Borrar los recursos de AWS que quedaron de la v1 (DynamoDB, Pinpoint, identity pool)
 

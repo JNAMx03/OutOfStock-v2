@@ -7,6 +7,12 @@ import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import { VitePWA } from 'vite-plugin-pwa';
 
+// Vite pone estos valores dentro de la app al compilar. Si faltan en Cloudflare,
+// es mejor que falle la publicación a publicar una app que no abre.
+if (process.env.WORKERS_CI && !(process.env.VITE_SUPABASE_URL && process.env.VITE_SUPABASE_PUBLISHABLE_KEY)) {
+  throw new Error('Faltan VITE_SUPABASE_URL y VITE_SUPABASE_PUBLISHABLE_KEY en "Build variables and secrets" de Cloudflare');
+}
+
 export default defineConfig({
   plugins: [
     vue(),
@@ -26,6 +32,8 @@ export default defineConfig({
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+          // 'maskable': Android puede recortarlo en círculo; el dibujo cabe en el centro
+          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: {
@@ -52,14 +60,15 @@ export default defineConfig({
         manualPureFunctions: ['console.log', 'console.info', 'console.debug'],
       },
       output: {
-        // Se agrupa el núcleo de Vue en un archivo con nombre fijo para que el
-        // navegador lo guarde entre versiones. El código propio se divide solo,
+        // El núcleo de Vue y Supabase van en archivos con nombre fijo para que el
+        // navegador los guarde entre versiones. El código propio se divide solo,
         // por página, según los import() del router.
         // Ionic NO se agrupa a propósito: así carga aparte los componentes que no
         // se usan al inicio (agruparlo subía la carga inicial ~20 KB comprimidos).
         manualChunks(id: string) {
           if (!id.includes('/node_modules/')) return undefined;
           if (/\/node_modules\/(vue|@vue|vue-router|pinia)\//.test(id)) return 'vue-core';
+          if (id.includes('/node_modules/@supabase/')) return 'supabase';
           return undefined;
         },
       },
