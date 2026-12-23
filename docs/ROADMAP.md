@@ -27,7 +27,8 @@
 - [x] El dueño crea cuentas de vendedor (función del servidor `sellers`) y les pone claves temporales
 - [x] Código de invitación: generarlo, compartirlo, cancelarlo y usarlo
 - [x] Pantalla de vendedores: añadir o quitar permisos, desactivar
-- [ ] Desplegar la función `sellers` y probar con un vendedor real
+- [x] Desplegar la función `sellers`
+- [ ] Probar la función con un vendedor en el proyecto real
 - [ ] Respaldo de la base (`supabase db dump`)
 - [ ] Borrar los recursos de AWS que quedaron de la v1 (DynamoDB, Pinpoint, identity pool)
 

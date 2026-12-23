@@ -15,7 +15,9 @@
 - El vendedor debe cambiar la clave temporal al entrar.
 - 26 pruebas nuevas (100 en total).
 
-**Cómo se comprobó:** en el navegador, a tamaño de celular, con la función real corriendo contra un Supabase simulado: crear, correo repetido, permisos, fallo al guardar, desactivar, reactivar, clave temporal, código, y un vendedor intentando crear cuentas. **Falta** desplegar la función y probarla en el proyecto real.
+**Cómo se comprobó:** en el navegador, a tamaño de celular, con la función real corriendo contra un Supabase simulado: crear, correo repetido, permisos, fallo al guardar, desactivar, reactivar, clave temporal, código, y un vendedor intentando crear cuentas. **Falta** probarla con un vendedor en el proyecto real.
+
+**Despliegue:** hecho por el dueño con `functions deploy sellers --use-api`. El primer intento dio 403 porque la terminal tenía la sesión de otra cuenta de Supabase. La función publicada responde y rechaza con 401 las llamadas sin sesión.
 
 **Decisiones**
 - La clave temporal se muestra una sola vez; si se pierde, se genera otra.
