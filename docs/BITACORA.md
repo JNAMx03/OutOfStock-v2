@@ -5,6 +5,27 @@
 
 ---
 
+## 2026-12-22 — Fase 1: vendedores
+
+**Qué se hizo**
+- Pantalla "Vendedores" (solo el dueño): lista, ficha con un interruptor por permiso, desactivar y reactivar.
+- Agregar vendedor: crear su cuenta con clave temporal, o generar un código. Ambos se pueden compartir o copiar.
+- "Olvidó su clave": el dueño le pone otra temporal.
+- Función del servidor `sellers`, que comprueba que quien la llama sea el dueño.
+- El vendedor debe cambiar la clave temporal al entrar.
+- 26 pruebas nuevas (100 en total).
+
+**Cómo se comprobó:** en el navegador, a tamaño de celular, con la función real corriendo contra un Supabase simulado: crear, correo repetido, permisos, fallo al guardar, desactivar, reactivar, clave temporal, código, y un vendedor intentando crear cuentas. **Falta** desplegar la función y probarla en el proyecto real.
+
+**Decisiones**
+- La clave temporal se muestra una sola vez; si se pierde, se genera otra.
+- Cada permiso se guarda al tocar su interruptor; si falla, vuelve a su lugar.
+- No se cambia la clave de alguien que también está en otro negocio: el dueño podría entrar a ese otro negocio.
+
+**Pendiente:** los mensajes para compartir llevan la dirección actual de la app. Mientras no esté publicada, es `localhost` y solo sirve en la PC de desarrollo.
+
+---
+
 ## 2026-12-22 — Fase 1: registro, login y sesión
 
 **Qué se hizo**

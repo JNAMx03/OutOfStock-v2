@@ -28,7 +28,17 @@ Cuentas, negocios y permisos sobre Supabase. Todavía no hay productos ni ventas
 3. **Abrir la app:** usa la copia guardada en el celular al instante y verifica en segundo plano. Sin internet sigue funcionando, aunque la sesión haya vencido.
 4. **Permisos:** se vuelven a leer al abrir, al volver a la app y al recuperar la conexión. La copia local solo decide qué se muestra; los datos los protege la base.
 
-`router/access.ts` decide a qué página puede entrar cada estado: `guest`, `unknown`, `no-business`, `disabled` o `member`. Una página sin `meta.access` exige `member`.
+`router/access.ts` decide a qué página puede entrar cada estado: `guest`, `unknown`, `no-business`, `disabled`, `temporary-password` o `member`. Una página sin `meta.access` exige `member`.
+
+### Cuentas de vendedor
+
+La app llama a la función del servidor `supabase/functions/sellers/`, porque crear cuentas o cambiar claves ajenas exige la llave secreta, que nunca está en la app.
+
+- `index.ts` conecta con Supabase y exige una sesión válida; `logic.ts` tiene las reglas y se prueba con Vitest.
+- **Crear:** solo el dueño de ese negocio. Si no se puede agregar al negocio, borra la cuenta recién creada.
+- **Clave temporal:** solo a vendedores activos de su negocio, y nunca a quien use la misma cuenta en otro.
+- La clave se muestra una vez y no se guarda ni se registra. El usuario queda con `must_change_password` y no pasa de `/nueva-clave` hasta poner la suya. Esa marca es una comodidad de la app, no una barrera de la base.
+- Permisos, desactivar y códigos no usan la función: van directo a la base, protegidos por RLS.
 
 ## 2. Arquitectura objetivo
 

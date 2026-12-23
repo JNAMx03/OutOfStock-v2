@@ -20,7 +20,7 @@ npm run build        # vue-tsc -b, then vite build -> dist/
 npm run preview      # serve the production build (port 4173)
 npm run typecheck    # vue-tsc -b only
 npm run lint         # eslint . (flat config: eslint.config.js)
-npm test             # vitest run (tests/unit + tests/db)
+npm test             # vitest run (tests/unit + tests/db + tests/functions)
 npm run test:watch   # vitest watch; one file: npx vitest run tests/unit/models/sale.spec.ts
 ```
 
@@ -41,6 +41,7 @@ Notes:
 - DB access rules: RLS on every table, explicit GRANTs (new tables are not auto-exposed), helpers in the unexposed `private` schema (`es_miembro`, `es_dueno`, `tiene_permiso`). Seller permissions are a list in `members.permissions`; costs must live in separate tables because RLS is per row.
 - `tests/db/` runs the real migrations in PGlite; add tests there for every new table. Never edit an applied migration — add a new one. The owner runs `supabase login/link/db push --remote` (CLI v3 targets the local stack without `--remote`).
 - Session: `src/stores/session.ts` (cached in localStorage so the app opens offline) + `src/router/access.ts` (who enters which page; routes default to `member`). Use `session.can('permission')` to show/hide UI. Regenerate `src/services/database.types.ts` after each migration.
+- Edge Function `supabase/functions/sellers/` (Deno): rules in `logic.ts` (tested in `tests/functions/`), wiring in `index.ts`. It is the only code using the secret key. The owner deploys with `npx supabase@latest functions deploy sellers --use-api`.
 - Ionic pages must keep one stable root element (no `v-if`/`v-else` between two page roots).
 - Pages are lazy-loaded via `() => import(...)` in the router so each gets its own chunk.
 - Production build strips `console.log/info/debug` via `build.rolldownOptions.treeshake.manualPureFunctions`; `console.warn/error` are kept.

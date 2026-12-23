@@ -7,4 +7,8 @@ Base de datos del proyecto, como código.
 
 Las reglas se prueban sin internet ni Docker en `tests/db/` (`npm test`).
 
+- `functions/`: código que corre en el servidor de Supabase. `sellers` crea cuentas de vendedor.
+
+Desplegar una función: `npx supabase@latest functions deploy sellers --use-api`
+
 Aplicar las migraciones pendientes a la nube: `npx supabase@latest db push --remote` (sin `--remote`, la CLI busca una base local).

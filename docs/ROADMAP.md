@@ -24,9 +24,10 @@
 - [x] Guard de rutas por sesión y negocio (rol y permisos leídos de `members`)
 - [x] Configurar las direcciones de retorno en Supabase y probar el registro real
 - [ ] Correo propio (SMTP) para que los vendedores reciban sus enlaces
-- [ ] El dueño crea cuentas de vendedor (función del servidor)
-- [ ] Código de invitación: generarlo, compartirlo y usarlo
-- [ ] Pantalla de vendedores: añadir o quitar permisos, desactivar
+- [x] El dueño crea cuentas de vendedor (función del servidor `sellers`) y les pone claves temporales
+- [x] Código de invitación: generarlo, compartirlo, cancelarlo y usarlo
+- [x] Pantalla de vendedores: añadir o quitar permisos, desactivar
+- [ ] Desplegar la función `sellers` y probar con un vendedor real
 - [ ] Respaldo de la base (`supabase db dump`)
 - [ ] Borrar los recursos de AWS que quedaron de la v1 (DynamoDB, Pinpoint, identity pool)
 
