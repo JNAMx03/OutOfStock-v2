@@ -16,6 +16,9 @@ describe('redirectFor', () => {
     ['onboarding', 'guest', 'Login'],
     ['onboarding', 'disabled', null],
     ['onboarding', 'member', 'Home'],
+    ['member', 'temporary-password', 'NewPassword'],
+    ['guest', 'temporary-password', 'NewPassword'],
+    ['session', 'temporary-password', null],
     ['session', 'guest', 'Login'],
     ['session', 'no-business', null],
   ] as const)('página "%s" con estado "%s" → %s', (access, status, expected) => {

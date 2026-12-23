@@ -17,6 +17,9 @@ export const PERMISSIONS = {
 
 export type Permission = keyof typeof PERMISSIONS;
 
+/** Con qué empieza un vendedor nuevo (igual que el valor por defecto en la base) */
+export const DEFAULT_PERMISSIONS: readonly Permission[] = ['sales.create', 'stock.view', 'cash.manage'];
+
 /** El usuario dentro de un negocio */
 export interface Member {
   id: string;

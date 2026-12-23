@@ -14,6 +14,8 @@ export interface SessionUser {
   email: string;
   displayName: string;
   signup: Signup | null;
+  /** Entró con una clave temporal que le dio el dueño */
+  mustChangePassword: boolean;
 }
 
 type AuthUser = { id: string; email?: string; user_metadata: Record<string, unknown> };
@@ -25,6 +27,7 @@ function toSessionUser(user: AuthUser): SessionUser {
     email: user.email ?? '',
     displayName: typeof name === 'string' ? name : '',
     signup: parseSignup(signup),
+    mustChangePassword: user.user_metadata.must_change_password === true,
   };
 }
 
@@ -82,9 +85,11 @@ export async function sendPasswordReset(email: string): Promise<void> {
   if (error) throw error;
 }
 
-export async function changePassword(password: string): Promise<void> {
-  const { error } = await supabase.auth.updateUser({ password });
+export async function changePassword(password: string): Promise<SessionUser> {
+  // Clave y marca van juntas: si la clave falla, la marca de temporal no se quita
+  const { data, error } = await supabase.auth.updateUser({ password, data: { must_change_password: false } });
   if (error) throw error;
+  return toSessionUser(data.user);
 }
 
 /** Ficha del usuario en su negocio; null si todavía no pertenece a ninguno. */

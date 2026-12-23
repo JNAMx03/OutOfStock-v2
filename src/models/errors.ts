@@ -18,6 +18,12 @@ const MESSAGES: Record<string, string> = {
   ya_tiene_negocio: 'Tu cuenta ya pertenece a un negocio.',
   codigo_invalido: 'Ese código no existe, ya se usó o venció. Pide uno nuevo.',
   solo_dueno: 'Solo el dueño puede hacer esto.',
+  // Función del servidor (supabase/functions/sellers/)
+  correo_en_uso: 'Ya hay una cuenta con ese correo. Usa otro, o dale un código a esa persona.',
+  correo_invalido: 'Ese correo no es válido.',
+  datos_invalidos: 'Revisa los datos: falta algo o no es válido.',
+  vendedor_inactivo: 'Reactiva al vendedor antes de cambiarle la clave.',
+  cuenta_compartida: 'Esa persona usa su cuenta en otro negocio. Tiene que recuperar la clave ella misma.',
 };
 
 function text(error: unknown, field: string): string {
@@ -29,7 +35,7 @@ function text(error: unknown, field: string): string {
 /** true si falló la conexión y no lo que pidió el usuario */
 export function isNetworkError(error: unknown): boolean {
   return (
-    text(error, 'name') === 'AuthRetryableFetchError' ||
+    ['AuthRetryableFetchError', 'FunctionsFetchError'].includes(text(error, 'name')) ||
     /failed to fetch|networkerror|load failed|fetch failed/i.test(text(error, 'message'))
   );
 }

@@ -10,6 +10,8 @@ declare module 'vue-router' {
   interface RouteMeta {
     /** Quién puede entrar (ver access.ts). Sin indicar: 'member', lo más restrictivo. */
     access?: Access;
+    /** Solo para el dueño */
+    ownerOnly?: boolean;
   }
 }
 
@@ -49,6 +51,24 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/views/auth/OnboardingPage.vue'),
     meta: { access: 'onboarding' },
   },
+  {
+    path: '/vendedores',
+    name: 'Sellers',
+    component: () => import('@/views/sellers/SellersPage.vue'),
+    meta: { ownerOnly: true },
+  },
+  {
+    path: '/vendedores/nuevo',
+    name: 'NewSeller',
+    component: () => import('@/views/sellers/NewSellerPage.vue'),
+    meta: { ownerOnly: true },
+  },
+  {
+    path: '/vendedores/:id',
+    name: 'Seller',
+    component: () => import('@/views/sellers/SellerPage.vue'),
+    meta: { ownerOnly: true },
+  },
   // Cualquier ruta desconocida vuelve al inicio
   {
     path: '/:pathMatch(.*)*',
@@ -77,7 +97,9 @@ router.beforeEach(async (to) => {
   }
 
   const redirect = redirectFor(to.meta.access ?? 'member', session.status);
-  return redirect ? { name: redirect, replace: true } : true;
+  if (redirect) return { name: redirect, replace: true };
+  if (to.meta.ownerOnly && session.member?.role !== 'owner') return { name: 'Home', replace: true };
+  return true;
 });
 
 export default router;

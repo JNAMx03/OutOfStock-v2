@@ -8,7 +8,7 @@ import { useSessionStore } from '@/stores/session';
 vi.mock('@/services/auth');
 const api = vi.mocked(auth);
 
-const ana: auth.SessionUser = { id: 'u1', email: 'ana@example.com', displayName: 'Ana', signup: null };
+const ana: auth.SessionUser = { id: 'u1', email: 'ana@example.com', displayName: 'Ana', signup: null, mustChangePassword: false };
 const vendedora: Member = {
   id: 'm1', userId: 'u1', businessId: 'b1', businessName: 'Mi negocio', role: 'seller',
   displayName: 'Ana', permissions: ['sales.create'], active: true,
@@ -100,6 +100,26 @@ describe('sesión', () => {
     api.getMember.mockResolvedValue({ ...vendedora, role: 'owner' });
     await session.createBusiness('Mi negocio', 'Ana');
     expect(session.status).toBe('member');
+  });
+
+  test('con clave temporal no entra hasta poner la suya, ni reabriendo sin internet', async () => {
+    const session = useSessionStore();
+    api.signIn.mockResolvedValue({ ...ana, mustChangePassword: true });
+    api.getMember.mockResolvedValue(vendedora);
+    await session.signIn('ana@example.com', 'temporal');
+    expect(session.status).toBe('temporary-password');
+
+    api.getSessionUser.mockRejectedValue(sinRed);
+    const reabierta = reabrir();
+    await reabierta.start();
+    expect(reabierta.status).toBe('temporary-password');
+
+    api.changePassword.mockResolvedValue(ana);
+    await reabierta.changePassword('mi-clave-propia');
+    expect(reabierta.status).toBe('member');
+    const otraVez = reabrir();
+    await otraVez.start();
+    expect(otraVez.status).toBe('member');
   });
 
   test('un código inválido muestra el error', async () => {

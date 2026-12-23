@@ -5,7 +5,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest';
-import { PERMISSIONS } from '../../src/models/Permission';
+import { DEFAULT_PERMISSIONS, PERMISSIONS } from '../../src/models/Permission';
 
 const DUENO = '00000000-0000-4000-8000-000000000001';
 const VENDEDOR = '00000000-0000-4000-8000-000000000002';
@@ -113,6 +113,14 @@ describe('permisos del vendedor', () => {
     const { rows } = await db.query<{ def: string }>(`select prosrc as def from pg_proc where proname = 'permisos_validos'`);
     const enBase = [...(rows[0]?.def ?? '').matchAll(/'([a-z]+\.[a-z]+)'/g)].map((m) => m[1]);
     expect(enBase.sort()).toEqual(Object.keys(PERMISSIONS).sort());
+  });
+
+  test('la función del servidor agrega vendedores con los permisos iniciales de la app', async () => {
+    await db.transaction(async (tx) => {
+      await tx.exec('set local role service_role');
+      await tx.query(`insert into public.members (business_id, user_id, role, display_name) values ($1, $2, 'seller', 'Nuevo')`, [negocio, NUEVO]);
+    });
+    expect(await como(NUEVO, 'select permissions from public.members')).toEqual([{ permissions: DEFAULT_PERMISSIONS }]);
   });
 
   test('rechaza permisos que no existen', async () => {

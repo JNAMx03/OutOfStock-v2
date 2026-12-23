@@ -1,5 +1,5 @@
 <template>
-  <AuthLayout title="Pon una contraseña nueva" :subtitle="session.user?.email">
+  <AuthLayout title="Pon una contraseña nueva" :subtitle="subtitle">
     <form @submit.prevent="save">
       <PasswordInput v-model="password" label="Contraseña nueva" is-new />
       <FormMessage :text="error" />
@@ -11,22 +11,24 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { IonButton, useIonRouter } from '@ionic/vue';
 import AuthLayout from '@/components/AuthLayout.vue';
 import FormMessage from '@/components/FormMessage.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
 import { useSubmit } from '@/composables/useSubmit';
-import { changePassword } from '@/services/auth';
 import { useSessionStore } from '@/stores/session';
 
 const session = useSessionStore();
 const ionRouter = useIonRouter();
 const { loading, error, submit } = useSubmit();
 const password = ref('');
+const subtitle = computed(() => session.user?.mustChangePassword
+  ? 'Entraste con una clave temporal. Pon una que solo sepas tú.'
+  : session.user?.email);
 
 async function save() {
-  if (await submit(() => changePassword(password.value))) {
+  if (await submit(() => session.changePassword(password.value))) {
     password.value = '';
     ionRouter.navigate('/', 'root', 'replace');
   }

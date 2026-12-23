@@ -25,6 +25,13 @@
         </ion-item>
       </ion-list>
 
+      <ion-list v-else inset>
+        <ion-item router-link="/vendedores" detail>
+          <ion-icon slot="start" :icon="peopleOutline" aria-hidden="true" />
+          <ion-label>Vendedores</ion-label>
+        </ion-item>
+      </ion-list>
+
       <p>El inventario llega en la próxima fase.</p>
     </ion-content>
   </ion-page>
@@ -35,7 +42,7 @@ import { computed } from 'vue';
 import {
   IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonItem, IonLabel, IonList, IonPage, IonTitle, IonToolbar,
 } from '@ionic/vue';
-import { checkmarkOutline } from 'ionicons/icons';
+import { checkmarkOutline, peopleOutline } from 'ionicons/icons';
 import { PERMISSIONS, type Permission } from '@/models/Permission';
 import { useSessionStore } from '@/stores/session';
 

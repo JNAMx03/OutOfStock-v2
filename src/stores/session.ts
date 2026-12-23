@@ -9,10 +9,11 @@ import * as auth from '@/services/auth';
 const CACHE_KEY = 'outofstock.session';
 
 /**
- * guest: sin sesión · unknown: con sesión, falta consultar su negocio
+ * guest: sin sesión · temporary-password: debe poner su propia clave
+ * unknown: con sesión, falta consultar su negocio
  * no-business: aún sin negocio · disabled: desactivado por el dueño · member: listo
  */
-export type SessionStatus = 'guest' | 'unknown' | 'no-business' | 'disabled' | 'member';
+export type SessionStatus = 'guest' | 'temporary-password' | 'unknown' | 'no-business' | 'disabled' | 'member';
 
 interface Cache {
   user: auth.SessionUser;
@@ -35,6 +36,7 @@ export const useSessionStore = defineStore('session', () => {
 
   const status = computed<SessionStatus>(() => {
     if (!user.value) return 'guest';
+    if (user.value.mustChangePassword) return 'temporary-password';
     if (member.value === undefined) return 'unknown';
     if (member.value === null) return 'no-business';
     return member.value.active ? 'member' : 'disabled';
@@ -56,6 +58,11 @@ export const useSessionStore = defineStore('session', () => {
     user.value = next;
   }
 
+  function saveCache(): void {
+    if (!user.value || member.value === undefined) return;
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ user: user.value, member: member.value } satisfies Cache));
+  }
+
   /** Consulta el negocio y los permisos actuales. Lanza el error si no se pudo. */
   async function refreshMember(): Promise<void> {
     const id = user.value?.id;
@@ -64,7 +71,7 @@ export const useSessionStore = defineStore('session', () => {
     // Pudo cerrar sesión mientras llegaba la respuesta
     if (!user.value || user.value.id !== id) return;
     member.value = next;
-    localStorage.setItem(CACHE_KEY, JSON.stringify({ user: user.value, member: next } satisfies Cache));
+    saveCache();
   }
 
   async function verify(): Promise<void> {
@@ -112,6 +119,11 @@ export const useSessionStore = defineStore('session', () => {
     await refreshMember().catch(() => undefined); // queda 'unknown' y la app ofrece reintentar
   }
 
+  async function changePassword(password: string): Promise<void> {
+    setUser(await auth.changePassword(password));
+    saveCache();
+  }
+
   async function signOut(): Promise<void> {
     await auth.signOut();
     clear();
@@ -138,6 +150,6 @@ export const useSessionStore = defineStore('session', () => {
 
   return {
     user, member, status, can, start, refreshMember,
-    signIn, signOut, createBusiness, redeemInvitation,
+    signIn, signOut, changePassword, createBusiness, redeemInvitation,
   };
 });

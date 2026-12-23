@@ -19,7 +19,7 @@ const session = useSessionStore();
 // Si su acceso cambia con la app abierta (sale, entra a un negocio, o el dueño lo
 // desactiva o reactiva), llevarlo a la página que le toca. En las páginas de
 // invitado no: el formulario de login navega cuando termina.
-const PATHS = { Login: '/login', Onboarding: '/bienvenida', Home: '/' } as const;
+const PATHS = { Login: '/login', NewPassword: '/nueva-clave', Onboarding: '/bienvenida', Home: '/' } as const;
 watch(() => session.status, (status) => {
   const access = route.meta.access ?? 'member';
   if (access === 'guest') return;

@@ -9,9 +9,10 @@ import type { SessionStatus } from '@/stores/session';
 export type Access = 'guest' | 'session' | 'onboarding' | 'member';
 
 /** Nombre de la ruta a la que hay que mandarlo, o null si puede pasar. */
-export function redirectFor(access: Access, status: SessionStatus): 'Login' | 'Onboarding' | 'Home' | null {
+export function redirectFor(access: Access, status: SessionStatus): 'Login' | 'NewPassword' | 'Onboarding' | 'Home' | null {
   if (status === 'guest') return access === 'guest' ? null : 'Login';
   if (access === 'session') return null;
+  if (status === 'temporary-password') return 'NewPassword';
   if (status === 'member') return access === 'member' ? null : 'Home';
   return access === 'onboarding' ? null : 'Onboarding';
 }
