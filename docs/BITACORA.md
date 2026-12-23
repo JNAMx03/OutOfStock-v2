@@ -15,6 +15,8 @@
 - Si faltan los datos de Supabase en Cloudflare, la publicación falla en vez de subir una app que no abre.
 - Si se publica una versión nueva con la app abierta, se recarga sola al pedir una página que ya no existe.
 
+- Ícono propio: una canasta con tres botellas, elegida por el dueño entre cuatro opciones. Reemplaza el logo de Ionic, que medía 64×64 y no servía para instalar.
+
 **Cómo se comprobó:** sirviendo la app compilada con el simulador local de Cloudflare.
 
 **Probado por el dueño:** la pantalla de vendedores en el proyecto real, sin problemas reportados.

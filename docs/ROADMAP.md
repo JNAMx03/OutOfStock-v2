@@ -12,7 +12,7 @@
 - [x] Calidad: ESLint 10, `vue-tsc`, Vitest 5; modelos de la v1 con sus 33 pruebas
 - [x] Documentos adaptados a la v2, `CLAUDE.md`, README, `.env.example`
 - [x] GitHub Actions: lint + pruebas + build en cada push y pull request
-- [ ] Íconos reales de la app (192×192 y 512×512; hoy son de 64×64 y no sirven para instalar)
+- [x] Íconos reales de la app: una canasta con botellas (original en `public/icons/icon.svg`)
 
 ## Fase 1 — Supabase, cuentas y roles *(1–2 semanas)*
 - [x] Crear proyecto en Supabase (guía paso a paso) y `.env.local`
