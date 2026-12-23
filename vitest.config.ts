@@ -14,6 +14,11 @@ export default defineConfig({
     },
   },
   test: {
+    // Valores falsos: las pruebas corren igual sin .env.local (GitHub) y nunca tocan la base real
+    env: {
+      VITE_SUPABASE_URL: 'http://localhost:1',
+      VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_pruebas',
+    },
     // jsdom simula un navegador (window, document, IndexedDB no incluido)
     environment: 'jsdom',
     include: ['tests/unit/**/*.spec.ts', 'tests/db/**/*.spec.ts', 'tests/functions/**/*.spec.ts'],
