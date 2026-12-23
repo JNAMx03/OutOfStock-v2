@@ -22,7 +22,7 @@
 - [x] Aplicar la migración en la nube (`supabase db push --remote`)
 - [x] Login / registro / recuperar contraseña con Supabase Auth; el registro crea el negocio y deja al usuario como `owner`
 - [x] Guard de rutas por sesión y negocio (rol y permisos leídos de `members`)
-- [ ] Configurar las direcciones de retorno en Supabase y probar el registro real
+- [x] Configurar las direcciones de retorno en Supabase y probar el registro real
 - [ ] Correo propio (SMTP) para que los vendedores reciban sus enlaces
 - [ ] El dueño crea cuentas de vendedor (función del servidor)
 - [ ] Código de invitación: generarlo, compartirlo y usarlo

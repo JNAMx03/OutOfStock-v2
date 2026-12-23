@@ -15,7 +15,7 @@
 - Errores en español, sin mensajes técnicos.
 - 26 pruebas nuevas (74 en total).
 
-**Cómo se comprobó:** en el navegador, a tamaño de celular, contra un Supabase simulado en memoria: registro, enlace de confirmación, clave incorrecta, recuperar clave, código malo y bueno, desactivar, reactivar, sin conexión y enlace vencido. **Falta** probarlo contra el proyecto real.
+**Cómo se comprobó:** en el navegador, a tamaño de celular, contra un Supabase simulado en memoria: registro, enlace de confirmación, clave incorrecta, recuperar clave, código malo y bueno, desactivar, reactivar, sin conexión y enlace vencido. Después, el dueño hizo el registro real en su proyecto de Supabase y funcionó. Recuperar la clave y los códigos aún no se han probado en el proyecto real.
 
 **Decisiones**
 - Enlaces con flujo `implicit` y no `pkce`: el correo suele abrirse en otro navegador, y `pkce` solo funciona en el mismo.
