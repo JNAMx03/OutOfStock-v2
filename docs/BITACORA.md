@@ -26,7 +26,7 @@
 - Anular una compra después de contar restaba dos veces. Ahora manda el conteo.
 - Un abono anulado aparecía como último abono.
 
-**Cómo se comprobó:** 128 pruebas y recorrido en navegador, a tamaño de celular, con la migración y las reglas reales sobre una base en memoria. Se cortó la respuesta de una compra a propósito y no se duplicó.
+**Cómo se comprobó:** 127 pruebas y recorrido en navegador, a tamaño de celular, con la migración y las reglas reales sobre una base en memoria. Se cortó la respuesta de una compra a propósito y no se duplicó.
 
 **Límites por ahora**
 - Todavía no hay ventas: las existencias solo bajan con conteos, daños o consumo, y un fiado anotado a mano no descuenta latas.
