@@ -5,7 +5,7 @@ import {
 } from '@/models/Product';
 
 const poker = (cambios: Partial<StockedProduct> = {}): StockedProduct => ({
-  id: 'p', name: 'Poker', minUnits: 24, active: true, units: 75, lastCountAt: null, averageCost: 2500,
+  id: 'p', name: 'Poker', minUnits: 24, active: true, units: 75, lastCountAt: null, createdAt: new Date(2026, 11, 1).toISOString(), averageCost: 2500,
   presentations: defaultPresentations().map((p) => (p.name === 'Sixpack' ? { ...p, price: 18000 } : p)),
   ...cambios,
 });
@@ -20,6 +20,8 @@ describe('cantidades', () => {
 
   test('muestra cuántos se pueden vender', () => {
     expect(describeForSale(poker(), 75)).toBe('12 sixpacks');
+    expect(describeForSale(poker(), 12)).toBe(''); // ya dice "2 sixpacks"
+    expect(describeForSale(poker(), 0)).toBe('');
     expect(mainPresentation(poker())?.price).toBe(18000);
   });
 
@@ -44,7 +46,7 @@ describe('avisos', () => {
     expect(needsCount(poker({ lastCountAt: dia(17) }), hoy)).toBe(true);
     expect(needsCount(poker({ lastCountAt: dia(18) }), hoy)).toBe(false);
     expect(needsCount(poker({ lastCountAt: null }), hoy)).toBe(true);
-    expect(needsCount(poker({ lastCountAt: null, units: 0 }), hoy)).toBe(false);
+    expect(needsCount(poker({ lastCountAt: null, createdAt: dia(20) }), hoy)).toBe(false);
   });
 });
 

@@ -3,6 +3,7 @@
 
 import { createRouter, createWebHistory } from '@ionic/vue-router';
 import type { RouteRecordRaw } from 'vue-router';
+import type { Permission } from '@/models/Permission';
 import { useSessionStore } from '@/stores/session';
 import { redirectFor, type Access } from './access';
 
@@ -12,6 +13,8 @@ declare module 'vue-router' {
     access?: Access;
     /** Solo para el dueño */
     ownerOnly?: boolean;
+    /** Hace falta alguno de estos permisos */
+    anyPermission?: Permission[];
   }
 }
 
@@ -69,6 +72,84 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/views/sellers/SellerPage.vue'),
     meta: { ownerOnly: true },
   },
+  {
+    path: '/inventario',
+    name: 'Inventory',
+    component: () => import('@/views/inventory/InventoryPage.vue'),
+    meta: { anyPermission: ['stock.view', 'stock.adjust', 'purchases.create', 'products.manage'] },
+  },
+  {
+    path: '/inventario/nuevo',
+    name: 'NewProduct',
+    component: () => import('@/views/inventory/ProductFormPage.vue'),
+    meta: { anyPermission: ['products.manage'] },
+  },
+  {
+    path: '/inventario/:id',
+    name: 'Product',
+    component: () => import('@/views/inventory/ProductPage.vue'),
+    meta: { anyPermission: ['stock.view', 'stock.adjust', 'purchases.create', 'products.manage'] },
+  },
+  {
+    path: '/inventario/:id/editar',
+    name: 'EditProduct',
+    component: () => import('@/views/inventory/ProductFormPage.vue'),
+    meta: { anyPermission: ['products.manage'] },
+  },
+  {
+    path: '/inventario/:id/ajustar',
+    name: 'StockChange',
+    component: () => import('@/views/inventory/StockChangePage.vue'),
+    meta: { anyPermission: ['stock.adjust'] },
+  },
+  {
+    path: '/compras',
+    name: 'Purchases',
+    component: () => import('@/views/inventory/PurchasesPage.vue'),
+    meta: { anyPermission: ['stock.view', 'stock.adjust', 'purchases.create'] },
+  },
+  {
+    path: '/compras/nueva',
+    name: 'NewPurchase',
+    component: () => import('@/views/inventory/NewPurchasePage.vue'),
+    meta: { anyPermission: ['purchases.create'] },
+  },
+  {
+    path: '/clientes',
+    name: 'Customers',
+    component: () => import('@/views/customers/CustomersPage.vue'),
+    meta: { anyPermission: ['sales.credit'] },
+  },
+  {
+    path: '/clientes/nuevo',
+    name: 'NewCustomer',
+    component: () => import('@/views/customers/CustomerFormPage.vue'),
+    meta: { anyPermission: ['sales.credit'] },
+  },
+  {
+    path: '/clientes/:id',
+    name: 'Customer',
+    component: () => import('@/views/customers/CustomerPage.vue'),
+    meta: { anyPermission: ['sales.credit'] },
+  },
+  {
+    path: '/clientes/:id/editar',
+    name: 'EditCustomer',
+    component: () => import('@/views/customers/CustomerFormPage.vue'),
+    meta: { anyPermission: ['sales.credit'] },
+  },
+  {
+    path: '/clientes/:id/fiado',
+    name: 'NewDebt',
+    component: () => import('@/views/customers/LedgerEntryPage.vue'),
+    meta: { anyPermission: ['sales.credit'] },
+  },
+  {
+    path: '/clientes/:id/abono',
+    name: 'NewPayment',
+    component: () => import('@/views/customers/LedgerEntryPage.vue'),
+    meta: { anyPermission: ['sales.credit'] },
+  },
   // Cualquier ruta desconocida vuelve al inicio
   {
     path: '/:pathMatch(.*)*',
@@ -98,6 +179,8 @@ router.beforeEach(async (to) => {
 
   const redirect = redirectFor(to.meta.access ?? 'member', session.status);
   if (redirect) return { name: redirect, replace: true };
+  const needed = to.meta.anyPermission;
+  if (needed && !needed.some(session.can)) return { name: 'Home', replace: true };
   if (to.meta.ownerOnly && session.member?.role !== 'owner') return { name: 'Home', replace: true };
   return true;
 });

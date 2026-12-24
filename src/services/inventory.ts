@@ -35,7 +35,7 @@ export interface Purchase {
 
 export async function listProducts(businessId: string): Promise<StockedProduct[]> {
   const [products, presentations, stock, costs] = await Promise.all([
-    supabase.from('products').select('id, name, min_units, active').eq('business_id', businessId).order('name'),
+    supabase.from('products').select('id, name, min_units, active, created_at').eq('business_id', businessId),
     supabase.from('presentations').select('id, product_id, name, units, price, for_sale, for_purchase').eq('business_id', businessId),
     supabase.from('product_stock').select('product_id, units, last_count_at').eq('business_id', businessId),
     supabase.from('product_costs').select('product_id, average').eq('business_id', businessId),
@@ -45,7 +45,7 @@ export async function listProducts(businessId: string): Promise<StockedProduct[]
   if (stock.error) throw stock.error;
   if (costs.error) throw costs.error;
 
-  return products.data.map((row) => {
+  return products.data.sort((a, b) => a.name.localeCompare(b.name, 'es')).map((row) => {
     const mine = stock.data.find((s) => s.product_id === row.id);
     return {
       id: row.id,
@@ -60,6 +60,7 @@ export async function listProducts(businessId: string): Promise<StockedProduct[]
         .sort(bySize),
       units: mine?.units ?? 0,
       lastCountAt: mine?.last_count_at ?? null,
+      createdAt: row.created_at,
       averageCost: costs.data.find((c) => c.product_id === row.id)?.average ?? null,
     };
   });

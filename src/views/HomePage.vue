@@ -1,4 +1,4 @@
-<!-- Inicio provisional: muestra el negocio y los permisos.
+<!-- Inicio: a qué partes de la app puede entrar cada quien.
      El resumen diario llega en la Fase 5. -->
 <template>
   <ion-page>
@@ -13,26 +13,14 @@
 
     <ion-content v-if="session.member" class="ion-padding">
       <h1>Hola, {{ session.member.displayName }}</h1>
-      <p>{{ session.member.role === 'owner' ? 'Eres el dueño: puedes hacer todo.' : 'Esto es lo que puedes hacer:' }}</p>
-
-      <ion-list v-if="session.member.role === 'seller'" inset>
-        <ion-item v-for="label in allowed" :key="label">
-          <ion-icon slot="start" :icon="checkmarkOutline" aria-hidden="true" />
-          <ion-label>{{ label }}</ion-label>
-        </ion-item>
-        <ion-item v-if="!allowed.length">
-          <ion-label>Todavía no tienes permisos. Habla con el dueño.</ion-label>
+      <ion-list v-if="links.length" inset>
+        <ion-item v-for="link in links" :key="link.path" :router-link="link.path" detail>
+          <ion-icon slot="start" :icon="link.icon" aria-hidden="true" />
+          <ion-label>{{ link.label }}</ion-label>
         </ion-item>
       </ion-list>
-
-      <ion-list v-else inset>
-        <ion-item router-link="/vendedores" detail>
-          <ion-icon slot="start" :icon="peopleOutline" aria-hidden="true" />
-          <ion-label>Vendedores</ion-label>
-        </ion-item>
-      </ion-list>
-
-      <p>El inventario llega en la próxima fase.</p>
+      <p v-else>Todavía no hay nada para ti aquí. Pídele permisos al dueño.</p>
+      <p>Las ventas llegan en la próxima fase.</p>
     </ion-content>
   </ion-page>
 </template>
@@ -42,12 +30,19 @@ import { computed } from 'vue';
 import {
   IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonItem, IonLabel, IonList, IonPage, IonTitle, IonToolbar,
 } from '@ionic/vue';
-import { checkmarkOutline, peopleOutline } from 'ionicons/icons';
-import { PERMISSIONS, type Permission } from '@/models/Permission';
+import { cartOutline, cubeOutline, peopleOutline, walletOutline } from 'ionicons/icons';
 import { useSessionStore } from '@/stores/session';
 
 const session = useSessionStore();
-const allowed = computed(() =>
-  (Object.keys(PERMISSIONS) as Permission[]).filter(session.can).map((p) => PERMISSIONS[p]),
-);
+const { can } = session;
+
+const links = computed(() => [
+  {
+    path: '/inventario', label: 'Inventario', icon: cubeOutline,
+    show: can('stock.view') || can('stock.adjust') || can('purchases.create') || can('products.manage'),
+  },
+  { path: '/compras/nueva', label: 'Registrar compra', icon: cartOutline, show: can('purchases.create') },
+  { path: '/clientes', label: 'Clientes y fiados', icon: walletOutline, show: can('sales.credit') },
+  { path: '/vendedores', label: 'Vendedores', icon: peopleOutline, show: session.member?.role === 'owner' },
+].filter((link) => link.show));
 </script>

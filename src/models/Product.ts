@@ -25,6 +25,7 @@ export interface Product {
 export interface StockedProduct extends Product {
   units: number;
   lastCountAt: string | null;
+  createdAt: string;
   /** Costo promedio por unidad; null si no hay compras o no se tiene permiso */
   averageCost: number | null;
 }
@@ -64,11 +65,12 @@ export function describeUnits(units: number, presentations: Presentation[]): str
   return units < 0 ? `-${text}` : text;
 }
 
-/** Lo que queda en la presentación que más se vende: 75 latas → "12 sixpacks" */
+/** Lo que queda en la presentación base: 75 latas → "12 sixpacks". '' si no aporta nada. */
 export function describeForSale(product: Product, units: number): string {
   const main = mainPresentation(product);
-  if (!main || main.units === 1) return '';
-  return quantity(Math.trunc(units / main.units), main.name);
+  if (!main || main.units === 1 || units < main.units) return '';
+  const text = quantity(Math.trunc(units / main.units), main.name);
+  return text === describeUnits(units, product.presentations) ? '' : text;
 }
 
 /** La presentación más pequeña que se vende: su precio es el "precio base" */
@@ -80,11 +82,9 @@ export function isLow(product: StockedProduct): boolean {
   return product.active && product.minUnits > 0 && product.units <= product.minUnits;
 }
 
-/** Hay existencias (o ya se contó antes) y pasó una semana sin contarlo */
+/** Pasó una semana sin contarlo (o desde que se creó, si nunca se ha contado) */
 export function needsCount(product: StockedProduct, now?: Date): boolean {
-  if (!product.active) return false;
-  if (!product.lastCountAt) return product.units !== 0;
-  return daysSince(product.lastCountAt, now) >= COUNT_EVERY_DAYS;
+  return product.active && daysSince(product.lastCountAt ?? product.createdAt, now) >= COUNT_EVERY_DAYS;
 }
 
 /** Ganancia de vender una presentación, o null si falta el precio o el costo */

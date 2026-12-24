@@ -1,4 +1,4 @@
-<!-- Lista de vendedores y de códigos sin usar -->
+<!-- El resto del equipo (vendedores y otros dueños) y los códigos sin usar -->
 <template>
   <SubPage title="Vendedores" back="/">
     <ion-button expand="block" router-link="/vendedores/nuevo">Agregar vendedor</ion-button>
@@ -13,7 +13,7 @@
         <ion-item v-for="seller in sellers" :key="seller.id" :router-link="`/vendedores/${seller.id}`" detail>
           <ion-label>
             <h2>{{ seller.displayName }}</h2>
-            <p>{{ seller.active ? summary(seller.permissions) : 'Desactivado' }}</p>
+            <p>{{ summary(seller) }}</p>
           </ion-label>
         </ion-item>
       </ion-list>
@@ -42,7 +42,7 @@ import FormMessage from '@/components/FormMessage.vue';
 import SubPage from '@/components/SubPage.vue';
 import { useSubmit } from '@/composables/useSubmit';
 import {
-  cancelInvitation, listInvitations, listSellers, type Invitation, type SellerInfo,
+  cancelInvitation, listInvitations, listTeam, type Invitation, type SellerInfo,
 } from '@/services/sellers';
 import { useSessionStore } from '@/stores/session';
 
@@ -52,8 +52,11 @@ const sellers = ref<SellerInfo[]>([]);
 const invitations = ref<Invitation[]>([]);
 const loaded = ref(false);
 
-const summary = (permissions: string[]) =>
-  permissions.length === 1 ? '1 permiso' : `${permissions.length} permisos`;
+function summary({ active, role, permissions }: SellerInfo): string {
+  if (!active) return 'Desactivado';
+  if (role === 'owner') return 'Dueño: puede todo';
+  return permissions.length === 1 ? '1 permiso' : `${permissions.length} permisos`;
+}
 
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleString('es', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
@@ -61,7 +64,9 @@ const formatDate = (iso: string) =>
 async function fetchAll() {
   const businessId = session.member?.businessId;
   if (!businessId) return;
-  [sellers.value, invitations.value] = await Promise.all([listSellers(businessId), listInvitations(businessId)]);
+  const [team, codes] = await Promise.all([listTeam(businessId), listInvitations(businessId)]);
+  sellers.value = team.filter((m) => m.userId !== session.user?.id);
+  invitations.value = codes;
   loaded.value = true;
 }
 

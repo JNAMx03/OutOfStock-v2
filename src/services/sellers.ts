@@ -4,9 +4,13 @@ import { supabase } from './supabase';
 
 export interface SellerInfo {
   id: string;
+  userId: string;
   displayName: string;
   permissions: string[];
   active: boolean;
+  role: 'owner' | 'seller';
+  /** Quien creó el negocio: el único que puede quitarle el rol a otro dueño */
+  founder: boolean;
 }
 
 export interface Invitation {
@@ -16,15 +20,6 @@ export interface Invitation {
   expiresAt: string;
 }
 
-const SELLER_COLUMNS = 'id, display_name, permissions, active';
-
-const toSeller = (row: { id: string; display_name: string; permissions: string[]; active: boolean }): SellerInfo => ({
-  id: row.id,
-  displayName: row.display_name,
-  permissions: row.permissions,
-  active: row.active,
-});
-
 const toInvitation = (row: { id: string; code: string; permissions: string[]; expires_at: string }): Invitation => ({
   id: row.id,
   code: row.code,
@@ -32,40 +27,40 @@ const toInvitation = (row: { id: string; code: string; permissions: string[]; ex
   expiresAt: row.expires_at,
 });
 
-export async function listSellers(businessId: string): Promise<SellerInfo[]> {
+/** Todo el equipo: primero dueños, luego vendedores, y al final los desactivados */
+export async function listTeam(businessId: string): Promise<SellerInfo[]> {
   const { data, error } = await supabase
     .from('members')
-    .select(SELLER_COLUMNS)
+    .select('id, user_id, display_name, permissions, active, role')
     .eq('business_id', businessId)
-    .eq('role', 'seller')
-    .order('active', { ascending: false })
-    .order('display_name');
+    .order('created_at');
   if (error) throw error;
-  return data.map(toSeller);
+  return data
+    .map((row, index): SellerInfo => ({
+      id: row.id,
+      userId: row.user_id,
+      displayName: row.display_name,
+      permissions: row.permissions,
+      active: row.active,
+      role: row.role === 'owner' ? 'owner' : 'seller',
+      founder: index === 0,
+    }))
+    .sort((a, b) => Number(b.active) - Number(a.active) || a.role.localeCompare(b.role)
+      || a.displayName.localeCompare(b.displayName, 'es'));
 }
 
-/** null si no existe o no es un vendedor de este negocio */
-export async function getSeller(businessId: string, id: string): Promise<SellerInfo | null> {
-  const { data, error } = await supabase
-    .from('members')
-    .select(SELLER_COLUMNS)
-    .eq('business_id', businessId)
-    .eq('role', 'seller')
-    .eq('id', id)
-    .maybeSingle();
-  if (error) throw error;
-  return data && toSeller(data);
-}
-
-/** Guarda los cambios y devuelve la ficha como quedó en la base. */
 export async function updateSeller(
   id: string,
   changes: Partial<Pick<SellerInfo, 'permissions' | 'active'>>,
-): Promise<SellerInfo> {
+): Promise<void> {
   // single(): si RLS no deja cambiar la fila, es un error y no un "guardado" falso
-  const { data, error } = await supabase.from('members').update(changes).eq('id', id).select(SELLER_COLUMNS).single();
+  const { error } = await supabase.from('members').update(changes).eq('id', id).select('id').single();
   if (error) throw error;
-  return toSeller(data);
+}
+
+export async function setMemberRole(id: string, role: SellerInfo['role']): Promise<void> {
+  const { error } = await supabase.rpc('set_member_role', { p_member_id: id, p_role: role });
+  if (error) throw error;
 }
 
 /** Llama a la función del servidor y deja su error como { message: 'clave' }. */
