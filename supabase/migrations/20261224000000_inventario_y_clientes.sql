@@ -79,8 +79,8 @@ create table public.stock_movements (
   created_at   timestamptz not null default now(),
   foreign key (product_id, business_id) references public.products (id, business_id),
   foreign key (purchase_id, business_id) references public.purchases (id, business_id),
-  -- Un conteo sin diferencia también se guarda: prueba de que se contó
-  check (qty <> 0 or type = 'count'),
+  -- En cero: un conteo sin diferencia, o anular una compra que un conteo ya corrigió
+  check (qty <> 0 or type in ('count', 'void')),
   check ((type = 'count') = (counted is not null))
 );
 create index stock_movements_producto_idx on public.stock_movements (product_id, seq);
@@ -156,11 +156,13 @@ create view public.product_stock with (security_invoker = true) as
   group by business_id, product_id;
 
 create view public.customer_balances with (security_invoker = true) as
-  select business_id, customer_id, sum(amount) as balance,
-         max(created_at) filter (where type = 'payment') as last_payment_at,
-         max(created_at) as last_movement_at
-  from public.customer_movements
-  group by business_id, customer_id;
+  select m.business_id, m.customer_id, sum(m.amount) as balance,
+         -- Un abono anulado no cuenta como abono
+         max(m.created_at) filter (where m.type = 'payment' and v.id is null) as last_payment_at,
+         max(m.created_at) as last_movement_at
+  from public.customer_movements m
+  left join public.customer_movements v on v.void_of = m.id
+  group by m.business_id, m.customer_id;
 
 -- ============================================================
 -- Permisos de tabla y reglas RLS
@@ -252,7 +254,7 @@ declare
   v_average numeric;
 begin
   for v_mov in
-    select m.qty, m.type, m.business_id, c.total
+    select m.qty, m.type, m.counted, c.total
     from public.stock_movements m
     left join public.purchase_costs c on c.movement_id = m.id
     left join public.purchases p on p.id = m.purchase_id
@@ -264,7 +266,8 @@ begin
       v_average := (greatest(v_stock, 0) * coalesce(v_average, v_mov.total / v_mov.qty) + v_mov.total)
                    / (greatest(v_stock, 0) + v_mov.qty);
     end if;
-    v_stock := v_stock + v_mov.qty;
+    -- Un conteo dice cuánto había de verdad, sin importar lo anterior
+    v_stock := coalesce(v_mov.counted, v_stock + v_mov.qty);
   end loop;
 
   if v_average is null then
@@ -353,7 +356,9 @@ begin
 end;
 $$;
 
--- Anula una compra mal registrada: agrega el movimiento contrario, no borra nada
+-- Anula una compra mal registrada: agrega el movimiento contrario, no borra nada.
+-- Si el producto se contó DESPUÉS de esa compra, el conteo ya corrigió las
+-- existencias: restar otra vez las dañaría, así que el movimiento queda en 0.
 create function public.void_purchase(p_id uuid)
 returns void language plpgsql security definer set search_path = '' as $$
 declare
@@ -368,12 +373,16 @@ begin
 
   update public.purchases set voided_at = now(), voided_by = auth.uid() where id = p_id;
   for v_mov in
-    select product_id, store_id, sum(qty)::integer as qty from public.stock_movements
+    select product_id, store_id, sum(qty)::integer as qty, max(seq) as seq from public.stock_movements
     where purchase_id = p_id group by product_id, store_id order by product_id
   loop
     perform private.abrir_producto(v_mov.product_id, 'purchases.create');
     insert into public.stock_movements (business_id, store_id, product_id, type, qty, purchase_id, created_by)
-      values (v_purchase.business_id, v_mov.store_id, v_mov.product_id, 'void', -v_mov.qty, p_id, auth.uid());
+      values (v_purchase.business_id, v_mov.store_id, v_mov.product_id, 'void',
+              case when exists (select 1 from public.stock_movements
+                                where product_id = v_mov.product_id and type = 'count' and seq > v_mov.seq)
+                then 0 else -v_mov.qty end,
+              p_id, auth.uid());
     perform private.recalcular_costo(v_mov.product_id);
   end loop;
 end;

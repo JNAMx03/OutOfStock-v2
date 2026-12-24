@@ -166,6 +166,16 @@ describe('costos', () => {
     await expect(como(AJENO, 'select public.void_purchase($1)', [mala])).rejects.toThrow('sin_permiso');
   });
 
+  test('anular una compra que un conteo ya corrigió no vuelve a restar', async () => {
+    await comprar(DUENO, 24, 60000);
+    const mala = await comprar(DUENO, 240, 60000); // eran 24
+    await contar(DUENO, 48);
+    await como(DUENO, 'select public.void_purchase($1)', [mala]);
+    expect(await existencias()).toBe(48);
+    await comprar(DUENO, 48, 144000); // 48 a 2500 y 48 a 3000
+    expect(await costo()).toBe(2750);
+  });
+
   test('sin permiso de costos no se ven, aunque pueda comprar', async () => {
     await permisos(['purchases.create', 'stock.view']);
     await comprar(VENDEDOR, 24, 60000);
@@ -212,6 +222,7 @@ describe('clientes y fiados', () => {
     await expect(anular(DUENO, fiado)).rejects.toThrow('fiado_con_abonos');
     for (let i = 0; i < 2; i++) await anular(DUENO, abono);
     expect(await saldo()).toBe(36000);
+    expect(await valor(DUENO, 'select last_payment_at from public.customer_balances')).toBeNull();
     await anular(DUENO, fiado);
     expect(await saldo()).toBe(0);
   });
