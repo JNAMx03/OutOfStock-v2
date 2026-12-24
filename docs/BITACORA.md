@@ -5,6 +5,29 @@
 
 ---
 
+## 2026-12-24 — Fase 3, parte 1: Vender (con internet)
+
+**Qué se hizo** (rama `fase-3-ventas`)
+- Pantalla Vender: qué se lleva, quién compra y cómo paga. Calcula las vueltas y recibe un abono si es fiado.
+- El cliente se busca por nombre y, si es nuevo, se crea con la venta.
+- Lista de ventas, detalle y anulación.
+- Migración `20261225000000_ventas.sql`. El modelo `Sale.ts` de la v1 se reemplazó.
+
+**Decisiones (confirmadas por el dueño)**
+- Un solo medio de pago por venta. Si paga una parte, es fiado con abono.
+- Sin existencias avisa, pero deja vender.
+- Solo el dueño hace rebajas.
+- Quien vende puede buscar clientes, pero ver lo que deben sigue pidiendo el permiso de fiado.
+- El fiado de una venta se anula anulando la venta. Si el cliente ya abonó después, primero se anula ese abono.
+
+**Si se corta la conexión al guardar**, la pantalla se bloquea y pide guardar otra vez: así no se cambia una venta que quizá ya quedó. No se duplica.
+
+**Cómo se comprobó:** pruebas de base, de lógica y recorrido en navegador como dueña y como vendedora, con la migración real sobre una base en memoria.
+
+**Falta:** aplicar la migración en la nube, regenerar tipos y la parte 2 (vender sin internet).
+
+---
+
 ## 2026-12-24 — Pantallas más sencillas
 
 **Por qué:** la Fase 2 se publicó y el dueño la encontró enredada al probarla.

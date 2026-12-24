@@ -75,7 +75,9 @@ La app llama a la función del servidor `supabase/functions/sellers/`, porque cr
 | `stock_movements` ✅ | Libro de inventario | `id, seq, store_id, product_id, qty (± unidades), type (purchase/count/waste/own_use/void), counted, purchase_id, created_by` |
 | `purchases` ✅ | Compras al proveedor | `id, supplier, created_by, voided_at` |
 | `purchase_costs`, `product_costs` ✅ | Lo pagado por línea y el costo promedio (requieren `costs.view`) | `movement_id, total` · `product_id, average` |
-| `sales` + `sale_items` | Ventas | `id, number, store_id, customer_id?, payment_method (cash/transfer/credit), total, cost_total, cash_session_id, status` |
+| `sales` ✅ | Ventas | `id, customer_id, method (cash/transfer/credit), discount, total, sold_at, created_at, voided_at` |
+| `sale_items` ✅ | Líneas, con copia de la presentación y del precio | `sale_id, product_id, presentation, units, quantity, price, list_price` |
+| `sale_costs` ✅ | Lo que costó cada línea al venderla (requiere `costs.view`) | `sale_item_id, total` |
 | `customers` ✅ | Clientes reales | `id, name, phone, note, active` |
 | `customer_movements` ✅ | Cuaderno de fiados y abonos | `customer_id, type (debt/payment/void), amount (±), method, void_of` |
 | `cash_sessions` | Caja | `opened_by, opening_cash, closed_at, counted_cash, expected_cash, difference` |
@@ -90,6 +92,10 @@ Saldo del cliente = suma de sus movimientos. Ganancia = Σ (precio − costo) gu
 - El celular genera el `id`: si se pierde la respuesta y se reintenta, la operación no se duplica.
 - **Un conteo es la verdad de ese momento.** Anular una compra anterior a un conteo no cambia las existencias.
 - El costo promedio se recalcula recorriendo la historia del producto en orden (`seq`).
+- **Venta (`register_sale`)**: crea al cliente si es nuevo, descuenta inventario y anota la deuda, todo o nada.
+- Una venta puede llegar tarde. Se envía hace cuántos segundos se hizo, no la hora, por si el reloj del celular está mal. Si hubo un conteo entre la venta y su llegada, no se vuelve a restar.
+- Una venta con un precio viejo **se acepta** (la cerveza ya se entregó) y se guarda también el precio de lista, para que la diferencia quede a la vista. La app no deja que un vendedor cambie el precio, pero la base no lo rechaza. La rebaja sí la exige la base solo a dueños.
+- Cada vendedor ve sus ventas. Las ve todas quien tenga `sales.void` o `reports.view`.
 - Existencias y saldos son vistas (`product_stock`, `customer_balances`) con `security_invoker`: respetan RLS.
 
 ### Permisos

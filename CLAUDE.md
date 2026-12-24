@@ -32,14 +32,16 @@ Target (see ARQUITECTURA.md): offline-first. Every write (sale, purchase, adjust
 
 Folders: `src/models/` pure types + functions (with tests) · `src/db/` IndexedDB + outbox (Fase 3) · `src/sync/` sync engine (Fase 3) · `src/services/` the only code that talks to Supabase (Fase 1) · `src/stores/` Pinia setup stores (read from db/, write via outbox) · `src/views/`, `src/components/`, `src/router/`, `src/theme/`.
 
-`src/models/Sale.ts` is still the v1 model and will be reshaped in Fase 3. Everything is counted in units (cans); six-packs and cases are `presentations`.
+Everything is counted in units (cans); six-packs and cases are `presentations`.
 
 Notes:
 - Path alias `@` → `src/` (in vite.config.ts, vitest.config.ts and tsconfig.app.json).
 - TS is strict with `noUncheckedIndexedAccess` and `verbatimModuleSyntax` (use `import type` for types).
 - Vitest has its own `vitest.config.ts` — don't add a `test` block to `vite.config.ts`.
 - DB access rules: RLS on every table, explicit GRANTs (new tables are not auto-exposed), helpers in the unexposed `private` schema (`es_miembro`, `es_dueno`, `tiene_permiso`). Seller permissions are a list in `members.permissions`; costs must live in separate tables because RLS is per row.
-- Stock, purchases and customer ledger are written only through SQL functions (`register_*`, `void_*`, `save_product`), idempotent by client-generated id. Never update or delete movements; a count is authoritative over anything before it.
+- Every sale has a customer. `register_sale` creates the customer if new, moves stock and writes the debt atomically; it takes seconds elapsed (not a clock time) so late offline sales respect later counts. Old prices are accepted and recorded next to `list_price`.
+- UI must stay very simple: few visible options, the rest behind "Ver más" / "Más opciones".
+- Stock, purchases, sales and customer ledger are written only through SQL functions (`register_*`, `void_*`, `save_product`), idempotent by client-generated id. Never update or delete movements; a count is authoritative over anything before it.
 - `tests/db/` runs the real migrations in PGlite; add tests there for every new table. Never edit an applied migration — add a new one. The owner runs `supabase login/link/db push --remote` (CLI v3 targets the local stack without `--remote`).
 - Session: `src/stores/session.ts` (cached in localStorage so the app opens offline) + `src/router/access.ts` (who enters which page; routes default to `member`). Use `session.can('permission')` to show/hide UI. Regenerate `src/services/database.types.ts` after each migration.
 - Edge Function `supabase/functions/sellers/` (Deno): rules in `logic.ts` (tested in `tests/functions/`), wiring in `index.ts`. It is the only code using the secret key. The owner deploys with `npx supabase@latest functions deploy sellers --use-api`.
