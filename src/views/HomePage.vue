@@ -42,7 +42,7 @@ const links = computed(() => [
     show: can('stock.view') || can('stock.adjust') || can('purchases.create') || can('products.manage'),
   },
   { path: '/compras/nueva', label: 'Registrar compra', icon: cartOutline, show: can('purchases.create') },
-  { path: '/clientes', label: 'Clientes y fiados', icon: walletOutline, show: can('sales.credit') },
+  { path: '/clientes', label: 'Clientes', icon: walletOutline, show: can('sales.credit') },
   { path: '/vendedores', label: 'Vendedores', icon: peopleOutline, show: session.member?.role === 'owner' },
 ].filter((link) => link.show));
 </script>

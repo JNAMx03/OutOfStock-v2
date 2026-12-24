@@ -1,6 +1,6 @@
 <!-- Registrar lo que se compró al proveedor: se llenan solo los productos que llegaron -->
 <template>
-  <SubPage title="Registrar compra" back="/inventario">
+  <SubPage title="Registrar compra" back="/">
     <ion-spinner v-if="loading && !products.length" aria-label="Cargando" />
     <form v-if="products.length" novalidate @submit.prevent="save">
       <p>Llena solo lo que llegó y deja lo demás vacío.</p>
@@ -14,6 +14,7 @@
       <p v-if="total > 0"><strong>Total de la compra: {{ formatMoney(total) }}</strong></p>
       <FormMessage :text="problem || error" />
       <ion-button type="submit" expand="block" :disabled="loading">{{ loading ? 'Guardando…' : 'Guardar compra' }}</ion-button>
+      <ion-button expand="block" fill="clear" router-link="/compras">Ver compras anteriores</ion-button>
     </form>
     <template v-else-if="!loading">
       <FormMessage :text="error || 'Primero crea un producto en el inventario.'" />
@@ -80,7 +81,8 @@ async function save() {
   if (problem.value) return;
   const items = filled.map((p) => ({ productId: p.id, units: line(p.id).units ?? 0, total: line(p.id).total ?? 0 }));
   if (await submit(() => registerPurchase(purchaseId, businessId, supplier.value, items))) {
-    router.navigate('/inventario', 'back', 'pop');
+    // Al inventario, para ver cómo quedó
+    router.navigate('/inventario', 'forward', 'replace');
   }
 }
 

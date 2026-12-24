@@ -1,7 +1,6 @@
-<!-- Clientes y lo que debe cada uno -->
+<!-- Todos los clientes, con filtro de los que deben -->
 <template>
   <SubPage title="Clientes" back="/">
-    <ion-button expand="block" router-link="/clientes/nuevo">Nuevo cliente</ion-button>
     <FormMessage :text="error" />
     <ion-button v-if="error" expand="block" fill="outline" @click="load">Reintentar</ion-button>
     <ion-spinner v-if="loading && !loaded" aria-label="Cargando" />
@@ -13,7 +12,7 @@
         <ion-searchbar v-model="query" placeholder="Buscar por nombre o teléfono" aria-label="Buscar cliente" />
         <ion-segment v-model="filter" aria-label="Qué clientes mostrar">
           <ion-segment-button value="all"><ion-label>Todos</ion-label></ion-segment-button>
-          <ion-segment-button value="debtors"><ion-label>Deben</ion-label></ion-segment-button>
+          <ion-segment-button value="debtors"><ion-label>Deben ({{ debtors }})</ion-label></ion-segment-button>
         </ion-segment>
         <ion-list v-if="shown.length" inset>
           <ion-item v-for="c in shown" :key="c.id" :router-link="`/clientes/${c.id}`" detail>
@@ -28,6 +27,7 @@
         </ion-list>
         <p v-else>{{ query ? 'Nadie coincide con esa búsqueda.' : 'Nadie te debe.' }}</p>
       </template>
+      <ion-button expand="block" fill="outline" router-link="/clientes/nuevo">Nuevo cliente</ion-button>
     </template>
   </SubPage>
 </template>
@@ -52,6 +52,7 @@ const customers = ref<CustomerAccount[]>([]);
 const loaded = ref(false);
 const query = ref('');
 const filter = ref<'all' | 'debtors'>('all');
+const debtors = computed(() => customers.value.filter((c) => c.balance > 0).length);
 const shown = computed(() => searchCustomers(customers.value, query.value, filter.value === 'debtors'));
 
 const load = () => submit(async () => {

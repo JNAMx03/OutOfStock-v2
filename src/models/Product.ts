@@ -1,8 +1,6 @@
 // Producto con sus presentaciones. Todo se cuenta en unidades (latas);
 // sixpack y paca son formas de comprar o vender un grupo de unidades.
 
-import { daysSince } from './format';
-
 export interface Presentation {
   id: string;
   name: string;
@@ -25,13 +23,9 @@ export interface Product {
 export interface StockedProduct extends Product {
   units: number;
   lastCountAt: string | null;
-  createdAt: string;
   /** Costo promedio por unidad; null si no hay compras o no se tiene permiso */
   averageCost: number | null;
 }
-
-/** Cada cuántos días conviene contar */
-export const COUNT_EVERY_DAYS = 7;
 
 export const bySize = (a: { units: number }, b: { units: number }) => b.units - a.units;
 
@@ -65,12 +59,16 @@ export function describeUnits(units: number, presentations: Presentation[]): str
   return units < 0 ? `-${text}` : text;
 }
 
-/** Lo que queda en la presentación base: 75 latas → "12 sixpacks". '' si no aporta nada. */
-export function describeForSale(product: Product, units: number): string {
+/** Presentaciones para decir cuánto hay: la que se vende y las más pequeñas (sixpacks y latas) */
+export function stockPresentations(product: Product): Presentation[] {
   const main = mainPresentation(product);
-  if (!main || main.units === 1 || units < main.units) return '';
-  const text = quantity(Math.trunc(units / main.units), main.name);
-  return text === describeUnits(units, product.presentations) ? '' : text;
+  return product.presentations.filter((p) => p.units >= 1 && (!main || p.units <= main.units));
+}
+
+/** 75 latas → "12 sixpacks y 3 latas" */
+export function describeStock(product: Product, units: number): string {
+  const main = mainPresentation(product);
+  return units === 0 && main ? quantity(0, main.name) : describeUnits(units, stockPresentations(product));
 }
 
 /** La presentación más pequeña que se vende: su precio es el "precio base" */
@@ -80,11 +78,6 @@ export function mainPresentation(product: Product): Presentation | undefined {
 
 export function isLow(product: StockedProduct): boolean {
   return product.active && product.minUnits > 0 && product.units <= product.minUnits;
-}
-
-/** Pasó una semana sin contarlo (o desde que se creó, si nunca se ha contado) */
-export function needsCount(product: StockedProduct, now?: Date): boolean {
-  return product.active && daysSince(product.lastCountAt ?? product.createdAt, now) >= COUNT_EVERY_DAYS;
 }
 
 /** Ganancia de vender una presentación, o null si falta el precio o el costo */

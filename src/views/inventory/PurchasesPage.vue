@@ -1,6 +1,6 @@
 <!-- Últimas compras, con opción de anular una mal registrada -->
 <template>
-  <SubPage title="Compras" back="/inventario">
+  <SubPage title="Compras" back="/">
     <FormMessage :text="error" />
     <ion-button v-if="error" expand="block" fill="outline" @click="load">Reintentar</ion-button>
     <ion-spinner v-if="loading && !loaded" aria-label="Cargando" />

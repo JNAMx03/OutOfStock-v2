@@ -97,8 +97,14 @@ const routes: RouteRecordRaw[] = [
     meta: { anyPermission: ['products.manage'] },
   },
   {
-    path: '/inventario/:id/ajustar',
-    name: 'StockChange',
+    path: '/inventario/:id/cantidad',
+    name: 'StockCount',
+    component: () => import('@/views/inventory/StockChangePage.vue'),
+    meta: { anyPermission: ['stock.adjust'] },
+  },
+  {
+    path: '/inventario/:id/sacar',
+    name: 'StockLoss',
     component: () => import('@/views/inventory/StockChangePage.vue'),
     meta: { anyPermission: ['stock.adjust'] },
   },

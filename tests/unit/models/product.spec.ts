@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'vitest';
 import {
-  defaultPresentations, describeForSale, describeUnits, isLow, mainPresentation, needsCount, plural, profitOf,
+  defaultPresentations, describeStock, describeUnits, isLow, mainPresentation, plural, profitOf,
   validateProduct, type StockedProduct,
 } from '@/models/Product';
 
 const poker = (cambios: Partial<StockedProduct> = {}): StockedProduct => ({
-  id: 'p', name: 'Poker', minUnits: 24, active: true, units: 75, lastCountAt: null, createdAt: new Date(2026, 11, 1).toISOString(), averageCost: 2500,
+  id: 'p', name: 'Poker', minUnits: 24, active: true, units: 75, lastCountAt: null, averageCost: 2500,
   presentations: defaultPresentations().map((p) => (p.name === 'Sixpack' ? { ...p, price: 18000 } : p)),
   ...cambios,
 });
@@ -18,10 +18,11 @@ describe('cantidades', () => {
     expect(describeUnits(units, poker().presentations)).toBe(texto);
   });
 
-  test('muestra cuántos se pueden vender', () => {
-    expect(describeForSale(poker(), 75)).toBe('12 sixpacks');
-    expect(describeForSale(poker(), 12)).toBe(''); // ya dice "2 sixpacks"
-    expect(describeForSale(poker(), 0)).toBe('');
+  test('las existencias se dicen en sixpacks y latas, sin pacas', () => {
+    expect(describeStock(poker(), 75)).toBe('12 sixpacks y 3 latas');
+    expect(describeStock(poker(), 48)).toBe('8 sixpacks');
+    expect(describeStock(poker(), 0)).toBe('0 sixpacks');
+    expect(describeStock(poker(), -7)).toBe('-1 sixpack y 1 lata');
     expect(mainPresentation(poker())?.price).toBe(18000);
   });
 
@@ -38,15 +39,6 @@ describe('avisos', () => {
     expect(isLow(poker({ units: 25 }))).toBe(false);
     expect(isLow(poker({ units: 0, minUnits: 0 }))).toBe(false);
     expect(isLow(poker({ units: 0, active: false }))).toBe(false);
-  });
-
-  test('pide contar cada semana, y no con un producto recién creado', () => {
-    const hoy = new Date(2026, 11, 24, 8);
-    const dia = (d: number) => new Date(2026, 11, d, 20).toISOString();
-    expect(needsCount(poker({ lastCountAt: dia(17) }), hoy)).toBe(true);
-    expect(needsCount(poker({ lastCountAt: dia(18) }), hoy)).toBe(false);
-    expect(needsCount(poker({ lastCountAt: null }), hoy)).toBe(true);
-    expect(needsCount(poker({ lastCountAt: null, createdAt: dia(20) }), hoy)).toBe(false);
   });
 });
 

@@ -1,4 +1,4 @@
-<!-- Contar un producto, o sacar latas dañadas o consumidas -->
+<!-- Corregir la cantidad que hay, o sacar latas dañadas o consumidas (según la ruta) -->
 <template>
   <SubPage :title="product?.name ?? 'Inventario'" :back="`/inventario/${id}`">
     <ion-spinner v-if="loading && !product" aria-label="Cargando" />
@@ -10,15 +10,14 @@
     </div>
 
     <form v-else-if="product" novalidate @submit.prevent="save">
-      <ion-segment v-model="type" aria-label="Qué pasó" :disabled="loading">
-        <ion-segment-button value="count"><ion-label>Contar</ion-label></ion-segment-button>
+      <ion-segment v-if="!isCount" v-model="type" aria-label="Qué pasó" :disabled="loading">
         <ion-segment-button value="waste"><ion-label>Dañadas</ion-label></ion-segment-button>
         <ion-segment-button value="own_use"><ion-label>Consumo</ion-label></ion-segment-button>
       </ion-segment>
+      <p v-if="isCount">La app dice que hay {{ describeStock(product, product.units) }}.</p>
       <p>{{ HELP[type] }}</p>
-      <QuantityInput v-model="units" :presentations="product.presentations" :disabled="loading" />
-      <p v-if="units !== null">Total: {{ describeUnits(units, product.presentations) }}</p>
-      <ion-input v-model="note" fill="outline" label="Nota (opcional)" label-placement="stacked" autocomplete="off" :maxlength="200" />
+      <QuantityInput v-model="units" :presentations="stockPresentations(product)" :disabled="loading" />
+      <ion-input v-if="!isCount" v-model="note" fill="outline" label="Nota (opcional)" label-placement="stacked" autocomplete="off" :maxlength="200" />
       <FormMessage :text="problem || error" />
       <ion-button type="submit" expand="block" :disabled="loading">{{ loading ? 'Guardando…' : 'Guardar' }}</ion-button>
     </form>
@@ -31,22 +30,24 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
+import { useRoute } from 'vue-router';
 import { IonButton, IonInput, IonLabel, IonSegment, IonSegmentButton, IonSpinner } from '@ionic/vue';
 import FormMessage from '@/components/FormMessage.vue';
 import QuantityInput from '@/components/QuantityInput.vue';
 import SubPage from '@/components/SubPage.vue';
 import { useProduct } from '@/composables/useProduct';
-import { describeUnits } from '@/models/Product';
+import { describeStock, stockPresentations } from '@/models/Product';
 import { registerCount, registerLoss } from '@/services/inventory';
 
 const HELP = {
-  count: 'Cuenta todo lo que hay ahora, incluida la nevera. Si no queda nada, escribe 0.',
+  count: '¿Cuántos hay de verdad? Cuenta también la nevera. Si no queda nada, escribe 0.',
   waste: 'Latas rotas, golpeadas o vencidas que ya no se pueden vender.',
   own_use: 'Lo que se tomaron o regalaron sin cobrar.',
 };
 
 const { id, product, notFound, loading, error, submit, load } = useProduct();
-const type = ref<keyof typeof HELP>('count');
+const isCount = useRoute().name === 'StockCount';
+const type = ref<keyof typeof HELP>(isCount ? 'count' : 'waste');
 const units = ref<number | null>(null);
 const note = ref('');
 const problem = ref('');
@@ -56,19 +57,19 @@ const movementId = crypto.randomUUID();
 
 async function save() {
   const amount = units.value;
-  const presentations = product.value?.presentations ?? [];
+  const current = product.value;
   problem.value = amount === null || (type.value !== 'count' && amount === 0) ? 'Escribe la cantidad.' : '';
-  if (problem.value || amount === null) return;
+  if (problem.value || amount === null || !current) return;
   await submit(async () => {
     if (type.value !== 'count') {
       await registerLoss(movementId, id, type.value, amount, note.value);
-      result.value = `Listo, se descontó: ${describeUnits(amount, presentations)}.`;
+      result.value = `Listo, se descontó: ${describeStock(current, amount)}.`;
       return;
     }
     const difference = await registerCount(movementId, id, amount, note.value);
     result.value = difference === 0
       ? 'Todo cuadra: no hay diferencia.'
-      : `Hay ${describeUnits(Math.abs(difference), presentations)} ${difference < 0 ? 'menos' : 'más'} de lo esperado. Ya quedó corregido.`;
+      : `Listo. Había ${describeStock(current, Math.abs(difference))} ${difference < 0 ? 'menos' : 'más'} de lo que decía la app.`;
   });
 }
 </script>
