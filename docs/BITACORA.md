@@ -5,6 +5,19 @@
 
 ---
 
+## 2026-12-23 — Fase 1: app publicada
+
+- La Fase 1 está en `main` y la app en https://outofstock.onik-1899.workers.dev. Cada cambio que llega a `main` se publica solo.
+- La primera revisión en GitHub falló porque una prueba dependía de `.env.local`. Ahora las pruebas usan valores falsos y nunca tocan la base real.
+- El dueño configuró Cloudflare y las direcciones de retorno en Supabase (se conserva `localhost:5173` para desarrollar).
+- El proyecto de Supabase pasó a la cuenta principal del dueño. La dirección y las llaves no cambiaron.
+
+**Cómo se comprobó:** en un navegador con perfil vacío: cumple los requisitos para instalarse, guarda sus 51 archivos y abre sin internet. **Falta** instalarla en un celular.
+
+**A futuro:** el dueño quiere un servidor propio. Supabase se puede instalar ahí; primero se usaría para guardar copias de la base.
+
+---
+
 ## 2026-12-22 — Fase 1: preparar la publicación
 
 **Decisión:** publicar en Cloudflare (Workers, solo archivos estáticos). Es gratis y sin límite de visitas para este tipo de app, y publica solo lo que llega a `main`. Se descartó Netlify porque su plan gratis tiene un tope mensual y cada publicación gasta parte de él.
