@@ -40,18 +40,21 @@
 - [x] Producto con presentaciones (Lata, Sixpack, Paca) con unidades y precio
 - [x] Registrar compra por paca o sixpack; anular una mal registrada
 - [x] Conteo físico, latas dañadas y consumo
-- [x] Existencias calculadas de movimientos; avisos de poco inventario y de conteo semanal
+- [x] Existencias calculadas de movimientos; aviso de poco inventario
 - [x] Costo promedio y ganancia por presentación
 - [x] Historial de movimientos por producto
 - [x] Clientes, fiados y abonos (adelantado de la Fase 4)
 - [x] Convertir a un vendedor en dueño
 - [x] Aplicar la migración en la nube y regenerar `database.types.ts`
-- [ ] Unir a `main` y probar en el celular
+- [x] Unir a `main` y publicar
+- [x] Simplificar pantallas tras la primera prueba del dueño (inventario, producto, clientes)
+- [ ] Probar en el celular
 - [ ] Respaldo de la base, antes de usarla con datos reales
 
 ## Fase 3 — Venta rápida offline *(2 semanas)*
 - [ ] Pantalla de venta tipo POS: cuadrícula de productos/presentaciones, + / −, total grande
-- [ ] Cliente opcional; obligatorio solo si el pago es fiado (se anota en `customer_movements`)
+- [ ] Cliente **obligatorio** en toda venta: se busca por nombre y, si es nuevo, se crea ahí mismo. A un desconocido se le pone una seña
+- [ ] Una venta fiada anota sola la deuda en `customer_movements`
 - [ ] Métodos de pago: efectivo (con cambio), transferencia, fiado
 - [ ] Outbox en IndexedDB + sincronización automática + indicador "pendientes por sincronizar"
 - [ ] Anulación de venta con movimiento inverso

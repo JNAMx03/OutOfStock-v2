@@ -60,3 +60,4 @@ OutOfStock nació para controlar el inventario de un negocio propio de venta de 
 | D12 | **Todo se cuenta en latas**; la app muestra pacas (24) y sixpacks (6). Se vende por sixpack; lata y paca se pueden activar | **Confirmada (2026-12-23)** |
 | D13 | **Costo promedio ponderado** para calcular la ganancia | **Confirmada (2026-12-23)** |
 | D14 | Puede haber **varios dueños**: un dueño asciende a un vendedor. Solo quien creó el negocio puede quitarle ese rol a otro dueño | **Confirmada (2026-12-23)** |
+| D15 | **Toda venta lleva cliente**: se vende en un conjunto cerrado, a vecinos conocidos. A un desconocido se le pone una seña | **Confirmada (2026-12-24)** |

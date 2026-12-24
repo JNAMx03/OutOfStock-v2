@@ -5,6 +5,23 @@
 
 ---
 
+## 2026-12-24 — Pantallas más sencillas
+
+**Por qué:** la Fase 2 se publicó y el dueño la encontró enredada al probarla.
+
+**Qué cambió** (rama `simplificar-inventario`, sin cambios en la base)
+- **Inventario:** solo la lista con cantidad y precio, y el botón de nuevo producto.
+- **Nuevo producto:** nombre, precio y cuántos hay. Esa cantidad se guarda como primer conteo. Presentaciones y aviso pasan a "Más opciones".
+- **Producto:** "Corregir cantidad" y "Editar". Dañadas, consumo e historial pasan a "Ver más".
+- Las existencias se dicen en sixpacks y latas; las pacas solo aparecen al comprar.
+- Se quitó el aviso de conteo semanal.
+- Las compras anteriores se abren desde "Registrar compra".
+- **Clientes:** lista general con el filtro "Deben".
+
+**Decisión para la Fase 3:** toda venta lleva cliente, y el cliente se crea al vender. Los botones "Nuevo cliente" y "Anotar fiado" quedan para deudas de antes de usar la app.
+
+---
+
 ## 2026-12-24 — Fase 2: inventario, clientes y fiados
 
 **Qué se hizo** (rama `fase-2-inventario`)
