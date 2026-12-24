@@ -229,7 +229,7 @@ describe('clientes y fiados', () => {
 
   test('pide permiso para ver, fiar y anular', async () => {
     const fiado = await mover(DUENO, 5000);
-    expect(await como(VENDEDOR, 'select * from public.customers')).toEqual([]);
+    expect(await como(VENDEDOR, 'select * from public.customer_movements')).toEqual([]);
     await expect(mover(VENDEDOR, 100)).rejects.toThrow('sin_permiso');
     await permisos(['sales.credit']);
     await mover(VENDEDOR, 100);

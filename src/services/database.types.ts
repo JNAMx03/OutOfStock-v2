@@ -49,6 +49,7 @@ export type Database = {
           id: string
           method: string | null
           note: string | null
+          sale_id: string | null
           seq: number
           type: string
           void_of: string | null
@@ -63,6 +64,7 @@ export type Database = {
           id: string
           method?: string | null
           note?: string | null
+          sale_id?: string | null
           seq?: never
           type: string
           void_of?: string | null
@@ -76,6 +78,7 @@ export type Database = {
           id?: string
           method?: string | null
           note?: string | null
+          sale_id?: string | null
           seq?: never
           type?: string
           void_of?: string | null
@@ -429,6 +432,108 @@ export type Database = {
           },
         ]
       }
+      sale_costs: {
+        Row: {
+          business_id: string
+          sale_item_id: string
+          total: number
+        }
+        ComputedFields: never
+        Insert: {
+          business_id: string
+          sale_item_id: string
+          total: number
+        }
+        Update: {
+          business_id?: string
+          sale_item_id?: string
+          total?: number
+        }
+        Relationships: []
+      }
+      sale_items: {
+        Row: {
+          business_id: string
+          id: string
+          list_price: number | null
+          presentation: string
+          price: number
+          product_id: string
+          quantity: number
+          sale_id: string
+          units: number
+        }
+        ComputedFields: never
+        Insert: {
+          business_id: string
+          id?: string
+          list_price?: number | null
+          presentation: string
+          price: number
+          product_id: string
+          quantity: number
+          sale_id: string
+          units: number
+        }
+        Update: {
+          business_id?: string
+          id?: string
+          list_price?: number | null
+          presentation?: string
+          price?: number
+          product_id?: string
+          quantity?: number
+          sale_id?: string
+          units?: number
+        }
+        Relationships: []
+      }
+      sales: {
+        Row: {
+          business_id: string
+          created_at: string
+          created_by: string
+          customer_id: string
+          discount: number
+          id: string
+          method: string
+          sold_at: string
+          store_id: string
+          total: number
+          voided_at: string | null
+          voided_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          business_id: string
+          created_at?: string
+          created_by: string
+          customer_id: string
+          discount?: number
+          id: string
+          method: string
+          sold_at: string
+          store_id: string
+          total: number
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Update: {
+          business_id?: string
+          created_at?: string
+          created_by?: string
+          customer_id?: string
+          discount?: number
+          id?: string
+          method?: string
+          sold_at?: string
+          store_id?: string
+          total?: number
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Relationships: []
+      }
       stock_movements: {
         Row: {
           business_id: string
@@ -440,6 +545,7 @@ export type Database = {
           product_id: string
           purchase_id: string | null
           qty: number
+          sale_id: string | null
           seq: number
           store_id: string
           type: string
@@ -455,6 +561,7 @@ export type Database = {
           product_id: string
           purchase_id?: string | null
           qty: number
+          sale_id?: string | null
           seq?: never
           store_id: string
           type: string
@@ -469,6 +576,7 @@ export type Database = {
           product_id?: string
           purchase_id?: string | null
           qty?: number
+          sale_id?: string | null
           seq?: never
           store_id?: string
           type?: string
@@ -637,6 +745,22 @@ export type Database = {
         }
         Returns: undefined
       }
+      register_sale: {
+        Args: {
+          p_business_id: string
+          p_customer_id: string
+          p_customer_name: string
+          p_discount?: number
+          p_id: string
+          p_items: Json
+          p_method: string
+          p_paid?: number
+          p_paid_method?: string
+          p_seconds_ago?: number
+        }
+        Returns: undefined
+      }
+      void_sale: { Args: { p_id: string }; Returns: undefined }
       save_product: {
         Args: {
           p_active: boolean
