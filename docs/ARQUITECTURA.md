@@ -70,16 +70,27 @@ La app llama a la función del servidor `supabase/functions/sellers/`, porque cr
 | `members` | Usuarios del negocio, su rol y sus permisos | `user_id, business_id, role (owner/seller), display_name, permissions[], active` |
 | `invitations` | Códigos de un solo uso para vendedores | `business_id, code, permissions[], expires_at, used_by, used_at` |
 | `stores` | Punto de venta (uno por defecto) | `id, business_id, name` |
-| `products` | Producto base, se cuenta en unidades | `id, name, category, cost_per_unit, min_stock, active` |
-| `presentations` | Cómo se compra/vende | `product_id, name (Unidad/Six/Canasta), units (1/6/30), sale_price, barcode, for_sale, for_purchase` |
-| `stock_movements` | Libro de inventario | `id, store_id, product_id, qty (± unidades), type (purchase/sale/adjust/waste/count/void), ref_id, unit_cost, created_by, created_at` |
-| `purchases` + `purchase_items` | Compras al proveedor | `supplier, total, items(presentation, qty, cost)` |
+| `products` ✅ | Producto base, se cuenta en unidades | `id, name, min_units, active` |
+| `presentations` ✅ | Cómo se compra y se vende | `product_id, name (Lata/Sixpack/Paca), units (1/6/24), price, for_sale, for_purchase` |
+| `stock_movements` ✅ | Libro de inventario | `id, seq, store_id, product_id, qty (± unidades), type (purchase/count/waste/own_use/void), counted, purchase_id, created_by` |
+| `purchases` ✅ | Compras al proveedor | `id, supplier, created_by, voided_at` |
+| `purchase_costs`, `product_costs` ✅ | Lo pagado por línea y el costo promedio (requieren `costs.view`) | `movement_id, total` · `product_id, average` |
 | `sales` + `sale_items` | Ventas | `id, number, store_id, customer_id?, payment_method (cash/transfer/credit), total, cost_total, cash_session_id, status` |
-| `customers` | Clientes reales | `id, name, phone` |
-| `customer_payments` | Abonos a fiados | `customer_id, amount, method, cash_session_id` |
+| `customers` ✅ | Clientes reales | `id, name, phone, note, active` |
+| `customer_movements` ✅ | Cuaderno de fiados y abonos | `customer_id, type (debt/payment/void), amount (±), method, void_of` |
 | `cash_sessions` | Caja | `opened_by, opening_cash, closed_at, counted_cash, expected_cash, difference` |
 
-Saldo del cliente = ventas a crédito − abonos. Ganancia = Σ (precio − costo) guardando el costo en el momento de la venta.
+✅ = ya existe en `supabase/migrations/`.
+
+Saldo del cliente = suma de sus movimientos. Ganancia = Σ (precio − costo) guardando el costo en el momento de la venta.
+
+### Reglas del inventario
+
+- Movimientos, compras y fiados **solo se escriben con funciones SQL** (`register_purchase`, `register_count`, `register_loss`, `register_customer_movement`…), que comprueban el permiso. Nadie edita ni borra filas; un error se corrige anulando.
+- El celular genera el `id`: si se pierde la respuesta y se reintenta, la operación no se duplica.
+- **Un conteo es la verdad de ese momento.** Anular una compra anterior a un conteo no cambia las existencias.
+- El costo promedio se recalcula recorriendo la historia del producto en orden (`seq`).
+- Existencias y saldos son vistas (`product_stock`, `customer_balances`) con `security_invoker`: respetan RLS.
 
 ### Permisos
 

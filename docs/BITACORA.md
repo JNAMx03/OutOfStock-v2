@@ -5,6 +5,36 @@
 
 ---
 
+## 2026-12-24 — Fase 2: inventario, clientes y fiados
+
+**Qué se hizo** (rama `fase-2-inventario`)
+- Inventario: productos con presentaciones, existencias, avisos e historial.
+- Compras por paca o sixpack, con costo promedio y ganancia. Se puede anular una mal registrada.
+- Conteo, latas dañadas y consumo.
+- Clientes con fiados y abonos. Estaba en la Fase 4; se adelantó porque el dueño lo pidió.
+- Un dueño puede convertir a un vendedor en dueño.
+- El inicio muestra solo lo que cada persona puede usar.
+- Se reemplazaron los modelos `Product` y `Client` de la v1.
+
+**Decisiones**
+- Se cuenta en latas. Las compras son por paca de 24 y la venta por sixpack.
+- La socia entra como vendedora; se puede ascender después. Solo quien creó el negocio puede quitarle el rol a otro dueño, para que nadie lo saque de su negocio.
+- Un abono no puede ser mayor que la deuda.
+
+**Errores encontrados al probar**
+- Se podía poner a la venta una presentación sin precio.
+- Anular una compra después de contar restaba dos veces. Ahora manda el conteo.
+- Un abono anulado aparecía como último abono.
+
+**Cómo se comprobó:** 128 pruebas y recorrido en navegador, a tamaño de celular, con la migración y las reglas reales sobre una base en memoria. Se cortó la respuesta de una compra a propósito y no se duplicó.
+
+**Límites por ahora**
+- Todavía no hay ventas: las existencias solo bajan con conteos, daños o consumo, y un fiado anotado a mano no descuenta latas.
+- El inventario y los fiados necesitan internet.
+- Los tipos de las tablas nuevas en `database.types.ts` se escribieron a mano; hay que regenerarlos al aplicar la migración.
+
+---
+
 ## 2026-12-23 — Fase 1: app publicada
 
 - La Fase 1 está en `main` y la app en https://outofstock.jnamx03.workers.dev. Cada cambio que llega a `main` se publica solo.

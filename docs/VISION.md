@@ -20,8 +20,9 @@ OutOfStock nació para controlar el inventario de un negocio propio de venta de 
 | Usuarios | El dueño + 1–3 empleados |
 | Canal de venta | Mostrador / local |
 | Dispositivo | Celular, **internet inestable** |
-| Cómo compra | Por canasta / paca al proveedor |
-| Cómo vende | Por unidad y por paquete (six, canasta, paca) |
+| Qué vende | Solo cerveza en lata por ahora: 5 marcas. Sin envases retornables |
+| Cómo compra | Pacas de 4 sixpacks (24 latas) |
+| Cómo vende | Por sixpack, que es el precio base. No por lata, aunque se puede activar |
 | Caja | Hoy **no** se lleva cuadre; se quiere empezar |
 | Urgente | Saber el stock, vender rápido, ganancias y cuadre de caja, controlar fiados |
 
@@ -56,3 +57,6 @@ OutOfStock nació para controlar el inventario de un negocio propio de venta de 
 | D9 | Dos formas de agregar vendedores: **el dueño crea la cuenta** (con clave temporal) o **código de invitación** de un solo uso | **Confirmada (2026-12-22)** |
 | D10 | **Permisos por vendedor**, que el dueño añade o quita; el dueño siempre puede todo | **Confirmada (2026-12-22)** |
 | D11 | La base se crea por fases: en la Fase 1 solo negocios, tiendas, miembros e invitaciones | **Confirmada (2026-12-22)** |
+| D12 | **Todo se cuenta en latas**; la app muestra pacas (24) y sixpacks (6). Se vende por sixpack; lata y paca se pueden activar | **Confirmada (2026-12-23)** |
+| D13 | **Costo promedio ponderado** para calcular la ganancia | **Confirmada (2026-12-23)** |
+| D14 | Puede haber **varios dueños**: un dueño asciende a un vendedor. Solo quien creó el negocio puede quitarle ese rol a otro dueño | **Confirmada (2026-12-23)** |

@@ -35,24 +35,31 @@
 - [ ] Respaldo de la base (`supabase db dump`)
 - [ ] Borrar los recursos de AWS que quedaron de la v1 (DynamoDB, Pinpoint, identity pool)
 
-## Fase 2 — Inventario con presentaciones *(1–2 semanas)*
-- [ ] Producto base + presentaciones (Unidad, Six, Canasta, Paca) con factor de conversión y precio
-- [ ] Registrar compra al proveedor por canasta/paca → entra en unidades
-- [ ] Ajustes, mermas y conteo físico (la diferencia se guarda como movimiento)
-- [ ] Stock calculado de movimientos; alerta de stock bajo
-- [ ] Historial de movimientos por producto
+## Fase 2 — Inventario, clientes y fiados *(rama `fase-2-inventario`)*
+- [x] Tablas y reglas de seguridad: productos, movimientos, compras, costos aparte, clientes y fiados
+- [x] Producto con presentaciones (Lata, Sixpack, Paca) con unidades y precio
+- [x] Registrar compra por paca o sixpack; anular una mal registrada
+- [x] Conteo físico, latas dañadas y consumo
+- [x] Existencias calculadas de movimientos; avisos de poco inventario y de conteo semanal
+- [x] Costo promedio y ganancia por presentación
+- [x] Historial de movimientos por producto
+- [x] Clientes, fiados y abonos (adelantado de la Fase 4)
+- [x] Convertir a un vendedor en dueño
+- [ ] Aplicar la migración en la nube y regenerar `database.types.ts`
+- [ ] Unir a `main` y probar en el celular
+- [ ] Respaldo de la base, antes de usarla con datos reales
 
 ## Fase 3 — Venta rápida offline *(2 semanas)*
 - [ ] Pantalla de venta tipo POS: cuadrícula de productos/presentaciones, + / −, total grande
-- [ ] Cliente opcional; obligatorio solo si el pago es fiado
+- [ ] Cliente opcional; obligatorio solo si el pago es fiado (se anota en `customer_movements`)
 - [ ] Métodos de pago: efectivo (con cambio), transferencia, fiado
 - [ ] Outbox en IndexedDB + sincronización automática + indicador "pendientes por sincronizar"
 - [ ] Anulación de venta con movimiento inverso
 - [ ] Probar: 2 celulares vendiendo en modo avión y luego sincronizando
 
 ## Fase 4 — Fiados y caja *(1–2 semanas)*
-- [ ] Clientes como entidad real (crear, buscar, editar)
-- [ ] Saldo por cliente, abonos, historial; alerta de fiados vencidos
+- [x] Clientes, saldos, abonos e historial (hecho en la Fase 2)
+- [ ] Alerta de fiados vencidos
 - [ ] Abrir caja con base; cerrar contando efectivo; esperado vs. contado; diferencia
 - [ ] Cierre separado por efectivo / transferencia y por vendedor
 
@@ -63,7 +70,8 @@
 - [ ] Exportar a CSV
 
 ## Fase 6 — Uso real *(2–4 semanas)*
-- [ ] Publicar la PWA (hosting) e instalarla en los celulares del negocio
+- [x] Publicar la PWA (hecho en la Fase 1)
+- [ ] Instalarla en los celulares del negocio
 - [ ] Usar la app en el negocio todos los días
 - [ ] Anotar fallas y fricciones en una lista y corregir
 - [ ] Medir: tiempo por venta, diferencias de caja, diferencias en conteos
