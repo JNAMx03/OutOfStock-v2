@@ -5,7 +5,7 @@
 export const PERMISSIONS = {
   'sales.create': 'Vender',
   'sales.credit': 'Vender fiado y recibir abonos',
-  'sales.void': 'Anular ventas',
+  'sales.void': 'Anular ventas, fiados y abonos',
   'stock.view': 'Ver existencias',
   'stock.adjust': 'Ajustar stock, mermas y conteo',
   'products.manage': 'Crear productos y cambiar precios',

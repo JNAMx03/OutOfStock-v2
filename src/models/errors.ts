@@ -18,6 +18,13 @@ const MESSAGES: Record<string, string> = {
   ya_tiene_negocio: 'Tu cuenta ya pertenece a un negocio.',
   codigo_invalido: 'Ese código no existe, ya se usó o venció. Pide uno nuevo.',
   solo_dueno: 'Solo el dueño puede hacer esto.',
+  solo_fundador: 'Solo quien creó el negocio puede quitarle este rol a otro dueño.',
+  miembro_inactivo: 'Reactiva a esta persona antes de convertirla en dueña.',
+  sin_permiso: 'No tienes permiso para hacer esto. Habla con el dueño.',
+  producto_repetido: 'Ya tienes un producto con ese nombre.',
+  falta_unidad: 'El producto necesita una presentación de 1 unidad.',
+  abono_mayor: 'El abono es mayor que lo que debe el cliente.',
+  fiado_con_abonos: 'Ese fiado ya tiene abonos. Anula primero los abonos.',
   // Función del servidor (supabase/functions/sellers/)
   correo_en_uso: 'Ya hay una cuenta con ese correo. Usa otro, o dale un código a esa persona.',
   correo_invalido: 'Ese correo no es válido.',

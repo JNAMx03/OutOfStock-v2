@@ -1,99 +1,69 @@
-// Pruebas de las funciones de cálculo de productos (src/models/Product.ts)
 import { describe, expect, test } from 'vitest';
 import {
-  calculateSalePrice,
-  calculateProfitMargin,
-  calculateProfit,
-  hasLowStock,
-  isOutOfStock,
-  formatPrice,
-  validateProductData,
-  type Product,
-  type CreateProductData,
+  defaultPresentations, describeForSale, describeUnits, isLow, mainPresentation, needsCount, plural, profitOf,
+  validateProduct, type StockedProduct,
 } from '@/models/Product';
 
-// Producto mínimo para las pruebas de stock
-function productWith(stock: number, minStock: number): Product {
-  return { stock, minStock } as Product;
-}
+const poker = (cambios: Partial<StockedProduct> = {}): StockedProduct => ({
+  id: 'p', name: 'Poker', minUnits: 24, active: true, units: 75, lastCountAt: null, averageCost: 2500,
+  presentations: defaultPresentations().map((p) => (p.name === 'Sixpack' ? { ...p, price: 18000 } : p)),
+  ...cambios,
+});
 
-// Datos válidos de un producto; cada prueba cambia solo lo que necesita
-function validData(overrides: Partial<CreateProductData> = {}): CreateProductData {
-  return {
-    name: 'Cerveza Club Colombia 330ml',
-    purchasePrice: 2500,
-    salePrice: 3500,
-    stock: 30,
-    minStock: 12,
-    ...overrides,
-  } as CreateProductData;
-}
-
-describe('precios y márgenes', () => {
-  test('precio de venta = costo + margen, redondeado', () => {
-    expect(calculateSalePrice(2500, 40)).toBe(3500);
-    expect(calculateSalePrice(1000, 33)).toBe(1330);
+describe('cantidades', () => {
+  test.each([
+    [72, '3 pacas'], [75, '3 pacas y 3 latas'], [31, '1 paca, 1 sixpack y 1 lata'], [12, '2 sixpacks'],
+    [0, '0 latas'], [-8, '-1 sixpack y 2 latas'],
+  ])('%i latas son "%s"', (units, texto) => {
+    expect(describeUnits(units, poker().presentations)).toBe(texto);
   });
 
-  test('margen en % a partir de costo y precio', () => {
-    expect(calculateProfitMargin(2500, 3500)).toBe(40);
-    expect(calculateProfitMargin(4000, 6000)).toBe(50);
+  test('muestra cuántos se pueden vender', () => {
+    expect(describeForSale(poker(), 75)).toBe('12 sixpacks');
+    expect(mainPresentation(poker())?.price).toBe(18000);
   });
 
-  test('margen con costo $0 devuelve 0 en vez de Infinity', () => {
-    // Error 1 (Fase 0.10): antes dividía por cero y devolvía Infinity
-    expect(calculateProfitMargin(0, 3500)).toBe(0);
-    expect(calculateProfitMargin(0, 0)).toBe(0);
+  test.each([['Paca', 'Pacas'], ['Sixpack', 'Sixpacks'], ['Six', 'Six'], ['Unidad', 'Unidades'], ['Caja', 'Cajas']])(
+    'plural de %s', (uno, varios) => {
+      expect(plural(uno, 1)).toBe(uno);
+      expect(plural(uno, 2)).toBe(varios);
+    });
+});
+
+describe('avisos', () => {
+  test('poco inventario: en el mínimo o por debajo', () => {
+    expect(isLow(poker({ units: 24 }))).toBe(true);
+    expect(isLow(poker({ units: 25 }))).toBe(false);
+    expect(isLow(poker({ units: 0, minUnits: 0 }))).toBe(false);
+    expect(isLow(poker({ units: 0, active: false }))).toBe(false);
   });
 
-  test('ganancia por unidad', () => {
-    expect(calculateProfit(2500, 3500)).toBe(1000);
+  test('pide contar cada semana, y no con un producto recién creado', () => {
+    const hoy = new Date(2026, 11, 24, 8);
+    const dia = (d: number) => new Date(2026, 11, d, 20).toISOString();
+    expect(needsCount(poker({ lastCountAt: dia(17) }), hoy)).toBe(true);
+    expect(needsCount(poker({ lastCountAt: dia(18) }), hoy)).toBe(false);
+    expect(needsCount(poker({ lastCountAt: null }), hoy)).toBe(true);
+    expect(needsCount(poker({ lastCountAt: null, units: 0 }), hoy)).toBe(false);
   });
 });
 
-describe('stock', () => {
-  test('stock bajo cuando está en el mínimo o por debajo', () => {
-    expect(hasLowStock(productWith(12, 12))).toBe(true);
-    expect(hasLowStock(productWith(5, 12))).toBe(true);
-    expect(hasLowStock(productWith(13, 12))).toBe(false);
-  });
-
-  test('agotado cuando el stock es 0', () => {
-    expect(isOutOfStock(productWith(0, 12))).toBe(true);
-    expect(isOutOfStock(productWith(1, 12))).toBe(false);
-  });
-
-  test('agotado también cuando el stock quedó negativo', () => {
-    // Error 2 (Fase 0.10): con stock −2 decía "no agotado"
-    expect(isOutOfStock(productWith(-2, 12))).toBe(true);
-  });
+test('ganancia por presentación', () => {
+  const six = mainPresentation(poker());
+  expect(six && profitOf(six, 2500)).toBe(3000);
+  expect(six && profitOf(six, null)).toBeNull();
 });
 
-describe('formato de precio', () => {
-  test('usa separador de miles colombiano', () => {
-    expect(formatPrice(3500)).toBe('$3.500');
-    expect(formatPrice(1250000)).toBe('$1.250.000');
-  });
-});
+describe('validar producto', () => {
+  test('uno completo está bien', () => expect(validateProduct(poker())).toBe(''));
 
-describe('validación de producto', () => {
-  test('datos correctos no tienen errores', () => {
-    expect(validateProductData(validData())).toEqual({ valid: true, errors: [] });
-  });
-
-  test('nombre muy corto', () => {
-    const r = validateProductData(validData({ name: 'A' }));
-    expect(r.valid).toBe(false);
-    expect(r.errors).toContain('El nombre debe tener al menos 2 caracteres');
-  });
-
-  test('precio de venta menor al costo', () => {
-    const r = validateProductData(validData({ salePrice: 2000 }));
-    expect(r.errors).toContain('El precio de venta debe ser mayor al precio de compra');
-  });
-
-  test('stock negativo', () => {
-    const r = validateProductData(validData({ stock: -1 }));
-    expect(r.errors).toContain('El stock no puede ser negativo');
+  test('avisa del primer problema', () => {
+    const [paca, six, lata] = poker().presentations;
+    if (!paca || !six || !lata) throw new Error('faltan presentaciones');
+    expect(validateProduct(poker({ name: ' ' }))).toContain('nombre');
+    expect(validateProduct(poker({ presentations: [paca, six] }))).toContain('1 unidad');
+    expect(validateProduct(poker({ presentations: [{ ...six, price: null }, lata] }))).toContain('precio de Sixpack');
+    expect(validateProduct(poker({ presentations: [{ ...paca, units: 6 }, six, lata] }))).toContain('misma cantidad');
+    expect(validateProduct(poker({ presentations: [{ ...paca, units: NaN }, six, lata] }))).toContain('cuántas unidades');
   });
 });

@@ -17,6 +17,275 @@ export type Database = {
   }
   public: {
     Tables: {
+      customer_movements: {
+        Row: {
+          amount: number
+          business_id: string
+          created_at: string
+          created_by: string
+          customer_id: string
+          id: string
+          method: string | null
+          note: string | null
+          seq: number
+          type: string
+          void_of: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          business_id: string
+          created_at?: string
+          created_by: string
+          customer_id: string
+          id: string
+          method?: string | null
+          note?: string | null
+          seq?: number
+          type: string
+          void_of?: string | null
+        }
+        Update: {
+          amount?: number
+          business_id?: string
+          created_at?: string
+          created_by?: string
+          customer_id?: string
+          id?: string
+          method?: string | null
+          note?: string | null
+          seq?: number
+          type?: string
+          void_of?: string | null
+        }
+        Relationships: []
+      }
+      customers: {
+        Row: {
+          active: boolean
+          business_id: string
+          created_at: string
+          created_by: string
+          id: string
+          name: string
+          note: string | null
+          phone: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          business_id: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          name: string
+          note?: string | null
+          phone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          business_id?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          name?: string
+          note?: string | null
+          phone?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      presentations: {
+        Row: {
+          business_id: string
+          created_at: string
+          for_purchase: boolean
+          for_sale: boolean
+          id: string
+          name: string
+          price: number | null
+          product_id: string
+          units: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          business_id: string
+          created_at?: string
+          for_purchase?: boolean
+          for_sale?: boolean
+          id?: string
+          name: string
+          price?: number | null
+          product_id: string
+          units: number
+          updated_at?: string
+        }
+        Update: {
+          business_id?: string
+          created_at?: string
+          for_purchase?: boolean
+          for_sale?: boolean
+          id?: string
+          name?: string
+          price?: number | null
+          product_id?: string
+          units?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      product_costs: {
+        Row: {
+          average: number
+          business_id: string
+          product_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          average: number
+          business_id: string
+          product_id: string
+          updated_at?: string
+        }
+        Update: {
+          average?: number
+          business_id?: string
+          product_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      products: {
+        Row: {
+          active: boolean
+          business_id: string
+          created_at: string
+          id: string
+          min_units: number
+          name: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          business_id: string
+          created_at?: string
+          id?: string
+          min_units?: number
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          business_id?: string
+          created_at?: string
+          id?: string
+          min_units?: number
+          name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      purchase_costs: {
+        Row: {
+          business_id: string
+          movement_id: string
+          total: number
+        }
+        ComputedFields: never
+        Insert: {
+          business_id: string
+          movement_id: string
+          total: number
+        }
+        Update: {
+          business_id?: string
+          movement_id?: string
+          total?: number
+        }
+        Relationships: []
+      }
+      purchases: {
+        Row: {
+          business_id: string
+          created_at: string
+          created_by: string
+          id: string
+          supplier: string | null
+          voided_at: string | null
+          voided_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          business_id: string
+          created_at?: string
+          created_by: string
+          id: string
+          supplier?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Update: {
+          business_id?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          supplier?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Relationships: []
+      }
+      stock_movements: {
+        Row: {
+          business_id: string
+          counted: number | null
+          created_at: string
+          created_by: string
+          id: string
+          note: string | null
+          product_id: string
+          purchase_id: string | null
+          qty: number
+          seq: number
+          store_id: string
+          type: string
+        }
+        ComputedFields: never
+        Insert: {
+          business_id: string
+          counted?: number | null
+          created_at?: string
+          created_by: string
+          id?: string
+          note?: string | null
+          product_id: string
+          purchase_id?: string | null
+          qty: number
+          seq?: number
+          store_id: string
+          type: string
+        }
+        Update: {
+          business_id?: string
+          counted?: number | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          note?: string | null
+          product_id?: string
+          purchase_id?: string | null
+          qty?: number
+          seq?: number
+          store_id?: string
+          type?: string
+        }
+        Relationships: []
+      }
       businesses: {
         Row: {
           created_at: string
@@ -164,7 +433,27 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      customer_balances: {
+        Row: {
+          balance: number | null
+          business_id: string | null
+          customer_id: string | null
+          last_movement_at: string | null
+          last_payment_at: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      product_stock: {
+        Row: {
+          business_id: string | null
+          last_count_at: string | null
+          product_id: string | null
+          units: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
     }
     Functions: {
       create_business: {
@@ -194,6 +483,45 @@ export type Database = {
       redeem_invitation: {
         Args: { p_code: string; p_display_name: string }
         Returns: string
+      }
+      register_count: {
+        Args: { p_counted: number; p_id: string; p_note: string; p_product_id: string }
+        Returns: number
+      }
+      register_customer_movement: {
+        Args: { p_amount: number; p_customer_id: string; p_id: string; p_method: string; p_note: string }
+        Returns: undefined
+      }
+      register_loss: {
+        Args: { p_id: string; p_note: string; p_product_id: string; p_type: string; p_units: number }
+        Returns: undefined
+      }
+      register_purchase: {
+        Args: { p_business_id: string; p_id: string; p_items: Json; p_supplier: string }
+        Returns: undefined
+      }
+      save_product: {
+        Args: { p_active: boolean; p_business_id: string; p_id: string; p_min_units: number; p_name: string; p_presentations: Json }
+        Returns: undefined
+      }
+      set_member_role: {
+        Args: { p_member_id: string; p_role: string }
+        Returns: undefined
+      }
+      team_names: {
+        Args: { p_business_id: string }
+        Returns: {
+          display_name: string
+          user_id: string
+        }[]
+      }
+      void_customer_movement: {
+        Args: { p_id: string; p_movement_id: string }
+        Returns: undefined
+      }
+      void_purchase: {
+        Args: { p_id: string }
+        Returns: undefined
       }
     }
     Enums: {

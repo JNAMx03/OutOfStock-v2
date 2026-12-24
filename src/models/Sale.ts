@@ -1,6 +1,5 @@
 // MODELO DE VENTA - Define la estructura de datos de una venta
 
-import type { Product } from './Product';
 
 // ============================================
 // TIPOS Y ENUMS
@@ -319,7 +318,7 @@ export function validateSaleData(data: CreateSaleData): { valid: boolean; errors
  * Crea un item de venta desde un producto
  */
 export function createSaleItemFromProduct(
-    product: Pick<Product, 'id' | 'name' | 'salePrice' | 'purchasePrice'>,
+    product: { id: string; name: string; salePrice: number; purchasePrice: number },
     quantity: number
 ): SaleItem {
     return {
