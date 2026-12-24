@@ -31,7 +31,8 @@
 **Límites por ahora**
 - Todavía no hay ventas: las existencias solo bajan con conteos, daños o consumo, y un fiado anotado a mano no descuenta latas.
 - El inventario y los fiados necesitan internet.
-- Los tipos de las tablas nuevas en `database.types.ts` se escribieron a mano; hay que regenerarlos al aplicar la migración.
+
+La migración ya está aplicada en la nube y `database.types.ts` se regeneró desde ella. Sin iniciar sesión, la base niega la lectura de las tablas nuevas.
 
 ---
 

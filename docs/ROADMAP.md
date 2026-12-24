@@ -45,7 +45,7 @@
 - [x] Historial de movimientos por producto
 - [x] Clientes, fiados y abonos (adelantado de la Fase 4)
 - [x] Convertir a un vendedor en dueño
-- [ ] Aplicar la migración en la nube y regenerar `database.types.ts`
+- [x] Aplicar la migración en la nube y regenerar `database.types.ts`
 - [ ] Unir a `main` y probar en el celular
 - [ ] Respaldo de la base, antes de usarla con datos reales
 
