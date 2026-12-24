@@ -2,10 +2,10 @@
 // Prueba las migraciones reales en un Postgres en memoria (PGlite):
 // intenta saltarse las reglas de acceso y comprueba que la base no lo permita.
 
-import { readdirSync, readFileSync } from 'node:fs';
-import { PGlite } from '@electric-sql/pglite';
+import type { PGlite } from '@electric-sql/pglite';
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest';
 import { DEFAULT_PERMISSIONS, PERMISSIONS } from '../../src/models/Permission';
+import { comoUsuario, crearBase } from './base';
 
 const DUENO = '00000000-0000-4000-8000-000000000001';
 const VENDEDOR = '00000000-0000-4000-8000-000000000002';
@@ -15,16 +15,7 @@ const NUEVO = '00000000-0000-4000-8000-000000000004';
 let db: PGlite;
 let negocio: string;
 
-type Fila = Record<string, unknown>;
-
-/** Ejecuta SQL como lo haría la app con la sesión de ese usuario (null = sin sesión). */
-async function como(usuario: string | null, sql: string, params: unknown[] = []): Promise<Fila[]> {
-  return db.transaction(async (tx) => {
-    await tx.query(`select set_config('request.jwt.claim.sub', $1, true)`, [usuario ?? '']);
-    await tx.exec(`set local role ${usuario ? 'authenticated' : 'anon'}`);
-    return (await tx.query<Fila>(sql, params)).rows;
-  });
-}
+const como = (usuario: string | null, sql: string, params?: unknown[]) => comoUsuario(db, usuario, sql, params);
 
 const crearNegocio = async (usuario: string, nombre: string) =>
   String((await como(usuario, `select public.create_business($1, 'Dueño') as id`, [nombre]))[0]?.id);
@@ -38,22 +29,7 @@ const entrar = (usuario: string, codigo: string) =>
 const puede = async (usuario: string, permiso: string) =>
   (await como(usuario, `select private.tiene_permiso($1, $2) as ok`, [negocio, permiso]))[0]?.ok;
 
-beforeAll(async () => {
-  db = new PGlite();
-  // Lo mínimo que Supabase ya trae y las migraciones necesitan
-  await db.exec(`
-    create role anon; create role authenticated; create role service_role bypassrls;
-    create schema auth;
-    create table auth.users (id uuid primary key);
-    create function auth.uid() returns uuid language sql stable as
-      $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
-    grant usage on schema auth, public to anon, authenticated, service_role;
-  `);
-  const carpeta = new URL('../../supabase/migrations/', import.meta.url);
-  for (const archivo of readdirSync(carpeta).filter((f) => f.endsWith('.sql')).sort()) {
-    await db.exec(readFileSync(new URL(archivo, carpeta), 'utf8'));
-  }
-}, 60_000);
+beforeAll(async () => { db = await crearBase(); }, 60_000);
 
 afterAll(() => db.close());
 
