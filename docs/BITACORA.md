@@ -7,7 +7,7 @@
 
 ## 2026-12-23 — Fase 1: app publicada
 
-- La Fase 1 está en `main` y la app en https://outofstock.onik-1899.workers.dev. Cada cambio que llega a `main` se publica solo.
+- La Fase 1 está en `main` y la app en https://outofstock.jnamx03.workers.dev. Cada cambio que llega a `main` se publica solo.
 - La primera revisión en GitHub falló porque una prueba dependía de `.env.local`. Ahora las pruebas usan valores falsos y nunca tocan la base real.
 - El dueño configuró Cloudflare y las direcciones de retorno en Supabase (se conserva `localhost:5173` para desarrollar).
 - El proyecto de Supabase pasó a la cuenta principal del dueño. La dirección y las llaves no cambiaron.
