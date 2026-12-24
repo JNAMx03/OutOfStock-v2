@@ -20,7 +20,6 @@
         </ion-item>
       </ion-list>
       <p v-else>Todavía no hay nada para ti aquí. Pídele permisos al dueño.</p>
-      <p>Las ventas llegan en la próxima fase.</p>
     </ion-content>
   </ion-page>
 </template>
@@ -30,13 +29,14 @@ import { computed } from 'vue';
 import {
   IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonItem, IonLabel, IonList, IonPage, IonTitle, IonToolbar,
 } from '@ionic/vue';
-import { cartOutline, cubeOutline, peopleOutline, walletOutline } from 'ionicons/icons';
+import { cartOutline, cashOutline, cubeOutline, peopleOutline, walletOutline } from 'ionicons/icons';
 import { useSessionStore } from '@/stores/session';
 
 const session = useSessionStore();
 const { can } = session;
 
 const links = computed(() => [
+  { path: '/vender', label: 'Vender', icon: cashOutline, show: can('sales.create') },
   {
     path: '/inventario', label: 'Inventario', icon: cubeOutline,
     show: can('stock.view') || can('stock.adjust') || can('purchases.create') || can('products.manage'),

@@ -25,7 +25,8 @@
           </ion-label>
           <div slot="end" class="end">
             <strong>{{ e.amount > 0 ? '+' : '' }}{{ formatMoney(e.amount) }}</strong>
-            <ion-button v-if="canVoid && e.type !== 'void' && !e.voided" fill="clear" size="small" color="danger"
+            <ion-button v-if="e.type === 'debt' && e.saleId" fill="clear" size="small" :router-link="`/ventas/${e.saleId}`">Ver venta</ion-button>
+            <ion-button v-else-if="canVoid && e.type !== 'void' && !e.voided" fill="clear" size="small" color="danger"
               :disabled="loading" :aria-label="`Anular ${LABELS[e.type].toLowerCase()} de ${formatMoney(Math.abs(e.amount))}`"
               @click="cancel(e)">
               Anular

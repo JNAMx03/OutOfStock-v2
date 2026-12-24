@@ -5,13 +5,15 @@ import { bySize, type Product, type StockedProduct } from '@/models/Product';
 import { supabase } from './supabase';
 import { getTeamNames } from './team';
 
-export type MovementType = 'purchase' | 'count' | 'waste' | 'own_use' | 'void';
+export type MovementType = 'purchase' | 'count' | 'waste' | 'own_use' | 'sale' | 'void';
 
 export interface Movement {
   id: string;
   type: MovementType;
   units: number;
   counted: number | null;
+  /** Es de una venta, o de su anulación */
+  fromSale: boolean;
   note: string;
   createdAt: string;
   createdBy: string;
@@ -150,7 +152,7 @@ export async function registerLoss(
 /** Los últimos 100 movimientos de un producto */
 export async function listMovements(businessId: string, productId: string): Promise<Movement[]> {
   const [movements, names] = await Promise.all([
-    supabase.from('stock_movements').select('id, type, qty, counted, note, created_at, created_by')
+    supabase.from('stock_movements').select('id, type, qty, counted, note, sale_id, created_at, created_by')
       .eq('product_id', productId).order('seq', { ascending: false }).limit(100),
     getTeamNames(businessId),
   ]);
@@ -160,6 +162,7 @@ export async function listMovements(businessId: string, productId: string): Prom
     type: m.type as MovementType,
     units: m.qty,
     counted: m.counted,
+    fromSale: m.sale_id !== null,
     note: m.note ?? '',
     createdAt: m.created_at,
     createdBy: names.get(m.created_by) ?? '',

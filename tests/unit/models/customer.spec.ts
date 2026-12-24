@@ -1,5 +1,5 @@
-import { expect, test } from 'vitest';
-import { searchCustomers, totalOwed, type CustomerAccount } from '@/models/Customer';
+import { describe, expect, test } from 'vitest';
+import { findByName, suggestCustomers, searchCustomers, totalOwed, type CustomerAccount } from '@/models/Customer';
 import { formatDaysAgo, formatMoney } from '@/models/format';
 
 const cliente = (name: string, balance = 0, extra: Partial<CustomerAccount> = {}): CustomerAccount => ({
@@ -30,4 +30,22 @@ test('formatos', () => {
   const hoy = new Date(2026, 11, 24, 1);
   expect(formatDaysAgo(new Date(2026, 11, 23, 23).toISOString(), hoy)).toBe('ayer');
   expect(formatDaysAgo(new Date(2026, 11, 14).toISOString(), hoy)).toBe('hace 10 días');
+});
+
+describe('escoger cliente al vender', () => {
+  const cuenta = (name: string, balance = 0, active = true) =>
+    ({ id: name, name, phone: '', note: '', active, balance, lastPaymentAt: null, lastMovementAt: null });
+  const lista = [cuenta('José Pérez', 5000), cuenta('Carlos casa 3'), cuenta('Carlos casa 12'), cuenta('Joselito', 0, false)];
+
+  test('sugiere mientras se escribe, sin tildes y sin los desactivados', () => {
+    expect(suggestCustomers(lista, 'jose').map((c) => c.name)).toEqual(['José Pérez']);
+    expect(suggestCustomers(lista, 'carlos')).toHaveLength(2);
+    expect(suggestCustomers(lista, '  ')).toEqual([]);
+  });
+
+  test('detecta que el nombre ya existe', () => {
+    expect(findByName(lista, ' jose perez ')?.name).toBe('José Pérez');
+    expect(findByName(lista, 'Carlos')).toBeUndefined();
+    expect(findByName(lista, '')).toBeUndefined();
+  });
 });

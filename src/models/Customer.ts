@@ -32,4 +32,16 @@ export function searchCustomers(list: CustomerAccount[], query: string, onlyDebt
     .sort((a, b) => b.balance - a.balance || a.name.localeCompare(b.name, 'es'));
 }
 
+/** Los que coinciden con lo que se va escribiendo al vender */
+export function suggestCustomers(list: CustomerAccount[], query: string): CustomerAccount[] {
+  if (!query.trim()) return [];
+  return searchCustomers(list, query, false).sort((a, b) => a.name.localeCompare(b.name, 'es')).slice(0, 5);
+}
+
+/** El cliente que ya se llama así, sin fijarse en tildes ni mayúsculas */
+export function findByName(list: CustomerAccount[], name: string): CustomerAccount | undefined {
+  const text = simplify(name.trim());
+  return text ? searchCustomers(list, '', false).find((c) => simplify(c.name.trim()) === text) : undefined;
+}
+
 export const totalOwed = (list: CustomerAccount[]) => list.reduce((sum, c) => sum + c.balance, 0);

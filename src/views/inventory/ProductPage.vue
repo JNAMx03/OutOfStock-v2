@@ -35,7 +35,7 @@
         <ion-list-header><ion-label>Historial</ion-label></ion-list-header>
         <ion-item v-for="m in movements" :key="m.id">
           <ion-label>
-            <h2>{{ LABELS[m.type] }}</h2>
+            <h2>{{ m.type === 'void' && m.fromSale ? 'Venta anulada' : LABELS[m.type] }}</h2>
             <p>{{ detail(m) }}</p>
             <p>{{ [formatDateTime(m.createdAt), m.createdBy].filter(Boolean).join(' · ') }}</p>
           </ion-label>
@@ -57,7 +57,7 @@ import { describeStock, profitOf } from '@/models/Product';
 import { listMovements, type Movement, type MovementType } from '@/services/inventory';
 
 const LABELS: Record<MovementType, string> = {
-  purchase: 'Compra', count: 'Cantidad corregida', waste: 'Dañadas', own_use: 'Consumo', void: 'Compra anulada',
+  purchase: 'Compra', count: 'Cantidad corregida', waste: 'Dañadas', own_use: 'Consumo', sale: 'Venta', void: 'Compra anulada',
 };
 
 const movements = ref<Movement[]>([]);
@@ -73,7 +73,7 @@ const units = (n: number) => (product.value ? describeStock(product.value, n) : 
 
 function detail(m: Movement): string {
   const note = m.note ? ` · ${m.note}` : '';
-  if (m.type === 'void' && m.units === 0) return 'Sin cambios: un conteo posterior ya lo había corregido';
+  if (m.units === 0 && m.type !== 'count') return 'Sin cambios: un conteo posterior ya lo tenía en cuenta';
   if (m.type !== 'count') return `${m.units > 0 ? '+' : ''}${units(m.units)}${note}`;
   // Primer conteo: antes no había nada con qué comparar
   if (m.units !== 0 && m.units === m.counted) return `Había ${units(m.counted)}${note}`;

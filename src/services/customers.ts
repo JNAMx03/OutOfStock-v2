@@ -12,6 +12,8 @@ export interface LedgerEntry {
   method: PaymentMethod | null;
   note: string;
   voided: boolean;
+  /** Venta de la que viene, si viene de una */
+  saleId: string | null;
   createdAt: string;
   createdBy: string;
 }
@@ -54,7 +56,7 @@ export async function updateCustomer(customer: Customer): Promise<void> {
 /** Los últimos 100 fiados y abonos */
 export async function listLedger(businessId: string, customerId: string): Promise<LedgerEntry[]> {
   const [entries, names] = await Promise.all([
-    supabase.from('customer_movements').select('id, type, amount, method, note, void_of, created_at, created_by')
+    supabase.from('customer_movements').select('id, type, amount, method, note, void_of, sale_id, created_at, created_by')
       .eq('customer_id', customerId).order('seq', { ascending: false }).limit(100),
     getTeamNames(businessId),
   ]);
@@ -67,6 +69,7 @@ export async function listLedger(businessId: string, customerId: string): Promis
     method: e.method as PaymentMethod | null,
     note: e.note ?? '',
     voided: voided.has(e.id),
+    saleId: e.sale_id,
     createdAt: e.created_at,
     createdBy: names.get(e.created_by) ?? '',
   }));

@@ -156,6 +156,24 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/views/customers/LedgerEntryPage.vue'),
     meta: { anyPermission: ['sales.credit'] },
   },
+  {
+    path: '/vender',
+    name: 'Sell',
+    component: () => import('@/views/sales/SellPage.vue'),
+    meta: { anyPermission: ['sales.create'] },
+  },
+  {
+    path: '/ventas',
+    name: 'Sales',
+    component: () => import('@/views/sales/SalesPage.vue'),
+    meta: { anyPermission: ['sales.create', 'sales.void', 'reports.view'] },
+  },
+  {
+    path: '/ventas/:id',
+    name: 'Sale',
+    component: () => import('@/views/sales/SalePage.vue'),
+    meta: { anyPermission: ['sales.create', 'sales.void', 'reports.view'] },
+  },
   // Cualquier ruta desconocida vuelve al inicio
   {
     path: '/:pathMatch(.*)*',

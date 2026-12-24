@@ -24,7 +24,9 @@ const MESSAGES: Record<string, string> = {
   producto_repetido: 'Ya tienes un producto con ese nombre.',
   falta_unidad: 'El producto necesita una presentación de 1 unidad.',
   abono_mayor: 'El abono es mayor que lo que debe el cliente.',
-  fiado_con_abonos: 'Ese fiado ya tiene abonos. Anula primero los abonos.',
+  falta_cliente: 'Escribe quién compra.',
+  fiado_de_venta: 'Ese fiado viene de una venta. Anula la venta.',
+  fiado_con_abonos: 'El cliente ya abonó a esa deuda. Anula primero el abono.',
   // Función del servidor (supabase/functions/sellers/)
   correo_en_uso: 'Ya hay una cuenta con ese correo. Usa otro, o dale un código a esa persona.',
   correo_invalido: 'Ese correo no es válido.',

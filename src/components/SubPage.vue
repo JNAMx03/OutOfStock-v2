@@ -1,4 +1,4 @@
-<!-- Página interna: barra con botón de volver y contenido centrado -->
+<!-- Página interna: barra con botón de volver, contenido centrado y pie opcional -->
 <template>
   <ion-page>
     <ion-header>
@@ -10,11 +10,14 @@
     <ion-content>
       <div class="box"><slot /></div>
     </ion-content>
+    <ion-footer v-if="$slots.footer">
+      <ion-toolbar><div class="box footer"><slot name="footer" /></div></ion-toolbar>
+    </ion-footer>
   </ion-page>
 </template>
 
 <script setup lang="ts">
-import { IonBackButton, IonButtons, IonContent, IonHeader, IonPage, IonTitle, IonToolbar } from '@ionic/vue';
+import { IonBackButton, IonButtons, IonContent, IonFooter, IonHeader, IonPage, IonTitle, IonToolbar } from '@ionic/vue';
 
 defineProps<{ title: string; back: string }>();
 </script>
@@ -25,6 +28,13 @@ defineProps<{ title: string; back: string }>();
   max-width: 560px;
   margin: 0 auto;
   padding: 16px 16px 32px;
+}
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-block: 8px;
 }
 
 .box :deep(ion-list.list-inset) {
