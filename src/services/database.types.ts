@@ -834,6 +834,14 @@ export type Database = {
           method: string
         }[]
       }
+      profit_by_day: {
+        Args: { p_business_id: string; p_days: string[] }
+        Returns: {
+          day: string
+          profit: number
+          received: number
+        }[]
+      }
       profit_report: {
         Args: { p_business_id: string; p_from: string; p_to: string }
         Returns: {

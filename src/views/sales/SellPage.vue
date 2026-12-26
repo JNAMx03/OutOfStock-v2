@@ -275,7 +275,7 @@ li {
   align-items: center;
   gap: 8px;
   padding-block: 8px;
-  border-bottom: 1px solid var(--ion-color-step-150, #ddd);
+  border-bottom: 1px solid var(--app-line);
 }
 
 .what {

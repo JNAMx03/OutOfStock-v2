@@ -1,6 +1,6 @@
 // Ganancias entre dos fechas.
 
-import type { ProfitReport } from '@/models/Profit';
+import type { DayProfit, ProfitReport } from '@/models/Profit';
 import { supabase } from './supabase';
 
 export async function getProfit(businessId: string, from: Date, to: Date): Promise<ProfitReport> {
@@ -18,4 +18,13 @@ export async function getProfit(businessId: string, from: Date, to: Date): Promi
     ownUse: row('own_use')?.cost ?? 0,
     owed: row('owed')?.collected ?? 0,
   };
+}
+
+/** midnights: ver lastDays() */
+export async function getDailyProfit(businessId: string, midnights: Date[]): Promise<DayProfit[]> {
+  const { data, error } = await supabase.rpc('profit_by_day', {
+    p_business_id: businessId, p_days: midnights.map((d) => d.toISOString()),
+  });
+  if (error) throw error;
+  return data.map((r) => ({ day: new Date(r.day), profit: r.profit, received: r.received }));
 }

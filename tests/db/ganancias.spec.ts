@@ -164,3 +164,22 @@ test('hacen falta los dos permisos, y ser del negocio', async () => {
   await permisos('{reports.view,costs.view}');
   expect(await reporte(1, -1, VENDEDOR)).toHaveLength(1);
 });
+
+test('la ganancia por día da lo mismo que el reporte de cada día', async () => {
+  await vender({ cantidad: 2 });
+  await vender({ dias: 1 });
+  await vender({ pago: 'credit', abono: 9000 });
+  const dias = `array[now() - interval '2 days', now() - interval '12 hours', now() + interval '1 day']`;
+  const filas = await como(DUENO, `select profit, received from public.profit_by_day($1, ${dias})`, [negocio]);
+  expect(filas.map((f) => [Number(f.profit), Number(f.received)])).toEqual([[6000, 18000], [15000, 45000]]);
+});
+
+test('la ganancia por día incluye días sin ventas y pide los mismos permisos', async () => {
+  const pedir = (usuario: string, dias: string) => como(usuario, `select * from public.profit_by_day($1, ${dias})`, [negocio]);
+  const uno = `array[now(), now() + interval '1 day']`;
+  expect((await pedir(DUENO, uno)).map((f) => Number(f.profit))).toEqual([0]);
+  await expect(pedir(VENDEDOR, uno)).rejects.toThrow('sin_permiso');
+  await expect(pedir(AJENO, uno)).rejects.toThrow('sin_permiso');
+  await expect(pedir(DUENO, 'array[now()]')).rejects.toThrow('datos_invalidos');
+  await expect(pedir(DUENO, 'array[now(), null]')).rejects.toThrow('datos_invalidos');
+});

@@ -1,108 +1,117 @@
-<!-- Inicio: avisos, resumen de hoy y a qué partes de la app puede entrar cada quien. -->
+<!-- Inicio: cómo va el día y qué hay que atender. -->
 <template>
-  <ion-page>
-    <ion-header>
-      <ion-toolbar color="primary">
-        <ion-title>{{ session.member?.businessName || 'OutOfStock' }}</ion-title>
-        <ion-buttons slot="end">
-          <ion-button @click="signOut">Salir</ion-button>
-        </ion-buttons>
-      </ion-toolbar>
-    </ion-header>
-
-    <ion-content v-if="session.member" class="ion-padding">
-      <h1>Hola, {{ session.member.displayName }}</h1>
+  <SubPage :title="session.member ? `Hola, ${session.member.displayName}` : 'OutOfStock'">
+    <div v-if="session.member" class="stack">
       <PendingSales />
-      <TodaySummary v-if="today" :profit="today.profit" :received="today.received" />
-      <OverdueNotice :names="overdue" />
-      <ion-list v-if="links.length" inset>
-        <ion-item v-for="link in links" :key="link.path" :router-link="link.path" detail>
-          <ion-icon slot="start" :icon="link.icon" aria-hidden="true" />
-          <ion-label>{{ link.label }}</ion-label>
-        </ion-item>
-      </ion-list>
-      <p v-else>Todavía no hay nada para ti aquí. Pídele permisos al dueño.</p>
-    </ion-content>
-  </ion-page>
+      <ion-button v-if="can('sales.create')" expand="block" router-link="/vender">
+        <ion-icon slot="start" :icon="cashOutline" aria-hidden="true" />
+        Nueva venta
+      </ion-button>
+      <HomeCard v-if="products && !products.length && can('products.manage')" to="/inventario/nuevo" :icon="addCircleOutline"
+        title="Crea tu primer producto" text="Nombre, precio y cuántos tienes" />
+      <template v-if="today">
+        <router-link to="/ganancias" class="today">
+          <span>Hoy {{ today.profit < 0 ? 'perdiste' : 'ganaste' }}</span>
+          <strong>{{ money(Math.abs(today.profit)) }}</strong>
+          <span>Te pagaron {{ money(today.received) }}</span>
+        </router-link>
+        <ProfitBars v-if="days.some((d) => Math.round(d.profit) !== 0)" :days="days" />
+      </template>
+      <HomeCard v-if="owed > 0" to="/clientes?ver=deben" :icon="timeOutline" :tone="overdue.length ? 'warning' : 'plain'"
+        :title="`Te deben ${formatMoney(owed)}`" :text="owedText" />
+      <HomeCard v-if="low.length" to="/inventario" :icon="alertCircleOutline" tone="warning"
+        :title="low.length === 1 ? `${low[0]?.name}: ${lowText(low[0])}` : `${low.length} productos por acabarse`"
+        :text="low.length === 1 ? '' : low.map((p) => p.name).join(', ')" />
+      <p v-if="tabs.length === 2 && !more.length">Todavía no hay nada para ti aquí. Pídele permisos al dueño.</p>
+    </div>
+  </SubPage>
 </template>
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import {
-  IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonItem, IonLabel, IonList, IonPage, IonTitle, IonToolbar,
-  onIonViewWillEnter,
-} from '@ionic/vue';
-import { cardOutline, cartOutline, cashOutline, cubeOutline, peopleOutline, walletOutline, statsChartOutline } from 'ionicons/icons';
-import OverdueNotice from '@/components/OverdueNotice.vue';
+import { IonButton, IonIcon, onIonViewWillEnter } from '@ionic/vue';
+import { addCircleOutline, alertCircleOutline, cashOutline, timeOutline } from 'ionicons/icons';
+import HomeCard from '@/components/HomeCard.vue';
 import PendingSales from '@/components/PendingSales.vue';
-import TodaySummary from '@/components/TodaySummary.vue';
-import { confirmAction } from '@/composables/useConfirm';
-import { isOverdue } from '@/models/Customer';
-import { periodRange, totals } from '@/models/Profit';
+import ProfitBars from '@/components/ProfitBars.vue';
+import SubPage from '@/components/SubPage.vue';
+import { useMenu } from '@/composables/useMenu';
+import { isOverdue, OVERDUE_DAYS, totalOwed, type CustomerAccount } from '@/models/Customer';
+import { formatMoney } from '@/models/format';
+import { isLow, type StockedProduct } from '@/models/Product';
+import { lastDays, type DayProfit } from '@/models/Profit';
 import { listCustomers } from '@/services/customers';
-import { getProfit } from '@/services/reports';
+import { listProducts } from '@/services/inventory';
+import { getDailyProfit } from '@/services/reports';
 import { useOutboxStore } from '@/stores/outbox';
 import { useSessionStore } from '@/stores/session';
 
+const DAYS = 7;
 const session = useSessionStore();
 const outbox = useOutboxStore();
 const { can } = session;
+const { tabs, more, canSeeStock, canSeeProfit } = useMenu();
+// Un abono parcial puede dar centavos
+const money = (amount: number) => formatMoney(Math.round(amount));
 
-// Clientes que llevan mucho sin pagar
-const overdue = ref<string[]>([]);
-async function loadOverdue() {
+const customers = ref<CustomerAccount[]>([]);
+const products = ref<StockedProduct[] | null>(null);
+const days = ref<DayProfit[]>([]);
+const today = computed(() => days.value.at(-1));
+
+const owed = computed(() => totalOwed(customers.value));
+const overdue = computed(() => customers.value.filter((c) => isOverdue(c)));
+const owedText = computed(() => {
+  const [first, ...rest] = overdue.value;
+  if (!first) return 'Toca para ver quiénes';
+  return `${rest.length ? `${rest.length + 1} clientes llevan` : `${first.name} lleva`} ${OVERDUE_DAYS} días o más sin abonar`;
+});
+const low = computed(() => (canSeeStock.value ? products.value ?? [] : []).filter((p) => p.active && (p.units <= 0 || isLow(p))));
+const lowText = (p?: StockedProduct) => (p && p.units > 0 ? 'queda poco' : 'agotado');
+
+/** Todo esto es un resumen: sin internet se deja lo que había, sin molestar */
+async function load() {
   const businessId = session.member?.businessId;
-  if (!businessId || !can('sales.credit')) {
-    overdue.value = [];
-    return;
-  }
-  try {
-    overdue.value = (await listCustomers(businessId)).filter((c) => isOverdue(c)).map((c) => c.name);
-  } catch (e) {
-    // Es solo un recordatorio: sin internet se deja lo que había, sin molestar
-    console.warn(e);
-  }
+  if (!businessId) return;
+  await Promise.all([
+    can('sales.credit') ? listCustomers(businessId).then((r) => { customers.value = r; }) : (customers.value = []),
+    canSeeStock.value || can('products.manage') ? listProducts(businessId).then((r) => { products.value = r; }) : (products.value = null),
+    canSeeProfit.value ? loadDays(businessId) : (days.value = []),
+  ].map((task) => Promise.resolve(task).catch((e: unknown) => console.warn(e))));
 }
 
-const seesProfit = computed(() => can('reports.view') && can('costs.view'));
-const today = ref<{ profit: number; received: number } | null>(null);
-async function loadToday() {
-  const businessId = session.member?.businessId;
-  if (!businessId || !seesProfit.value) {
-    today.value = null;
-    return;
-  }
+async function loadDays(businessId: string) {
   try {
-    const { from, to } = periodRange('day');
-    today.value = totals(await getProfit(businessId, from, to));
+    days.value = await getDailyProfit(businessId, lastDays(DAYS));
   } catch (e) {
     // Mejor nada que mostrar como de hoy una cifra vieja
-    today.value = null;
-    console.warn(e);
+    days.value = [];
+    throw e;
   }
 }
 
-onIonViewWillEnter(() => Promise.all([loadOverdue(), loadToday()]));
+onIonViewWillEnter(load);
 // Una venta que se acaba de subir ya cuenta
-watch(() => outbox.sales.length, loadToday);
+watch(() => outbox.sales.length, load);
+</script>
 
-async function signOut() {
-  const count = outbox.sales.length;
-  const accepted = !count || await confirmAction(count === 1 ? 'Hay 1 venta sin subir' : `Hay ${count} ventas sin subir`,
-    'Quedan guardadas en este celular, pero solo se suben cuando vuelvas a entrar aquí con tu cuenta.', 'Salir');
-  if (accepted) await session.signOut();
+<style scoped>
+.today {
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  border-radius: var(--app-radius);
+  background: #0c447c;
+  color: #fff;
+  text-decoration: none;
 }
 
-const links = computed(() => [
-  { path: '/vender', label: 'Vender', icon: cashOutline, show: can('sales.create') },
-  {
-    path: '/inventario', label: 'Inventario', icon: cubeOutline,
-    show: can('stock.view') || can('stock.adjust') || can('purchases.create') || can('products.manage'),
-  },
-  { path: '/compras/nueva', label: 'Registrar compra', icon: cartOutline, show: can('purchases.create') },
-  { path: '/clientes', label: 'Clientes', icon: walletOutline, show: can('sales.credit') },
-  { path: '/dinero', label: 'Dinero', icon: cardOutline, show: can('reports.view') },
-  { path: '/ganancias', label: 'Ganancias', icon: statsChartOutline, show: seesProfit.value },
-  { path: '/vendedores', label: 'Vendedores', icon: peopleOutline, show: session.member?.role === 'owner' },
-].filter((link) => link.show));
-</script>
+.today strong {
+  font-size: 2.2rem;
+  line-height: 1.2;
+}
+
+p {
+  margin: 0;
+}
+</style>

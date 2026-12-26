@@ -1,6 +1,6 @@
 <!-- Todos los clientes, con filtro de los que deben -->
 <template>
-  <SubPage title="Clientes" back="/">
+  <SubPage title="Clientes">
     <FormMessage :text="error" />
     <ion-button v-if="error" expand="block" fill="outline" @click="load">Reintentar</ion-button>
     <ion-spinner v-if="loading && !loaded" aria-label="Cargando" />

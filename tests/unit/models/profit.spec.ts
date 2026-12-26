@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { byProfit, periodRange, totals, type ProfitProduct } from '@/models/Profit';
+import { byProfit, lastDays, periodRange, totals, type ProfitProduct } from '@/models/Profit';
 
 const producto = (name: string, units: number, collected: number, cost: number, noCost = 0): ProfitProduct =>
   ({ id: name, name, units, collected, cost, noCost });
@@ -32,4 +32,9 @@ test('fechas de cada período', () => {
   expect(rango('month', 1, new Date(2026, 11, 31))).toEqual(['11/1 0', '12/1 0']);
   expect(periodRange('day', 1, viernes).label).toBe('Ayer');
   expect(periodRange('month', 1, viernes).label).toBe('noviembre de 2026');
+});
+
+test('los últimos días terminan en la medianoche de mañana', () => {
+  const dias = lastDays(3, new Date(2027, 0, 1, 15)).map((d) => `${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}`);
+  expect(dias).toEqual(['12/30 0', '12/31 0', '1/1 0', '1/2 0']);
 });

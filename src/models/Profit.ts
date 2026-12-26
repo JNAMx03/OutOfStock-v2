@@ -23,6 +23,16 @@ export interface ProfitReport {
   owed: number;
 }
 
+export interface DayProfit {
+  day: Date;
+  profit: number;
+  received: number;
+}
+
+/** Medianoches de los últimos días, hoy incluido, más la de mañana: cada día va de una a la siguiente */
+export const lastDays = (count: number, now = new Date()) => Array.from({ length: count + 1 },
+  (_, i) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - count + 1 + i));
+
 export function totals(report: ProfitReport) {
   const sum = (pick: (p: ProfitProduct) => number) => report.products.reduce((n, p) => n + pick(p), 0);
   const cost = sum((p) => p.cost);

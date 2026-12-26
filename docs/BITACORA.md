@@ -5,6 +5,31 @@
 
 ---
 
+## 2026-12-26 — Diseño, parte 1: azul, menú e Inicio
+
+**Qué se hizo** (rama `diseno-1-inicio`, migración `20261229000000_ganancias_por_dia.sql`)
+- Menú fijo abajo: Inicio, Vender, Inventario, Clientes y Más. Cada quien ve solo lo que puede usar.
+- Inicio: botón de nueva venta, lo ganado hoy, gráfica de 7 días, cuánto deben y qué se está acabando.
+- Pantalla **Más**: Ganancias, Dinero, Ventas, Registrar compra, Vendedores y salir de la cuenta.
+- Color azul `#185fa5` elegido por el dueño, también en modo oscuro.
+
+**Decisiones**
+- El menú no sale en Vender: un toque por error borraría una venta a medias.
+- `profit_by_day` trae los 7 días en una consulta y usa `profit_report`, para no repetir las reglas de la ganancia.
+- La gráfica es propia, sin librerías: la app no pesa más. Al tocar una barra se lee su cifra.
+
+**Cómo se comprobó:** 3 pruebas nuevas y un recorrido en el navegador con datos simulados: claro, oscuro, dueña y vendedora. Falta en celulares reales.
+
+---
+
+## 2026-12-26 — Limpieza de los datos de prueba
+
+- El dueño pidió borrar todo, también las cuentas. Primero se hizo y comprobó un respaldo.
+- Se ensayó sobre una copia en memoria. El borrado tenía un seguro: si los datos no eran los del respaldo, no borraba nada.
+- Se comprobó en la nube: 0 filas en todo. Las tablas y las reglas de seguridad siguen igual.
+
+---
+
 ## 2026-12-25 — Fase 5, parte 2: resumen de hoy y Excel
 
 **Qué se hizo** (rama `fase-5-resumen-y-excel`, sin cambios en la base)

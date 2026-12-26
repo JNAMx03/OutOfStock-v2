@@ -50,7 +50,7 @@
 - [x] Simplificar pantallas tras la primera prueba del dueño (inventario, producto, clientes)
 - [ ] Probar en el celular
 - [x] Primer respaldo hecho y comprobado (2026-12-25)
-- [ ] Limpiar los datos de prueba, cuando el dueño lo pida, con respaldo antes
+- [x] Limpiar los datos de prueba, con respaldo antes (2026-12-26, también las cuentas)
 
 ## Fase 3 — Venta rápida offline *(2 semanas)*
 - [x] Pantalla Vender: productos con + / −, total siempre a la vista
@@ -78,6 +78,12 @@
 - [x] Cuánto se vendió y cuánto dejó cada producto
 - [x] Resumen de hoy en la pantalla de inicio
 - [x] Descargar las ventas de un mes para Excel (CSV)
+
+## Diseño — más claro y más bonito *(antes del uso real)*
+- [ ] Parte 1: color azul, menú fijo abajo e Inicio con gráfica de 7 días (rama `diseno-1-inicio`, falta aplicar la migración y publicar)
+- [ ] Parte 2: Vender e Inventario
+- [ ] Parte 3: Clientes, Dinero y Ganancias
+- [ ] Parte 4: entrada, formularios y detalles
 
 ## Fase 6 — Uso real *(2–4 semanas)*
 - [x] Publicar la PWA (hecho en la Fase 1)

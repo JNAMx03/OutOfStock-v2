@@ -117,6 +117,7 @@ Saldo del cliente = suma de sus movimientos. Ganancia = Σ (cobrado − costo) g
 ### Ganancias
 
 - `profit_report(negocio, desde, hasta)` calcula todo al consultar; no guarda nada. Pide `reports.view` y `costs.view`.
+- `profit_by_day(negocio, medianoches)` llama a `profit_report` una vez por día, para la gráfica de Inicio.
 - Una venta pagada cuenta el día que se vende. Un fiado cuenta cuando se abona, en proporción a lo pagado y empezando por la deuda más vieja del cliente.
 - Costo: el de `sale_costs`. Si la venta se hizo antes de conocer el costo, se usa el promedio actual. Si tampoco hay, lo cobrado se muestra aparte y no suma.
 - Lo dañado y lo consumido se muestran aparte, al costo de hoy. El dinero que se mete o se saca no afecta la ganancia.

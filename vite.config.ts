@@ -25,7 +25,7 @@ export default defineConfig({
         short_name: 'OutOfStock',
         description: 'Inventario, ventas, fiados y caja para tu negocio',
         lang: 'es',
-        theme_color: '#3880ff',
+        theme_color: '#185fa5',
         background_color: '#ffffff',
         display: 'standalone',
         orientation: 'portrait',

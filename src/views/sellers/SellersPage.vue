@@ -1,6 +1,6 @@
 <!-- El resto del equipo (vendedores y otros dueños) y los códigos sin usar -->
 <template>
-  <SubPage title="Vendedores" back="/">
+  <SubPage title="Vendedores" back="/mas">
     <ion-button expand="block" router-link="/vendedores/nuevo">Agregar vendedor</ion-button>
 
     <FormMessage :text="error" />

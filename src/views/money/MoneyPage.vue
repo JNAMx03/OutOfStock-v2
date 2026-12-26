@@ -1,6 +1,6 @@
 <!-- Dinero: cuánto debería haber, y qué entró y salió -->
 <template>
-  <SubPage title="Dinero" back="/">
+  <SubPage title="Dinero" back="/mas">
     <PendingSales />
     <ion-spinner v-if="loading && !balance" aria-label="Cargando" />
     <FormMessage :text="error" />

@@ -1,6 +1,6 @@
 <!-- Últimas ventas -->
 <template>
-  <SubPage title="Ventas" back="/">
+  <SubPage title="Ventas" back="/mas">
     <PendingSales detail />
     <FormMessage :text="error" />
     <ion-button v-if="error" expand="block" fill="outline" @click="load">Reintentar</ion-button>

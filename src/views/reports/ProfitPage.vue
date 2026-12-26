@@ -1,6 +1,6 @@
 <!-- Ganancias: cuánto quedó de lo que ya pagaron, por día, semana o mes -->
 <template>
-  <SubPage title="Ganancias" back="/">
+  <SubPage title="Ganancias" back="/mas">
     <PendingSales />
     <ion-segment v-model="period" aria-label="Qué período ver">
       <ion-segment-button v-for="(label, key) in PERIODS" :key="key" :value="key"><ion-label>{{ label }}</ion-label></ion-segment-button>

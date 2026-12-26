@@ -1,6 +1,6 @@
 <!-- Qué hay y a cómo se vende -->
 <template>
-  <SubPage title="Inventario" back="/">
+  <SubPage title="Inventario">
     <FormMessage :text="error" />
     <ion-button v-if="error" expand="block" fill="outline" @click="load">Reintentar</ion-button>
     <ion-spinner v-if="loading && !loaded" aria-label="Cargando" />

@@ -1,6 +1,6 @@
 <!-- Registrar lo que se compró al proveedor: se llenan solo los productos que llegaron -->
 <template>
-  <SubPage title="Registrar compra" back="/">
+  <SubPage title="Registrar compra" back="/mas">
     <ion-spinner v-if="loading && !products.length" aria-label="Cargando" />
     <form v-if="products.length" novalidate @submit.prevent="save">
       <p>Llena solo lo que llegó y deja lo demás vacío.</p>
