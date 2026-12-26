@@ -4,8 +4,7 @@
     <ion-content>
       <div class="brand">
         <ion-icon :icon="beerOutline" aria-hidden="true" />
-        <strong>OutOfStock</strong>
-        <span>Ventas, fiados e inventario</span>
+        <strong>Out Of Stock</strong>
       </div>
       <div class="box panel">
         <h1>{{ title }}</h1>

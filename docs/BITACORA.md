@@ -8,7 +8,7 @@
 ## 2026-12-26 — Diseño, parte 4: entrada, formularios y detalles
 
 **Qué se hizo** (rama `diseno-3-formularios`, versión 0.4.0, sin cambios en la base)
-- Entrada, crear cuenta y contraseña: franja azul con la marca y el formulario en una tarjeta.
+- Entrada, crear cuenta y contraseña: franja azul con el nombre "Out Of Stock" (separado, sin frase debajo, como pidió el dueño) y el formulario en una tarjeta.
 - `ChoiceButtons.vue`: botones con icono para escoger (efectivo o transferencia, dañadas o consumo, negocio o código). Vender usa el mismo.
 - Registrar compra: una tarjeta por cerveza que se abre al tocarla. El total y Guardar quedan fijos abajo.
 - Abono y fiado: arriba lo que debe, y "Paga todo" con el valor.
