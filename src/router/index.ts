@@ -170,6 +170,13 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/views/sales/SalesPage.vue'),
     meta: { anyPermission: ['sales.create', 'sales.void', 'reports.view'] },
   },
+  // Antes de '/ventas/:id', o "descargar" se tomaría como el id
+  {
+    path: '/ventas/descargar',
+    name: 'ExportSales',
+    component: () => import('@/views/sales/ExportSalesPage.vue'),
+    meta: { anyPermission: ['reports.view'] },
+  },
   {
     path: '/ventas/:id',
     name: 'Sale',

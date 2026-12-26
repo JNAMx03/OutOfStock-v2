@@ -5,11 +5,7 @@
     <ion-segment v-model="period" aria-label="Qué período ver">
       <ion-segment-button v-for="(label, key) in PERIODS" :key="key" :value="key"><ion-label>{{ label }}</ion-label></ion-segment-button>
     </ion-segment>
-    <div class="when">
-      <ion-button fill="clear" aria-label="Anterior" @click="back++"><ion-icon slot="icon-only" :icon="chevronBackOutline" aria-hidden="true" /></ion-button>
-      <strong aria-live="polite">{{ range.label }}</strong>
-      <ion-button fill="clear" aria-label="Siguiente" :disabled="back === 0" @click="back--"><ion-icon slot="icon-only" :icon="chevronForwardOutline" aria-hidden="true" /></ion-button>
-    </div>
+    <PeriodNav v-model="back" :label="range.label" />
 
     <FormMessage :text="error" />
     <ion-button v-if="error" expand="block" fill="outline" @click="load">Reintentar</ion-button>
@@ -45,12 +41,12 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import {
-  IonButton, IonIcon, IonItem, IonLabel, IonList, IonListHeader, IonSegment, IonSegmentButton, IonSpinner,
+  IonButton, IonItem, IonLabel, IonList, IonListHeader, IonSegment, IonSegmentButton, IonSpinner,
   onIonViewWillEnter,
 } from '@ionic/vue';
-import { chevronBackOutline, chevronForwardOutline } from 'ionicons/icons';
 import FormMessage from '@/components/FormMessage.vue';
 import PendingSales from '@/components/PendingSales.vue';
+import PeriodNav from '@/components/PeriodNav.vue';
 import SubPage from '@/components/SubPage.vue';
 import { errorMessage } from '@/models/errors';
 import { formatMoney } from '@/models/format';
@@ -129,13 +125,6 @@ onIonViewWillEnter(load);
 <style scoped>
 p {
   margin: 8px 0;
-}
-
-.when {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-block: 8px;
 }
 
 .hint {

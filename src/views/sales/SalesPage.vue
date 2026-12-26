@@ -15,6 +15,9 @@
         <span slot="end">{{ formatMoney(s.total) }}</span>
       </ion-item>
     </ion-list>
+    <ion-button v-if="loaded && session.can('reports.view')" expand="block" fill="clear" router-link="/ventas/descargar">
+      Descargar para Excel
+    </ion-button>
   </SubPage>
 </template>
 

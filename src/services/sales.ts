@@ -1,6 +1,7 @@
 // Ventas. La base descuenta el inventario y anota la deuda en la misma operación.
 
 import type { PaymentMethod } from '@/models/Customer';
+import type { ExportedSale } from '@/models/salesCsv';
 import type { SaleDraft, SaleLine, SaleMethod } from '@/models/Sale';
 import { supabase } from './supabase';
 import { getTeamNames } from './team';
@@ -76,6 +77,38 @@ export async function listSales(businessId: string): Promise<SaleSummary[]> {
   if (customers.error) throw customers.error;
   const byId = new Map(customers.data.map((c) => [c.id, c.name]));
   return sales.data.map((s) => toSummary(s, byId.get(s.customer_id), names.get(s.created_by)));
+}
+
+/** Todas las ventas entre dos fechas, de la más vieja a la más nueva, para descargarlas */
+export async function listSalesBetween(businessId: string, from: Date, to: Date): Promise<ExportedSale[]> {
+  const [customers, products, names] = await Promise.all([
+    supabase.from('customers').select('id, name').eq('business_id', businessId),
+    supabase.from('products').select('id, name').eq('business_id', businessId),
+    getTeamNames(businessId),
+  ]);
+  if (customers.error) throw customers.error;
+  if (products.error) throw products.error;
+  const customerNames = new Map(customers.data.map((c) => [c.id, c.name]));
+  const productNames = new Map(products.data.map((p) => [p.id, p.name]));
+
+  // La base entrega máximo 1000 filas por consulta: se piden por partes
+  const PAGE = 500;
+  const result: ExportedSale[] = [];
+  for (let start = 0; ; start += PAGE) {
+    const { data, error } = await supabase.from('sales')
+      .select(`${COLUMNS}, sale_items(product_id, presentation, units, quantity, price)`)
+      .eq('business_id', businessId).gte('sold_at', from.toISOString()).lt('sold_at', to.toISOString())
+      .order('sold_at').order('id').range(start, start + PAGE - 1);
+    if (error) throw error;
+    result.push(...data.map((s) => ({
+      ...toSummary(s, customerNames.get(s.customer_id), names.get(s.created_by)),
+      lines: s.sale_items.map((i) => ({
+        productId: i.product_id, productName: productNames.get(i.product_id) ?? 'Producto',
+        presentation: i.presentation, units: i.units, quantity: i.quantity, price: i.price,
+      })),
+    })));
+    if (data.length < PAGE) return result;
+  }
 }
 
 /** null si no existe o no se puede ver */
