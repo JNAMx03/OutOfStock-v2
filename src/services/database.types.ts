@@ -242,6 +242,51 @@ export type Database = {
           },
         ]
       }
+      money_movements: {
+        Row: {
+          amount: number
+          business_id: string
+          created_at: string
+          created_by: string
+          id: string
+          method: string
+          note: string
+          voided_at: string | null
+          voided_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          business_id: string
+          created_at?: string
+          created_by: string
+          id: string
+          method: string
+          note: string
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Update: {
+          amount?: number
+          business_id?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          method?: string
+          note?: string
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "money_movements_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       presentations: {
         Row: {
           business_id: string
