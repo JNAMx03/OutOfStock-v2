@@ -76,8 +76,8 @@
 ## Fase 5 — Ganancias y reportes *(1 semana)*
 - [x] Ganancias por día / semana / mes: cobrado, costo y utilidad
 - [x] Cuánto se vendió y cuánto dejó cada producto
-- [ ] Resumen diario para el dueño (pantalla de inicio)
-- [ ] Exportar a CSV
+- [x] Resumen de hoy en la pantalla de inicio
+- [x] Descargar las ventas de un mes para Excel (CSV)
 
 ## Fase 6 — Uso real *(2–4 semanas)*
 - [x] Publicar la PWA (hecho en la Fase 1)

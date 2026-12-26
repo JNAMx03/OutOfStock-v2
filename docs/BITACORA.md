@@ -5,6 +5,22 @@
 
 ---
 
+## 2026-12-25 — Fase 5, parte 2: resumen de hoy y Excel
+
+**Qué se hizo** (rama `fase-5-resumen-y-excel`, sin cambios en la base)
+- Inicio muestra "Hoy ganaste…" y cuánto pagaron, a quien puede ver Ganancias. Si no hay movimiento o no hay internet, no sale.
+- Ventas → **Descargar para Excel**: las ventas del mes que se escoja, una fila por producto.
+
+**Decisiones del archivo**
+- Separado por punto y coma, con coma decimal y tildes, como lo abre Excel en español.
+- La rebaja se reparte entre los productos y la suma es exacta. Lo anulado sale marcado y con total 0.
+- Un nombre que empiece por `=`, `+`, `-` o `@` se guarda como texto, para que Excel no lo ejecute como fórmula.
+- Se piden de a 500 ventas, porque la base entrega máximo 1000 filas.
+
+**Cómo se comprobó:** 5 pruebas nuevas y un recorrido en el navegador, revisando el contenido del archivo. Falta abrirlo en un Excel real y descargarlo desde los celulares.
+
+---
+
 ## 2026-12-25 — Fase 5, parte 1: Ganancias
 
 **Qué se hizo** (rama `fase-5-ganancias`, migración `20261228000000_ganancias.sql`)
