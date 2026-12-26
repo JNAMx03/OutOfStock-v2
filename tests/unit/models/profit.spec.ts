@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { byProfit, lastDays, periodRange, totals, type ProfitProduct } from '@/models/Profit';
+import { byProfit, lastDays, periodRange, splitPeriod, startingBar, toBars, totals, type ProfitProduct } from '@/models/Profit';
 
 const producto = (name: string, units: number, collected: number, cost: number, noCost = 0): ProfitProduct =>
   ({ id: name, name, units, collected, cost, noCost });
@@ -37,4 +37,26 @@ test('fechas de cada período', () => {
 test('los últimos días terminan en la medianoche de mañana', () => {
   const dias = lastDays(3, new Date(2027, 0, 1, 15)).map((d) => `${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}`);
   expect(dias).toEqual(['12/30 0', '12/31 0', '1/1 0', '1/2 0']);
+});
+
+test('las barras del mes van por semanas y cubren todos los días', () => {
+  const barras = (from: Date, to: Date, profit: number[], now: Date) => {
+    const cuts = splitPeriod('month', from, to);
+    expect(cuts).toHaveLength(profit.length + 1);
+    return toBars(profit.map((p, i) => ({ day: cuts[i] as Date, profit: p, received: 0 })), cuts, 'month', now);
+  };
+  const diciembre = barras(new Date(2026, 11, 1), new Date(2027, 0, 1), [1, 9, 3, 0, 0], new Date(2026, 11, 26));
+  expect(diciembre.map((b) => b.label)).toEqual(['1-7', '8-14', '15-21', '22-28', '29-31']);
+  expect(startingBar(diciembre)).toBe(3);
+  // Un mes pasado empieza en su mejor semana
+  expect(startingBar(barras(new Date(2026, 11, 1), new Date(2027, 0, 1), [1, 9, 3, 0, 0], new Date(2027, 1, 1)))).toBe(1);
+  expect(barras(new Date(2028, 1, 1), new Date(2028, 2, 1), [0, 0, 0, 0, 5], new Date(2028, 3, 1)).at(-1)).toMatchObject({ label: '29', name: 'El 29' });
+});
+
+test('las barras de la semana van por días y marcan hoy', () => {
+  const { from, to } = periodRange('week', 0, new Date(2026, 11, 26, 20));
+  const cuts = splitPeriod('week', from, to);
+  const bars = toBars(cuts.slice(0, -1).map((day) => ({ day, profit: 0, received: 0 })), cuts, 'week', new Date(2026, 11, 26, 20));
+  expect(bars.map((b) => b.label)).toEqual(['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Hoy', 'Dom']);
+  expect(bars[0]?.name).toBe('Lunes 21');
 });

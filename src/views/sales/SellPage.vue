@@ -54,9 +54,9 @@
         <section>
           <h2>¿Cómo paga?</h2>
           <div class="methods" role="group" aria-label="Cómo paga">
-            <button v-for="m in methods" :key="m.key" type="button" :aria-pressed="method === m.key" :disabled="loading" @click="method = m.key">
-              <ion-icon :icon="m.icon" aria-hidden="true" />
-              {{ SALE_METHODS[m.key] }}
+            <button v-for="m in methods" :key="m" type="button" :aria-pressed="method === m" :disabled="loading" @click="method = m">
+              <ion-icon :icon="METHOD_ICONS[m]" aria-hidden="true" />
+              {{ SALE_METHODS[m] }}
             </button>
           </div>
           <NumberInput v-if="method === 'cash'" v-model="received" label="¿Con cuánto paga? (opcional)" money :disabled="loading" />
@@ -91,7 +91,7 @@
 import { computed, onUnmounted, ref, watch } from 'vue';
 import { storeToRefs } from 'pinia';
 import { IonButton, IonIcon, IonLabel, IonSegment, IonSegmentButton, IonSpinner, onIonViewWillEnter } from '@ionic/vue';
-import { addOutline, beerOutline, bookOutline, cashOutline, phonePortraitOutline, removeOutline } from 'ionicons/icons';
+import { addOutline, beerOutline, removeOutline } from 'ionicons/icons';
 import CustomerPicker from '@/components/CustomerPicker.vue';
 import IconTile from '@/components/IconTile.vue';
 import FormMessage from '@/components/FormMessage.vue';
@@ -111,6 +111,7 @@ import { listProducts } from '@/services/inventory';
 import { useOutboxStore } from '@/stores/outbox';
 import { useSaleDraftStore } from '@/stores/saleDraft';
 import { useSessionStore } from '@/stores/session';
+import { METHOD_ICONS } from '@/theme/icons';
 
 const session = useSessionStore();
 const outbox = useOutboxStore();
@@ -129,10 +130,8 @@ const draft = useSaleDraftStore();
 const { saleId, newCustomerId, quantities, picked, newName, method, received, paid, paidMethod, discount, showDiscount } = storeToRefs(draft);
 
 const methods = computed(() => [
-  { key: 'cash' as const, icon: cashOutline },
-  { key: 'transfer' as const, icon: phonePortraitOutline },
-  { key: 'credit' as const, icon: bookOutline },
-].filter((m) => m.key !== 'credit' || session.can('sales.credit')));
+  'cash' as const, 'transfer' as const, 'credit' as const,
+].filter((m) => m !== 'credit' || session.can('sales.credit')));
 
 const rows = computed(() => products.value.flatMap((product) =>
   [...product.presentations].reverse().filter((p) => p.forSale).map((p) => ({ ...p, product }))));

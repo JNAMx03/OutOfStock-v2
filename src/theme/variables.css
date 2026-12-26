@@ -59,3 +59,29 @@ ion-list.list-inset.list-inset {
   border: 1px solid var(--app-line);
   border-radius: var(--app-radius);
 }
+
+/* Tarjeta: agrupa un dato con lo que lo explica */
+.panel {
+  padding: 14px;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-radius);
+  background: var(--ion-item-background);
+}
+
+.panel p {
+  margin: 0;
+  color: var(--app-muted);
+}
+
+.panel .figure {
+  color: var(--ion-text-color, #000);
+  font-size: 2.2rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.panel h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}

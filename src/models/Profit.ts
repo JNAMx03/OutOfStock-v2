@@ -69,3 +69,47 @@ export function periodRange(period: Period, back = 0, now = new Date()): { from:
   const from = new Date(y, m - back, 1);
   return { from, to: new Date(y, m - back + 1, 1), label: back === 0 ? 'Este mes' : format(from, { month: 'long', year: 'numeric' }) };
 }
+
+/** Dónde se parte un período para la gráfica: la semana en días, el mes en semanas desde el 1. */
+export function splitPeriod(period: Period, from: Date, to: Date): Date[] {
+  const step = period === 'month' ? 7 : 1;
+  const cuts: Date[] = [];
+  for (let d = from; d < to; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + step)) cuts.push(d);
+  return [...cuts, to];
+}
+
+export interface ProfitBar {
+  /** Corto, para debajo de la barra: "Lun" o "8-14" */
+  label: string;
+  /** Completo: "Lunes 21" o "Del 8 al 14" */
+  name: string;
+  profit: number;
+  current: boolean;
+}
+
+/** cuts: los mismos con que se pidieron los datos */
+export function toBars(parts: DayProfit[], cuts: Date[], period: Period, now = new Date()): ProfitBar[] {
+  return parts.map((part, i) => {
+    const from = cuts[i] ?? part.day;
+    const end = cuts[i + 1] ?? from;
+    const current = from <= now && now < end;
+    if (period === 'month') {
+      const [a, b] = [from.getDate(), new Date(end.getFullYear(), end.getMonth(), end.getDate() - 1).getDate()];
+      return { label: a === b ? `${a}` : `${a}-${b}`, name: a === b ? `El ${a}` : `Del ${a} al ${b}`, profit: part.profit, current };
+    }
+    const text = (options: Intl.DateTimeFormatOptions) => {
+      const t = from.toLocaleDateString('es', options).replace('.', '');
+      return t.charAt(0).toUpperCase() + t.slice(1);
+    };
+    return {
+      label: current ? 'Hoy' : text({ weekday: 'short' }), name: current ? 'Hoy' : text({ weekday: 'long', day: 'numeric' }),
+      profit: part.profit, current,
+    };
+  });
+}
+
+/** La barra que se lee al abrir: la de hoy o, en fechas pasadas, la más alta */
+export function startingBar(bars: ProfitBar[]): number {
+  const now = bars.findIndex((b) => b.current);
+  return now >= 0 ? now : bars.reduce((best, b, i) => (b.profit > (bars[best]?.profit ?? 0) ? i : best), 0);
+}

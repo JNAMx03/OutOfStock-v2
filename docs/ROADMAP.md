@@ -82,7 +82,7 @@
 ## Diseño — más claro y más bonito *(antes del uso real)*
 - [x] Parte 1: color azul, menú fijo abajo, Inicio con gráfica de 7 días, Más y Configuración
 - [x] Parte 2: Vender e Inventario
-- [ ] Parte 3: Clientes, Dinero y Ganancias
+- [x] Parte 3: Clientes, Dinero y Ganancias (y Ventas con iconos)
 - [ ] Parte 4: entrada, formularios y detalles
 
 ## Fase 6 — Uso real *(2–4 semanas)*

@@ -1,12 +1,12 @@
-<!-- Icono dentro de un cuadro de color suave -->
+<!-- Icono, o la primera letra de un nombre, en un cuadro de color suave -->
 <template>
-  <span :class="tone"><ion-icon :icon="icon" aria-hidden="true" /></span>
+  <span :class="tone"><ion-icon v-if="icon" :icon="icon" aria-hidden="true" /><b v-else aria-hidden="true">{{ [...(name ?? '').trim()][0]?.toUpperCase() }}</b></span>
 </template>
 
 <script setup lang="ts">
 import { IonIcon } from '@ionic/vue';
 
-withDefaults(defineProps<{ icon: string; tone?: 'plain' | 'warning' }>(), { tone: 'plain' });
+withDefaults(defineProps<{ icon?: string; name?: string; tone?: 'plain' | 'warning' }>(), { tone: 'plain' });
 </script>
 
 <style scoped>

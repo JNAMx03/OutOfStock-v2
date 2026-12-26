@@ -5,6 +5,20 @@
 
 ---
 
+## 2026-12-26 — Diseño, parte 3: Clientes, Dinero y Ganancias
+
+**Qué se hizo** (rama `diseno-2-cuentas`, versión 0.3.0, sin cambios en la base)
+- Clientes: tarjeta con lo que deben y cuántos van atrasados; cada cliente con su inicial. En su ficha, botones con icono y llamar con un toque.
+- Dinero: total arriba, separado en efectivo y transferencias, y un icono por tipo de movimiento.
+- Ganancias: barra de "te quedó / te costó", gráfica por día (semana) o por semana (mes), y "Qué te deja más" con una barra por cerveza.
+- Ventas: icono según la forma de pago.
+
+**Decisión:** el mes va en semanas (1-7, 8-14…) y no en 31 barras, que en un celular no se pueden leer ni tocar.
+
+**Cómo se comprobó:** 2 pruebas nuevas y un recorrido simulado, claro y oscuro; las sumas por día y por semana dan el total.
+
+---
+
 ## 2026-12-26 — Diseño, parte 2: Vender, Stock y Configuración
 
 **Por qué:** el dueño vio la parte 1 y no se parecía a la muestra: sin datos faltaban la gráfica y las tarjetas, y Vender no tenía menú.

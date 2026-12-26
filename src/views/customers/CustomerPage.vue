@@ -7,19 +7,38 @@
     <ion-button v-if="error" expand="block" fill="outline" @click="load">Reintentar</ion-button>
 
     <template v-if="customer">
-      <p class="balance">{{ customer.balance > 0 ? `Debe ${formatMoney(customer.balance)}` : 'Está al día' }}</p>
-      <p v-if="isOverdue(customer) && customer.owingSince">No paga {{ formatDaysAgo(customer.owingSince) }}.</p>
-      <p v-if="customer.phone"><a :href="`tel:${customer.phone.replace(/[^\d+]/g, '')}`">{{ customer.phone }}</a></p>
-      <p v-if="customer.note">{{ customer.note }}</p>
-
-      <ion-button v-if="customer.balance > 0" expand="block" :router-link="`/clientes/${id}/abono`">Recibir abono</ion-button>
-      <ion-button v-if="customer.active" expand="block" fill="outline" :router-link="`/clientes/${id}/fiado`">Anotar fiado</ion-button>
-      <ion-button expand="block" fill="clear" :router-link="`/clientes/${id}/editar`">Editar datos</ion-button>
+      <div class="stack">
+        <div class="panel">
+          <p>{{ customer.balance > 0 ? 'Debe' : 'Está al día' }}</p>
+          <p class="figure">{{ formatMoney(Math.max(0, customer.balance)) }}</p>
+          <p v-if="isOverdue(customer) && customer.owingSince" class="overdue">No paga {{ formatDaysAgo(customer.owingSince) }}</p>
+          <p v-if="customer.note">{{ customer.note }}</p>
+        </div>
+        <ion-button v-if="customer.balance > 0" expand="block" :router-link="`/clientes/${id}/abono`">
+          <ion-icon slot="start" :icon="cashOutline" aria-hidden="true" />
+          Recibir abono
+        </ion-button>
+        <ion-button v-if="customer.active" expand="block" fill="outline" :router-link="`/clientes/${id}/fiado`">
+          <ion-icon slot="start" :icon="bookOutline" aria-hidden="true" />
+          Anotar fiado
+        </ion-button>
+        <div class="actions">
+          <ion-button v-if="customer.phone" fill="clear" :href="`tel:${customer.phone.replace(/[^\d+]/g, '')}`">
+            <ion-icon slot="start" :icon="callOutline" aria-hidden="true" />
+            {{ customer.phone }}
+          </ion-button>
+          <ion-button fill="clear" :router-link="`/clientes/${id}/editar`">
+            <ion-icon slot="start" :icon="createOutline" aria-hidden="true" />
+            Editar datos
+          </ion-button>
+        </div>
+      </div>
 
       <ion-list inset>
         <ion-list-header><ion-label>Historial</ion-label></ion-list-header>
         <ion-item v-for="e in entries" :key="e.id">
-          <ion-label>
+          <IconTile slot="start" :icon="ICONS[e.type]" />
+          <ion-label class="ion-text-wrap">
             <h2>{{ LABELS[e.type] }}{{ e.voided ? ' (anulado)' : '' }}</h2>
             <p v-if="e.method || e.note">{{ [e.method && METHODS[e.method], e.note].filter(Boolean).join(' · ') }}</p>
             <p>{{ [formatDateTime(e.createdAt), e.createdBy].filter(Boolean).join(' · ') }}</p>
@@ -42,8 +61,10 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { IonButton, IonItem, IonLabel, IonList, IonListHeader, IonSpinner } from '@ionic/vue';
+import { IonButton, IonIcon, IonItem, IonLabel, IonList, IonListHeader, IonSpinner } from '@ionic/vue';
+import { bookOutline, callOutline, cashOutline, closeCircleOutline, createOutline } from 'ionicons/icons';
 import FormMessage from '@/components/FormMessage.vue';
+import IconTile from '@/components/IconTile.vue';
 import SubPage from '@/components/SubPage.vue';
 import { confirmAction } from '@/composables/useConfirm';
 import { useCustomer } from '@/composables/useCustomer';
@@ -52,6 +73,7 @@ import { formatDateTime, formatDaysAgo, formatMoney } from '@/models/format';
 import { listLedger, voidEntry, type LedgerEntry } from '@/services/customers';
 
 const LABELS: Record<LedgerEntry['type'], string> = { debt: 'Fiado', payment: 'Abono', void: 'Anulación' };
+const ICONS: Record<LedgerEntry['type'], string> = { debt: bookOutline, payment: cashOutline, void: closeCircleOutline };
 
 const entries = ref<LedgerEntry[]>([]);
 const { id, session, customer, notFound, loading, error, submit, fetchAll, load } = useCustomer(
@@ -67,10 +89,15 @@ async function cancel(entry: LedgerEntry) {
 </script>
 
 <style scoped>
-.balance {
-  margin: 8px 0;
-  font-size: 1.5rem;
+.panel .overdue {
+  color: var(--ion-color-danger);
   font-weight: 700;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
 }
 
 .end {

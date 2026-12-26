@@ -1,18 +1,18 @@
-<!-- Gráfica de ganancia por día. Al tocar una barra se lee su cifra; empieza en hoy. -->
+<!-- Gráfica de ganancia, una barra por día o por semana. Al tocar una barra se lee su cifra. -->
 <template>
-  <section>
-    <h2>Ganancia de los últimos {{ days.length }} días</h2>
+  <section class="panel">
+    <h2>{{ title }}</h2>
     <p v-if="empty">Aquí verás cuánto ganas cada día.</p>
-    <p v-else aria-live="polite">{{ name(chosen, 'long') }}: <strong>{{ describe(days[chosen]) }}</strong></p>
+    <p v-else aria-live="polite">{{ bars[chosen]?.name }}: <strong>{{ describe(bars[chosen]?.profit) }}</strong></p>
     <div class="bars">
-      <button v-for="(d, i) in days" :key="d.day.getTime()" type="button" :aria-pressed="i === chosen"
-        :aria-label="`${name(i, 'long')}: ${describe(d)}`" @click="chosen = i">
+      <button v-for="(b, i) in bars" :key="b.label" type="button" :aria-pressed="i === chosen"
+        :aria-label="`${b.name}: ${describe(b.profit)}`" @click="chosen = i">
         <span class="plot">
-          <span class="bar" :class="{ loss: d.profit < 0 }" :style="place(d.profit)" />
-          <span v-if="i === chosen && d.profit > 0" class="value" :style="{ bottom: `${topOf(d.profit)}%` }">{{ short(d.profit) }}</span>
+          <span class="bar" :class="{ loss: b.profit < 0 }" :style="place(b.profit)" />
+          <span v-if="i === chosen && b.profit > 0" class="value" :style="{ bottom: `${topOf(b.profit)}%` }">{{ short(b.profit) }}</span>
           <span class="zero" :style="{ bottom: `${zero}%` }" />
         </span>
-        <span class="day">{{ name(i, 'short') }}</span>
+        <span class="day">{{ b.label }}</span>
       </button>
     </div>
   </section>
@@ -21,61 +21,29 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { formatMoney } from '@/models/format';
-import type { DayProfit } from '@/models/Profit';
+import { startingBar, type ProfitBar } from '@/models/Profit';
 
-const { days } = defineProps<{ days: DayProfit[] }>();
-const chosen = ref(days.length - 1);
+const { bars } = defineProps<{ title: string; bars: ProfitBar[] }>();
+const chosen = ref(startingBar(bars));
 
-// El cero queda abajo, o más arriba si hubo días con pérdida
-const low = computed(() => Math.min(0, ...days.map((d) => d.profit)));
-const span = computed(() => Math.max(0, ...days.map((d) => d.profit)) - low.value || 1);
+// El cero queda abajo, o más arriba si hubo pérdida
+const low = computed(() => Math.min(0, ...bars.map((b) => b.profit)));
+const span = computed(() => Math.max(0, ...bars.map((b) => b.profit)) - low.value || 1);
 const zero = computed(() => (-low.value / span.value) * 100);
-const place = (profit: number) => ({
-  bottom: `${((Math.min(0, profit) - low.value) / span.value) * 100}%`,
-  height: `${(Math.abs(profit) / span.value) * 100}%`,
-});
-
 const topOf = (profit: number) => ((profit - low.value) / span.value) * 100;
-const empty = computed(() => days.every((d) => Math.round(d.profit) === 0));
+const place = (profit: number) => ({ bottom: `${topOf(Math.min(0, profit))}%`, height: `${(Math.abs(profit) / span.value) * 100}%` });
+const empty = computed(() => bars.every((b) => Math.round(b.profit) === 0));
 /** 42500 → "42,5k": cabe encima de la barra */
 const short = (amount: number) => (amount < 1000 ? String(Math.round(amount))
   : `${(amount / 1000).toLocaleString('es-CO', { maximumFractionDigits: amount < 100_000 ? 1 : 0 })}k`);
 
-function name(i: number, size: 'long' | 'short'): string {
-  if (i === days.length - 1) return 'Hoy';
-  const text = days[i]?.day.toLocaleDateString('es', size === 'long' ? { weekday: 'long', day: 'numeric' } : { weekday: 'short' }) ?? '';
-  return text.charAt(0).toUpperCase() + text.slice(1).replace('.', '');
-}
-
-function describe(d?: DayProfit): string {
-  const profit = Math.round(d?.profit ?? 0);
+function describe(amount = 0): string {
+  const profit = Math.round(amount);
   return profit < 0 ? `perdiste ${formatMoney(-profit)}` : `ganaste ${formatMoney(profit)}`;
 }
 </script>
 
 <style scoped>
-section {
-  padding: 14px;
-  border: 1px solid var(--app-line);
-  border-radius: var(--app-radius);
-  background: var(--ion-item-background);
-}
-
-h2,
-p {
-  margin: 0;
-}
-
-h2 {
-  font-size: 1rem;
-  font-weight: 600;
-}
-
-p {
-  margin-top: 2px;
-  color: var(--app-muted);
-}
-
 p strong {
   color: var(--ion-text-color, #000);
 }

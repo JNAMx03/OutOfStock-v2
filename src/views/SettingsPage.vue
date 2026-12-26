@@ -2,7 +2,7 @@
 <template>
   <SubPage title="Configuración" back="/mas">
     <div class="stack">
-      <section>
+      <section class="panel">
         <h2><ion-icon :icon="storefrontOutline" aria-hidden="true" /> Negocio</h2>
         <form v-if="isOwner" novalidate @submit.prevent="saveName">
           <ion-input v-model="name" fill="outline" label="Nombre del negocio" label-placement="stacked" :maxlength="80" :disabled="saving" />
@@ -13,7 +13,7 @@
         <p v-else>{{ session.member?.businessName }}</p>
       </section>
 
-      <section>
+      <section class="panel">
         <h2><ion-icon :icon="colorPaletteOutline" aria-hidden="true" /> Apariencia</h2>
         <ion-segment v-model="theme" aria-label="Apariencia">
           <ion-segment-button v-for="(label, key) in THEMES" :key="key" :value="key"><ion-label>{{ label }}</ion-label></ion-segment-button>
@@ -21,13 +21,13 @@
         <p class="hint">Automática usa la del celular.</p>
       </section>
 
-      <section>
+      <section class="panel">
         <h2><ion-icon :icon="personCircleOutline" aria-hidden="true" /> Tu cuenta</h2>
         <p>{{ session.member?.displayName }} · {{ isOwner ? 'Dueño' : 'Vendedor' }}<br><span class="hint">{{ session.user?.email }}</span></p>
         <ion-button expand="block" fill="outline" router-link="/nueva-clave">Cambiar contraseña</ion-button>
       </section>
 
-      <section>
+      <section class="panel">
         <h2><ion-icon :icon="informationCircleOutline" aria-hidden="true" /> Versión</h2>
         <p>{{ APP_VERSION }}</p>
         <FormMessage :text="update.error.value" />
@@ -99,23 +99,12 @@ section {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 14px;
-  border: 1px solid var(--app-line);
-  border-radius: var(--app-radius);
-  background: var(--ion-item-background);
-}
-
-h2,
-p {
-  margin: 0;
 }
 
 h2 {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 1rem;
-  font-weight: 600;
 }
 
 h2 ion-icon {

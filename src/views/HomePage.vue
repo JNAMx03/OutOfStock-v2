@@ -8,12 +8,12 @@
         Nueva venta
       </ion-button>
       <template v-if="today">
-        <router-link to="/ganancias" class="today">
+        <router-link to="/ganancias" class="panel today">
           <span>Hoy {{ today.profit < 0 ? 'perdiste' : 'ganaste' }}</span>
-          <strong>{{ money(Math.abs(today.profit)) }}</strong>
+          <span class="figure">{{ money(Math.abs(today.profit)) }}</span>
           <span>Te pagaron {{ money(today.received) }}</span>
         </router-link>
-        <ProfitBars :days="days" />
+        <ProfitBars :title="`Ganancia de los últimos ${DAYS} días`" :bars="bars" />
       </template>
       <HomeCard v-if="customers" to="/clientes?ver=deben" :icon="timeOutline" :tone="overdue.length ? 'warning' : 'plain'" section
         :title="owed > 0 ? `Te deben ${formatMoney(owed)}` : 'Nadie te debe'" :text="owed > 0 ? owedText : 'Aquí verás los fiados'" />
@@ -39,7 +39,7 @@ import { useMenu } from '@/composables/useMenu';
 import { isOverdue, OVERDUE_DAYS, totalOwed, type CustomerAccount } from '@/models/Customer';
 import { formatMoney } from '@/models/format';
 import { isLow, type StockedProduct } from '@/models/Product';
-import { lastDays, type DayProfit } from '@/models/Profit';
+import { lastDays, toBars, type DayProfit, type ProfitBar } from '@/models/Profit';
 import { listCustomers } from '@/services/customers';
 import { listProducts } from '@/services/inventory';
 import { getDailyProfit } from '@/services/reports';
@@ -57,6 +57,7 @@ const money = (amount: number) => formatMoney(Math.round(amount));
 const customers = ref<CustomerAccount[] | null>(null);
 const products = ref<StockedProduct[] | null>(null);
 const days = ref<DayProfit[]>([]);
+const bars = ref<ProfitBar[]>([]);
 const today = computed(() => days.value.at(-1));
 
 const owed = computed(() => totalOwed(customers.value ?? []));
@@ -86,7 +87,9 @@ async function load() {
 
 async function loadDays(businessId: string) {
   try {
-    days.value = await getDailyProfit(businessId, lastDays(DAYS));
+    const cuts = lastDays(DAYS);
+    days.value = await getDailyProfit(businessId, cuts);
+    bars.value = toBars(days.value, cuts, 'week');
   } catch (e) {
     // Mejor nada que mostrar como de hoy una cifra vieja
     days.value = [];
@@ -103,18 +106,8 @@ watch(() => outbox.sales.length, load);
 .today {
   display: flex;
   flex-direction: column;
-  padding: 14px;
-  border: 1px solid var(--app-line);
-  border-radius: var(--app-radius);
-  background: var(--ion-item-background);
   color: var(--app-muted);
   text-decoration: none;
-}
-
-.today strong {
-  color: var(--ion-text-color, #000);
-  font-size: 2.2rem;
-  line-height: 1.2;
 }
 
 p {
