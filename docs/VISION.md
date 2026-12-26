@@ -62,5 +62,5 @@ OutOfStock nació para controlar el inventario de un negocio propio de venta de 
 | D14 | Puede haber **varios dueños**: un dueño asciende a un vendedor. Solo quien creó el negocio puede quitarle ese rol a otro dueño | **Confirmada (2026-12-23)** |
 | D15 | **Toda venta lleva cliente**: se vende en un conjunto cerrado, a vecinos conocidos. A un desconocido se le pone una seña | **Confirmada (2026-12-24)** |
 | D16 | **El dinero es uno solo y compartido** (dueño y socia). No se abre ni se cierra caja: solo entra y sale plata. La caja diaria con apertura y cierre será una **opción que se activa**, apagada al empezar | **Confirmada (2026-12-25)** |
-| D17 | **Las compras se pagan con el dinero de las ventas**: registrar una compra resta del dinero disponible | **Confirmada (2026-12-25)** |
+| D17 | **Las compras se pagan con el dinero de las ventas**: registrar una compra resta del efectivo (al proveedor siempre se le paga en efectivo) | **Confirmada (2026-12-25)** |
 | D18 | Los datos actuales son **de prueba**. Al terminar el desarrollo, y cuando el dueño lo pida, se limpian las tablas y se empieza de cero (con respaldo antes) | **Confirmada (2026-12-25)** |

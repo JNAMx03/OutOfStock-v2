@@ -68,9 +68,9 @@
 ## Fase 4 — Fiados y caja *(1–2 semanas)*
 - [x] Clientes, saldos, abonos e historial (hecho en la Fase 2)
 - [ ] Alerta de fiados vencidos
-- [ ] **Dinero**: cuánto debe haber en efectivo y en transferencias (ventas + abonos + lo que se mete − compras − lo que se saca)
-- [ ] Anotar plata que se saca o se mete, con motivo
-- [ ] Las compras restan del dinero de las ventas
+- [x] **Dinero**: cuánto debe haber en efectivo y en transferencias (ventas + abonos + lo que se mete − compras − lo que se saca)
+- [x] Anotar plata que se saca o se mete, con motivo
+- [x] Las compras restan del efectivo
 - [ ] Opción para activar la caja diaria (apagada): abrir con base, cerrar contando, diferencia
 
 ## Fase 5 — Ganancias y reportes *(1 semana)*

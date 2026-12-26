@@ -5,6 +5,22 @@
 
 ---
 
+## 2026-12-25 — Fase 4, parte 1: Dinero
+
+**Qué se hizo** (rama `fase-4-dinero`, migración `20261226000000_dinero.sql`)
+- Pantalla **Dinero**: cuánto debería haber en efectivo y en transferencias, y qué entró y salió.
+- **Sacar plata** y **Meter plata**, con motivo obligatorio. Se pueden anular.
+- Las compras restan solas del efectivo; los fiados suman cuando los pagan.
+
+**Decisiones**
+- El saldo se calcula de lo ya registrado, así no se puede descuadrar de las ventas.
+- La ven el dueño y quien tenga el permiso de reportes, porque muestra lo que costó cada compra.
+- Necesita internet. Las ventas por subir se avisan y cuentan al llegar.
+
+**Cómo se comprobó:** 8 pruebas nuevas de la base y un recorrido en el navegador con datos simulados.
+
+---
+
 ## 2026-12-25 — Respaldo de la base
 
 - `npm run respaldo` copia los datos y comprueba que se puedan restaurar. Guía en [RESPALDO.md](RESPALDO.md).

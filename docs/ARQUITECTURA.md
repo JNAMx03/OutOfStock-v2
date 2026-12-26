@@ -107,6 +107,13 @@ Saldo del cliente = suma de sus movimientos. Ganancia = Σ (precio − costo) gu
 - Productos y clientes se descargan completos (son pocos) y se guarda una copia por usuario, sin costos. En pantalla se les descuenta lo pendiente. La copia se borra al cerrar sesión.
 - Lo demás (inventario, compras, abonos, anular) necesita internet.
 
+### Dinero
+
+- El saldo **no se guarda**: `private.dinero` junta ventas pagadas, abonos, compras (siempre en efectivo) y lo que se mete o se saca a mano (`money_movements`). Lo anulado no cuenta.
+- `money_balance` y `money_entries` suman todo aunque quien consulta no pueda ver costos; por eso piden `reports.view`. Un vendedor no lo tiene al empezar.
+- El saldo puede dar negativo: falta anotar el dinero que ya había. La pantalla lo explica.
+- `cash.manage` queda reservado para la caja diaria opcional.
+
 ### Permisos
 
 El dueño siempre puede todo. A cada vendedor se le guarda una lista en `members.permissions`:
@@ -122,7 +129,7 @@ El dueño siempre puede todo. A cada vendedor se le guarda una lista en `members
 | `products.manage` | Crear y editar productos y precios | |
 | `purchases.create` | Registrar compras al proveedor | |
 | `costs.view` | Ver costos | |
-| `reports.view` | Ver ganancias y reportes | |
+| `reports.view` | Ver y anotar el dinero, y ver ganancias | |
 
 - Las reglas RLS preguntan con `private.tiene_permiso(business_id, 'permiso')`. La app también esconde botones, pero **quien protege es la base**.
 - RLS filtra filas, no columnas: para que un vendedor sin `costs.view` no pueda leer costos, **los costos irán en tablas aparte** (Fases 2 y 3), no en `products`, `stock_movements` ni `sale_items`.
