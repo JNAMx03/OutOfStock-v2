@@ -10,11 +10,13 @@ import { watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { IonApp, IonRouterOutlet, useIonRouter } from '@ionic/vue';
 import { redirectFor } from '@/router/access';
+import { useOutboxStore } from '@/stores/outbox';
 import { useSessionStore } from '@/stores/session';
 
 const route = useRoute();
 const ionRouter = useIonRouter();
 const session = useSessionStore();
+useOutboxStore().start();
 
 // Si su acceso cambia con la app abierta (sale, entra a un negocio, o el dueño lo
 // desactiva o reactiva), llevarlo a la página que le toca. En las páginas de

@@ -4,6 +4,7 @@
 import { computed, ref } from 'vue';
 import { defineStore } from 'pinia';
 import { can as memberCan, type Member, type Permission } from '@/models/Permission';
+import { clearCatalogs } from '@/db/database';
 import * as auth from '@/services/auth';
 
 const CACHE_KEY = 'outofstock.session';
@@ -50,6 +51,7 @@ export const useSessionStore = defineStore('session', () => {
     user.value = null;
     member.value = undefined;
     localStorage.removeItem(CACHE_KEY);
+    clearCatalogs().catch((error: unknown) => console.warn('No se pudo limpiar la copia local', error));
   }
 
   function setUser(next: auth.SessionUser): void {

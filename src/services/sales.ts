@@ -37,7 +37,8 @@ export async function registerSale(businessId: string, sale: SaleDraft, secondsA
     p_paid: paid,
     p_paid_method: paid > 0 ? (sale.paidMethod satisfies PaymentMethod) : undefined,
     p_seconds_ago: secondsAgo,
-  });
+  // Con mala señal una petición puede quedarse colgada: mejor cortar y reintentar
+  }).abortSignal(AbortSignal.timeout(20_000));
   if (error) throw error;
 }
 

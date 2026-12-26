@@ -6,13 +6,14 @@
       <ion-toolbar color="primary">
         <ion-title>{{ session.member?.businessName || 'OutOfStock' }}</ion-title>
         <ion-buttons slot="end">
-          <ion-button @click="session.signOut()">Salir</ion-button>
+          <ion-button @click="signOut">Salir</ion-button>
         </ion-buttons>
       </ion-toolbar>
     </ion-header>
 
     <ion-content v-if="session.member" class="ion-padding">
       <h1>Hola, {{ session.member.displayName }}</h1>
+      <PendingSales />
       <ion-list v-if="links.length" inset>
         <ion-item v-for="link in links" :key="link.path" :router-link="link.path" detail>
           <ion-icon slot="start" :icon="link.icon" aria-hidden="true" />
@@ -30,10 +31,21 @@ import {
   IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonItem, IonLabel, IonList, IonPage, IonTitle, IonToolbar,
 } from '@ionic/vue';
 import { cartOutline, cashOutline, cubeOutline, peopleOutline, walletOutline } from 'ionicons/icons';
+import PendingSales from '@/components/PendingSales.vue';
+import { confirmAction } from '@/composables/useConfirm';
+import { useOutboxStore } from '@/stores/outbox';
 import { useSessionStore } from '@/stores/session';
 
 const session = useSessionStore();
+const outbox = useOutboxStore();
 const { can } = session;
+
+async function signOut() {
+  const count = outbox.sales.length;
+  const accepted = !count || await confirmAction(count === 1 ? 'Hay 1 venta sin subir' : `Hay ${count} ventas sin subir`,
+    'Quedan guardadas en este celular, pero solo se suben cuando vuelvas a entrar aquí con tu cuenta.', 'Salir');
+  if (accepted) await session.signOut();
+}
 
 const links = computed(() => [
   { path: '/vender', label: 'Vender', icon: cashOutline, show: can('sales.create') },

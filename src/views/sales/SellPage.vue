@@ -6,16 +6,19 @@
       <p>{{ done.customer }} · {{ formatMoney(done.total) }} · {{ SALE_METHODS[done.method] }}</p>
       <p v-if="done.change > 0" class="big">Vueltas: {{ formatMoney(done.change) }}</p>
       <p v-if="done.method === 'credit'">Queda debiendo {{ formatMoney(done.owes) }} de esta venta.</p>
+      <PendingSales />
       <ion-button expand="block" @click="restart">Nueva venta</ion-button>
       <ion-button expand="block" fill="clear" router-link="/ventas">Ver ventas</ion-button>
     </div>
 
     <template v-else>
-      <ion-spinner v-if="loading && !loaded" aria-label="Cargando" />
-      <template v-if="!loaded && error">
-        <FormMessage :text="error" />
+      <ion-spinner v-if="downloading && !loaded" aria-label="Cargando" />
+      <template v-if="!loaded && !downloading">
+        <FormMessage :text="loadError" />
         <ion-button expand="block" fill="outline" @click="load">Reintentar</ion-button>
       </template>
+      <FormMessage v-if="loaded && loadError" kind="info" class="note"
+        :text="`Sin conexión: puedes vender igual. Precios y existencias de ${formatDateTime(new Date(catalog?.savedAt ?? 0).toISOString())}.`" />
       <FormMessage v-if="loaded && !rows.length" kind="info" text="No hay productos con precio. Créalos en Inventario." />
 
       <form v-if="rows.length" id="venta" novalidate @submit.prevent="save">
@@ -30,12 +33,12 @@
                   {{ stockText(r.product) }}
                 </span>
               </div>
-              <ion-button fill="outline" :disabled="locked || !quantities[r.id]" :aria-label="`Quitar ${r.name} de ${r.product.name}`"
+              <ion-button fill="outline" :disabled="loading || !quantities[r.id]" :aria-label="`Quitar ${r.name} de ${r.product.name}`"
                 @click="add(r.id, -1)">
                 <ion-icon slot="icon-only" :icon="removeOutline" aria-hidden="true" />
               </ion-button>
               <output :aria-label="`${r.name} de ${r.product.name}`">{{ quantities[r.id] ?? 0 }}</output>
-              <ion-button :disabled="locked" :aria-label="`Agregar ${r.name} de ${r.product.name}`" @click="add(r.id, 1)">
+              <ion-button :disabled="loading" :aria-label="`Agregar ${r.name} de ${r.product.name}`" @click="add(r.id, 1)">
                 <ion-icon slot="icon-only" :icon="addOutline" aria-hidden="true" />
               </ion-button>
             </li>
@@ -44,27 +47,27 @@
 
         <section>
           <h2>¿Quién compra?</h2>
-          <CustomerPicker v-model:picked="picked" v-model:name="newName" :customers="customers" :disabled="locked" />
+          <CustomerPicker v-model:picked="picked" v-model:name="newName" :customers="customers" :disabled="loading" />
         </section>
 
         <section>
           <h2>¿Cómo paga?</h2>
-          <ion-segment v-model="method" aria-label="Cómo paga" :disabled="locked">
+          <ion-segment v-model="method" aria-label="Cómo paga" :disabled="loading">
             <ion-segment-button value="cash"><ion-label>Efectivo</ion-label></ion-segment-button>
             <ion-segment-button value="transfer"><ion-label>Transferencia</ion-label></ion-segment-button>
             <ion-segment-button v-if="session.can('sales.credit')" value="credit"><ion-label>Fiado</ion-label></ion-segment-button>
           </ion-segment>
-          <NumberInput v-if="method === 'cash'" v-model="received" label="¿Con cuánto paga? (opcional)" money :disabled="locked" />
+          <NumberInput v-if="method === 'cash'" v-model="received" label="¿Con cuánto paga? (opcional)" money :disabled="loading" />
           <p v-if="method === 'cash' && change > 0" class="big">Vueltas: {{ formatMoney(change) }}</p>
           <template v-if="method === 'credit'">
-            <NumberInput v-model="paid" label="¿Abona algo ahora? (opcional)" money :disabled="locked" />
-            <ion-segment v-if="paid" v-model="paidMethod" aria-label="Cómo abona" :disabled="locked">
+            <NumberInput v-model="paid" label="¿Abona algo ahora? (opcional)" money :disabled="loading" />
+            <ion-segment v-if="paid" v-model="paidMethod" aria-label="Cómo abona" :disabled="loading">
               <ion-segment-button v-for="(label, key) in METHODS" :key="key" :value="key"><ion-label>{{ label }}</ion-label></ion-segment-button>
             </ion-segment>
           </template>
           <template v-if="session.member?.role === 'owner'">
-            <NumberInput v-if="showDiscount" v-model="discount" label="Rebaja" money :disabled="locked" />
-            <ion-button v-else fill="clear" size="small" :disabled="locked" @click="showDiscount = true">Hacer una rebaja</ion-button>
+            <NumberInput v-if="showDiscount" v-model="discount" label="Rebaja" money :disabled="loading" />
+            <ion-button v-else fill="clear" size="small" :disabled="loading" @click="showDiscount = true">Hacer una rebaja</ion-button>
           </template>
         </section>
       </form>
@@ -72,7 +75,7 @@
     </template>
 
     <template v-if="!done && rows.length" #footer>
-      <FormMessage :text="uncertain ? UNCERTAIN : problem || error" />
+      <FormMessage :text="problem || error" />
       <div class="pay">
         <span class="big" aria-live="polite">{{ formatMoney(total) }}</span>
         <ion-button type="submit" form="venta" :disabled="loading">{{ loading ? 'Guardando…' : 'Guardar venta' }}</ion-button>
@@ -82,31 +85,37 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, onUnmounted, ref, watch } from 'vue';
 import { IonButton, IonIcon, IonLabel, IonSegment, IonSegmentButton, IonSpinner, onIonViewWillEnter } from '@ionic/vue';
 import { addOutline, removeOutline } from 'ionicons/icons';
 import CustomerPicker from '@/components/CustomerPicker.vue';
 import FormMessage from '@/components/FormMessage.vue';
 import NumberInput from '@/components/NumberInput.vue';
+import PendingSales from '@/components/PendingSales.vue';
 import SubPage from '@/components/SubPage.vue';
 import { useSubmit } from '@/composables/useSubmit';
+import { readCatalog, writeCatalog, type Catalog } from '@/db/database';
 import { findByName, METHODS, type CustomerAccount, type PaymentMethod } from '@/models/Customer';
-import { isNetworkError } from '@/models/errors';
-import { formatMoney } from '@/models/format';
+import { errorMessage } from '@/models/errors';
+import { formatDateTime, formatMoney } from '@/models/format';
+import { withPendingCustomers, withPendingStock } from '@/models/PendingSale';
 import { describeStock, type StockedProduct } from '@/models/Product';
 import { SALE_METHODS, subtotal, toLines, unitsOf, validateSale, type SaleDraft, type SaleMethod } from '@/models/Sale';
 import { listCustomers } from '@/services/customers';
 import { listProducts } from '@/services/inventory';
-import { registerSale } from '@/services/sales';
+import { useOutboxStore } from '@/stores/outbox';
 import { useSessionStore } from '@/stores/session';
 
-const UNCERTAIN = 'Se cortó la conexión y no sabemos si la venta quedó. Toca Guardar venta otra vez: no se va a duplicar.';
-
 const session = useSessionStore();
+const outbox = useOutboxStore();
 const { loading, error, submit } = useSubmit();
-const products = ref<StockedProduct[]>([]);
-const customers = ref<CustomerAccount[]>([]);
-const loaded = ref(false);
+/** Lo último descargado; sin internet, la copia del celular */
+const catalog = ref<Catalog | null>(null);
+const downloading = ref(false);
+const loadError = ref('');
+const loaded = computed(() => catalog.value !== null);
+const products = computed(() => withPendingStock(catalog.value?.products ?? [], outbox.sales).filter((p) => p.active));
+const customers = computed(() => withPendingCustomers(catalog.value?.customers ?? [], outbox.sales));
 const problem = ref('');
 const done = ref<{ customer: string; total: number; method: SaleMethod; change: number; owes: number } | null>(null);
 
@@ -121,11 +130,6 @@ const paid = ref<number | null>(null);
 const paidMethod = ref<PaymentMethod>('cash');
 const discount = ref<number | null>(null);
 const showDiscount = ref(false);
-/** Primer intento de guardar; null = todavía no se ha intentado */
-const firstTry = ref<number | null>(null);
-/** Se perdió la respuesta: quizá ya se guardó, así que no se puede cambiar nada */
-const uncertain = ref(false);
-const locked = computed(() => loading.value || uncertain.value);
 
 const rows = computed(() => products.value.flatMap((product) =>
   [...product.presentations].reverse().filter((p) => p.forSale).map((p) => ({ ...p, product }))));
@@ -149,50 +153,63 @@ function add(id: string, amount: number) {
   quantities.value[id] = Math.max(0, (quantities.value[id] ?? 0) + amount);
 }
 
-const load = () => submit(async () => {
+let lastDownload = 0;
+
+/** Muestra enseguida la copia del celular y por detrás trae lo nuevo */
+async function load() {
+  const userId = session.user?.id;
   const businessId = session.member?.businessId;
-  if (!businessId || uncertain.value) return;
-  const [allProducts, allCustomers] = await Promise.all([listProducts(businessId), listCustomers(businessId)]);
-  products.value = allProducts.filter((p) => p.active);
-  customers.value = allCustomers;
-  loaded.value = true;
-});
+  if (!userId || !businessId) return;
+  const download = ++lastDownload;
+  downloading.value = true;
+  try {
+    catalog.value ??= await readCatalog(userId).catch(() => undefined) ?? null;
+    // Sin señal ni se intenta: así el aviso sale de una vez
+    if (!navigator.onLine) throw new TypeError('Failed to fetch');
+    const [allProducts, allCustomers] = await Promise.all([listProducts(businessId), listCustomers(businessId)]);
+    if (download !== lastDownload || session.user?.id !== userId) return;
+    // Los costos no hacen falta para vender: no se dejan en el celular
+    catalog.value = {
+      products: allProducts.map((p) => ({ ...p, averageCost: null })), customers: allCustomers, savedAt: Date.now(),
+    };
+    loadError.value = '';
+    await writeCatalog(userId, catalog.value).catch((e: unknown) => console.warn('No se guardó la copia', e));
+  } catch (e) {
+    console.warn(e);
+    if (download === lastDownload) loadError.value = errorMessage(e);
+  } finally {
+    if (download === lastDownload) downloading.value = false;
+  }
+}
 
 async function save() {
+  const userId = session.user?.id;
   const businessId = session.member?.businessId;
-  if (!businessId) return;
-  const name = newName.value.trim();
+  if (!userId || !businessId) return;
+  const customerName = picked.value?.name ?? newName.value.trim();
+  const customerId = picked.value?.id ?? (customerName ? newCustomerId.value : '');
   const sale: SaleDraft = {
     id: saleId.value,
-    customerId: picked.value?.id ?? (name ? newCustomerId.value : ''),
-    newCustomerName: picked.value ? '' : name,
+    customerId,
+    // También si se creó en otra venta que aún no sube: cualquiera de las dos lo crea
+    newCustomerName: catalog.value?.customers.some((c) => c.id === customerId) ? '' : customerName,
     method: method.value,
     lines: lines.value,
     discount: discount.value ?? 0,
-    paid: paid.value ?? 0,
+    paid: method.value === 'credit' ? paid.value ?? 0 : 0,
     paidMethod: paidMethod.value,
   };
-  const repeated = picked.value ? undefined : findByName(customers.value, name);
+  const repeated = picked.value ? undefined : findByName(customers.value, customerName);
   problem.value = validateSale(sale, received.value)
     || (repeated ? `Ya tienes un cliente llamado ${repeated.name}. Escógelo de la lista o, si es otra persona, agrégale algo para distinguirla.` : '');
   if (problem.value) return;
 
-  firstTry.value ??= Date.now();
-  const secondsAgo = Math.round((Date.now() - firstTry.value) / 1000);
-  const saved = await submit(async () => {
-    try {
-      await registerSale(businessId, sale, secondsAgo);
-      uncertain.value = false;
-    } catch (e) {
-      uncertain.value = isNetworkError(e);
-      throw e;
-    }
-  });
-  if (!saved) return;
-  done.value = {
-    customer: picked.value?.name ?? name, total: total.value, method: method.value, change: change.value,
-    owes: total.value - (paid.value ?? 0),
+  const result = {
+    customer: customerName, total: total.value, method: method.value, change: change.value, owes: total.value - sale.paid,
   };
+  // Se guarda en el celular y la subida sigue por detrás: no hay que esperar la señal
+  const saved = await submit(() => outbox.add({ id: sale.id, userId, businessId, customerName, sale, soldAt: Date.now(), error: '' }));
+  if (saved) done.value = result;
 }
 
 function restart() {
@@ -207,16 +224,25 @@ function restart() {
   paidMethod.value = 'cash';
   discount.value = null;
   showDiscount.value = false;
-  firstTry.value = null;
   problem.value = '';
   done.value = null;
   void load();
 }
 
+// Al subir ventas o volver la conexión, traer las existencias al día
+watch(() => outbox.sales.length, (now, before) => { if (now < before) void load(); });
+
+window.addEventListener('online', load);
+onUnmounted(() => window.removeEventListener('online', load));
+
 onIonViewWillEnter(load);
 </script>
 
 <style scoped>
+.note {
+  margin-bottom: 16px;
+}
+
 section {
   display: flex;
   flex-direction: column;

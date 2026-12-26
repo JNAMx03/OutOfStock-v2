@@ -49,6 +49,15 @@ export function isNetworkError(error: unknown): boolean {
   );
 }
 
+/**
+ * true si la base entendió lo que se pidió y dijo que no: repetirlo dará lo mismo.
+ * P0001: nuestras funciones · 22/23: dato inválido. Lo demás (sin red, sesión
+ * vencida, servidor caído) se puede reintentar.
+ */
+export function isRejected(error: unknown): boolean {
+  return /^(P0001|2[23]...)$/.test(text(error, 'code'));
+}
+
 export function errorMessage(error: unknown): string {
   if (isNetworkError(error)) return 'No hay conexión. Revisa el internet e inténtalo otra vez.';
   return (
