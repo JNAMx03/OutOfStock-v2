@@ -769,6 +769,25 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      money_balance: {
+        Args: { p_business_id: string }
+        Returns: {
+          cash: number
+          transfer: number
+        }[]
+      }
+      money_entries: {
+        Args: { p_business_id: string }
+        Returns: {
+          amount: number
+          created_by: string
+          detail: string
+          happened_at: string
+          id: string
+          kind: string
+          method: string
+        }[]
+      }
       redeem_invitation: {
         Args: { p_code: string; p_display_name: string }
         Returns: string
@@ -799,6 +818,16 @@ export type Database = {
           p_product_id: string
           p_type: string
           p_units: number
+        }
+        Returns: undefined
+      }
+      register_money: {
+        Args: {
+          p_amount: number
+          p_business_id: string
+          p_id: string
+          p_method: string
+          p_note: string
         }
         Returns: undefined
       }
@@ -852,6 +881,7 @@ export type Database = {
         Args: { p_id: string; p_movement_id: string }
         Returns: undefined
       }
+      void_money: { Args: { p_id: string }; Returns: undefined }
       void_purchase: { Args: { p_id: string }; Returns: undefined }
       void_sale: { Args: { p_id: string }; Returns: undefined }
     }

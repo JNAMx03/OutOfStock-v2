@@ -11,7 +11,7 @@
         <p v-if="unitCost(p)">{{ unitCost(p) }}</p>
       </fieldset>
       <ion-input v-model="supplier" fill="outline" label="Proveedor (opcional)" label-placement="stacked" autocomplete="off" :maxlength="80" />
-      <p v-if="total > 0"><strong>Total de la compra: {{ formatMoney(total) }}</strong></p>
+      <p v-if="total > 0"><strong>Total de la compra: {{ formatMoney(total) }}</strong> (se resta del efectivo)</p>
       <FormMessage :text="problem || error" />
       <ion-button type="submit" expand="block" :disabled="loading">{{ loading ? 'Guardando…' : 'Guardar compra' }}</ion-button>
       <ion-button expand="block" fill="clear" router-link="/compras">Ver compras anteriores</ion-button>

@@ -30,7 +30,7 @@ import { computed } from 'vue';
 import {
   IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonItem, IonLabel, IonList, IonPage, IonTitle, IonToolbar,
 } from '@ionic/vue';
-import { cartOutline, cashOutline, cubeOutline, peopleOutline, walletOutline } from 'ionicons/icons';
+import { cartOutline, cashOutline, cubeOutline, peopleOutline, walletOutline, statsChartOutline } from 'ionicons/icons';
 import PendingSales from '@/components/PendingSales.vue';
 import { confirmAction } from '@/composables/useConfirm';
 import { useOutboxStore } from '@/stores/outbox';
@@ -55,6 +55,7 @@ const links = computed(() => [
   },
   { path: '/compras/nueva', label: 'Registrar compra', icon: cartOutline, show: can('purchases.create') },
   { path: '/clientes', label: 'Clientes', icon: walletOutline, show: can('sales.credit') },
+  { path: '/dinero', label: 'Dinero', icon: statsChartOutline, show: can('reports.view') },
   { path: '/vendedores', label: 'Vendedores', icon: peopleOutline, show: session.member?.role === 'owner' },
 ].filter((link) => link.show));
 </script>

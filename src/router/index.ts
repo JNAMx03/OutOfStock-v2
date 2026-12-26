@@ -174,6 +174,24 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/views/sales/SalePage.vue'),
     meta: { anyPermission: ['sales.create', 'sales.void', 'reports.view'] },
   },
+  {
+    path: '/dinero',
+    name: 'Money',
+    component: () => import('@/views/money/MoneyPage.vue'),
+    meta: { anyPermission: ['reports.view'] },
+  },
+  {
+    path: '/dinero/meter',
+    name: 'MoneyIn',
+    component: () => import('@/views/money/MoneyEntryPage.vue'),
+    meta: { anyPermission: ['reports.view'] },
+  },
+  {
+    path: '/dinero/sacar',
+    name: 'MoneyOut',
+    component: () => import('@/views/money/MoneyEntryPage.vue'),
+    meta: { anyPermission: ['reports.view'] },
+  },
   // Cualquier ruta desconocida vuelve al inicio
   {
     path: '/:pathMatch(.*)*',
