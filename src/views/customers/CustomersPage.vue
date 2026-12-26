@@ -18,7 +18,8 @@
           <ion-item v-for="c in shown" :key="c.id" :router-link="`/clientes/${c.id}`" detail>
             <ion-label>
               <h2>{{ c.name }}</h2>
-              <p v-if="c.balance > 0">{{ c.lastPaymentAt ? `Abonó ${formatDaysAgo(c.lastPaymentAt)}` : 'Sin abonos todavía' }}</p>
+              <p v-if="isOverdue(c) && c.owingSince" class="overdue">No paga {{ formatDaysAgo(c.owingSince) }}</p>
+              <p v-else-if="c.balance > 0">{{ c.lastPaymentAt ? `Abonó ${formatDaysAgo(c.lastPaymentAt)}` : 'Sin abonos todavía' }}</p>
             </ion-label>
             <ion-note slot="end" :color="c.balance > 0 ? 'danger' : undefined">
               {{ c.balance > 0 ? formatMoney(c.balance) : 'Al día' }}
@@ -34,6 +35,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import { useRoute } from 'vue-router';
 import {
   IonButton, IonItem, IonLabel, IonList, IonNote, IonSearchbar, IonSegment, IonSegmentButton, IonSpinner,
   onIonViewWillEnter,
@@ -41,7 +43,7 @@ import {
 import FormMessage from '@/components/FormMessage.vue';
 import SubPage from '@/components/SubPage.vue';
 import { useSubmit } from '@/composables/useSubmit';
-import { searchCustomers, totalOwed, type CustomerAccount } from '@/models/Customer';
+import { isOverdue, searchCustomers, totalOwed, type CustomerAccount } from '@/models/Customer';
 import { formatDaysAgo, formatMoney } from '@/models/format';
 import { listCustomers } from '@/services/customers';
 import { useSessionStore } from '@/stores/session';
@@ -51,7 +53,7 @@ const { loading, error, submit } = useSubmit();
 const customers = ref<CustomerAccount[]>([]);
 const loaded = ref(false);
 const query = ref('');
-const filter = ref<'all' | 'debtors'>('all');
+const filter = ref<'all' | 'debtors'>(useRoute().query.ver === 'deben' ? 'debtors' : 'all');
 const debtors = computed(() => customers.value.filter((c) => c.balance > 0).length);
 const shown = computed(() => searchCustomers(customers.value, query.value, filter.value === 'debtors'));
 
@@ -69,6 +71,11 @@ onIonViewWillEnter(load);
 .total {
   margin: 16px 0 8px;
   font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.overdue {
+  color: var(--ion-color-danger);
   font-weight: 700;
 }
 

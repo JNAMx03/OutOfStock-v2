@@ -758,6 +758,7 @@ export type Database = {
           customer_id: string | null
           last_movement_at: string | null
           last_payment_at: string | null
+          owing_since: string | null
         }
         ComputedFields: never
         Relationships: [

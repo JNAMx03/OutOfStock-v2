@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { findByName, suggestCustomers, searchCustomers, totalOwed, type CustomerAccount } from '@/models/Customer';
+import { findByName, isOverdue, suggestCustomers, searchCustomers, totalOwed, type CustomerAccount } from '@/models/Customer';
 import { formatDaysAgo, formatMoney } from '@/models/format';
 
 const cliente = (name: string, balance = 0, extra: Partial<CustomerAccount> = {}): CustomerAccount => ({
@@ -15,6 +15,20 @@ test('ordena por deuda y oculta inactivos, salvo que deban', () => {
   expect(nombres('')).toEqual(['Beto', 'José', 'Se fue debiendo', 'Ana']);
   expect(nombres('', true)).toEqual(['Beto', 'José', 'Se fue debiendo']);
   expect(totalOwed(lista)).toBe(25100);
+});
+
+test('atrasado: debe y lleva 15 días o más sin pagar', () => {
+  const hoy = new Date(2026, 11, 30, 9);
+  const desde = (dia: number) => new Date(2026, 11, dia, 22).toISOString();
+  expect(isOverdue(cliente('x', 100, { owingSince: desde(15) }), hoy)).toBe(true);
+  expect(isOverdue(cliente('x', 100, { owingSince: desde(16) }), hoy)).toBe(false);
+  expect(isOverdue(cliente('x', 0, { owingSince: desde(1) }), hoy)).toBe(false);
+  // Copia guardada en el celular antes de que existiera el dato
+  expect(isOverdue(cliente('x', 100), hoy)).toBe(false);
+
+  const atrasada = cliente('Atrasada', 1, { owingSince: '2020-01-01' });
+  expect(searchCustomers([...lista, atrasada], '', true)[0]?.name).toBe('Atrasada');
+  expect(searchCustomers([...lista, atrasada], '', false)[0]?.name).toBe('Beto');
 });
 
 test('busca sin tildes y por teléfono', () => {

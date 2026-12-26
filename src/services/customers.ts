@@ -21,7 +21,7 @@ export interface LedgerEntry {
 export async function listCustomers(businessId: string): Promise<CustomerAccount[]> {
   const [customers, balances] = await Promise.all([
     supabase.from('customers').select('id, name, phone, note, active').eq('business_id', businessId),
-    supabase.from('customer_balances').select('customer_id, balance, last_payment_at, last_movement_at').eq('business_id', businessId),
+    supabase.from('customer_balances').select('customer_id, balance, last_payment_at, last_movement_at, owing_since').eq('business_id', businessId),
   ]);
   if (customers.error) throw customers.error;
   if (balances.error) throw balances.error;
@@ -33,6 +33,7 @@ export async function listCustomers(businessId: string): Promise<CustomerAccount
       balance: account?.balance ?? 0,
       lastPaymentAt: account?.last_payment_at ?? null,
       lastMovementAt: account?.last_movement_at ?? null,
+      owingSince: account?.owing_since ?? null,
     };
   });
 }

@@ -8,6 +8,7 @@
 
     <template v-if="customer">
       <p class="balance">{{ customer.balance > 0 ? `Debe ${formatMoney(customer.balance)}` : 'Está al día' }}</p>
+      <p v-if="isOverdue(customer) && customer.owingSince">No paga {{ formatDaysAgo(customer.owingSince) }}.</p>
       <p v-if="customer.phone"><a :href="`tel:${customer.phone.replace(/[^\d+]/g, '')}`">{{ customer.phone }}</a></p>
       <p v-if="customer.note">{{ customer.note }}</p>
 
@@ -46,8 +47,8 @@ import FormMessage from '@/components/FormMessage.vue';
 import SubPage from '@/components/SubPage.vue';
 import { confirmAction } from '@/composables/useConfirm';
 import { useCustomer } from '@/composables/useCustomer';
-import { METHODS } from '@/models/Customer';
-import { formatDateTime, formatMoney } from '@/models/format';
+import { isOverdue, METHODS } from '@/models/Customer';
+import { formatDateTime, formatDaysAgo, formatMoney } from '@/models/format';
 import { listLedger, voidEntry, type LedgerEntry } from '@/services/customers';
 
 const LABELS: Record<LedgerEntry['type'], string> = { debt: 'Fiado', payment: 'Abono', void: 'Anulación' };

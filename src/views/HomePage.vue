@@ -14,6 +14,7 @@
     <ion-content v-if="session.member" class="ion-padding">
       <h1>Hola, {{ session.member.displayName }}</h1>
       <PendingSales />
+      <OverdueNotice :names="overdue" />
       <ion-list v-if="links.length" inset>
         <ion-item v-for="link in links" :key="link.path" :router-link="link.path" detail>
           <ion-icon slot="start" :icon="link.icon" aria-hidden="true" />
@@ -26,19 +27,39 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import {
   IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonItem, IonLabel, IonList, IonPage, IonTitle, IonToolbar,
+  onIonViewWillEnter,
 } from '@ionic/vue';
 import { cartOutline, cashOutline, cubeOutline, peopleOutline, walletOutline, statsChartOutline } from 'ionicons/icons';
+import OverdueNotice from '@/components/OverdueNotice.vue';
 import PendingSales from '@/components/PendingSales.vue';
 import { confirmAction } from '@/composables/useConfirm';
+import { isOverdue } from '@/models/Customer';
+import { listCustomers } from '@/services/customers';
 import { useOutboxStore } from '@/stores/outbox';
 import { useSessionStore } from '@/stores/session';
 
 const session = useSessionStore();
 const outbox = useOutboxStore();
 const { can } = session;
+
+// Clientes que llevan mucho sin pagar
+const overdue = ref<string[]>([]);
+onIonViewWillEnter(async () => {
+  const businessId = session.member?.businessId;
+  if (!businessId || !can('sales.credit')) {
+    overdue.value = [];
+    return;
+  }
+  try {
+    overdue.value = (await listCustomers(businessId)).filter((c) => isOverdue(c)).map((c) => c.name);
+  } catch (e) {
+    // Es solo un recordatorio: sin internet se deja lo que había, sin molestar
+    console.warn(e);
+  }
+});
 
 async function signOut() {
   const count = outbox.sales.length;
