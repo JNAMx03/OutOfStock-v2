@@ -5,6 +5,14 @@
 
 ---
 
+## 2026-12-26 — La tienda ya es real
+
+El dueño cargó sus productos, clientes y deudores de verdad, revisó la app e hizo el respaldo `2026-12-26_1213`. La versión 0.4.0 está publicada.
+
+**Desde hoy los datos de la nube no son de prueba.** No se borran ni se prueban cosas sobre ellos; las pruebas van en la copia simulada. Antes de cada migración, `npm run respaldo`.
+
+---
+
 ## 2026-12-26 — Diseño, parte 4: entrada, formularios y detalles
 
 **Qué se hizo** (rama `diseno-3-formularios`, versión 0.4.0, sin cambios en la base)

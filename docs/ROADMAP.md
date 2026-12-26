@@ -87,6 +87,7 @@
 
 ## Fase 6 — Uso real *(2–4 semanas)*
 - [x] Publicar la PWA (hecho en la Fase 1)
+- [x] Cargar la tienda real (productos, clientes y deudas) y hacer el primer respaldo
 - [ ] Instalarla en los celulares del negocio
 - [ ] Usar la app en el negocio todos los días
 - [ ] Anotar fallas y fricciones en una lista y corregir
