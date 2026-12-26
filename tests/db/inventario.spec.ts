@@ -216,6 +216,25 @@ describe('clientes y fiados', () => {
     expect(await saldo()).toBe(0);
   });
 
+  test('un abono que sube tarde queda con la hora en que se recibió', async () => {
+    const abonar = (monto: number, espera: number | null) =>
+      como(DUENO, `select public.register_customer_movement($1, $2, $3, 'cash', null, $4)`, [uuid(), cliente, monto, espera]);
+    const hace = async () => Math.round(Number(await valor(DUENO,
+      `select extract(epoch from now() - created_at) from public.customer_movements order by seq desc limit 1`)));
+    await mover(DUENO, 36000);
+    await abonar(1000, 7200);
+    expect(await hace()).toBe(7200);
+    // Ni en el futuro ni sin dato
+    for (const espera of [-7200, null]) {
+      await abonar(1000, espera);
+      expect(await hace()).toBe(0);
+    }
+    // El segundo celular que cobra la misma deuda no la deja en negativo
+    await abonar(33000, 3600);
+    await expect(abonar(33000, 1800)).rejects.toThrow('abono_mayor');
+    expect(await saldo()).toBe(0);
+  });
+
   test('anular corrige el saldo una sola vez', async () => {
     const fiado = await mover(DUENO, 36000);
     const abono = await mover(DUENO, 10000, 'cash');

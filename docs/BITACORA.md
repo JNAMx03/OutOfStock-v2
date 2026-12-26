@@ -5,6 +5,24 @@
 
 ---
 
+## 2026-12-26 — Clientes y abonos sin internet
+
+**Por qué:** ya hay deudores reales y sin señal solo se podía vender: ni ver cuánto debe alguien ni recibirle un abono.
+
+**Qué se hizo** (rama `fase-6-abonos-sin-internet`, versión 0.5.0, **con migración**)
+- Clientes, la ficha y cuánto deben se ven sin internet, con un aviso de qué hora son los datos. Inicio también.
+- Abonos y fiados se guardan en el celular y suben solos, en orden con las ventas.
+- Si al subir el abono es mayor que la deuda, sale un aviso para revisar la cuenta, reintentar o borrar.
+- Migración `20261230000000_abonos_sin_internet`: `register_customer_movement` recibe hace cuántos segundos fue (`p_seconds_ago`), como las ventas. No cambia datos, y la versión anterior de la app sigue funcionando.
+
+**Decisiones:** los abonos usan el mismo almacén del celular que las ventas (`sales`), sin cambiar su estructura, para no arriesgar ventas sin subir. Siguen necesitando internet: crear o editar un cliente suelto, anular y ver el historial completo.
+
+**Límite conocido:** si dos celulares anotan el mismo abono parcial, entran los dos, porque la app no puede saber que es el mismo pago. Se corrige anulando uno.
+
+**Cómo se comprobó:** 11 pruebas nuevas y un recorrido simulado con la red cortada y dos celulares cobrando la misma deuda. Falta en celulares reales.
+
+---
+
 ## 2026-12-26 — La tienda ya es real
 
 El dueño cargó sus productos, clientes y deudores de verdad, revisó la app e hizo el respaldo `2026-12-26_1213`. La versión 0.4.0 está publicada.

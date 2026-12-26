@@ -78,7 +78,7 @@ export async function listLedger(businessId: string, customerId: string): Promis
 
 /** method null = fiado; con método = abono. Reintentar con el mismo id no lo duplica. */
 export async function registerEntry(
-  id: string, customerId: string, amount: number, method: PaymentMethod | null, note: string,
+  id: string, customerId: string, amount: number, method: PaymentMethod | null, note: string, secondsAgo = 0,
 ): Promise<void> {
   const { error } = await supabase.rpc('register_customer_movement', {
     p_id: id,
@@ -87,6 +87,7 @@ export async function registerEntry(
     // El generador de tipos no sabe que este parámetro acepta null
     p_method: method as string,
     p_note: note,
+    p_seconds_ago: secondsAgo,
   });
   if (error) throw error;
 }

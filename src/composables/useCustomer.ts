@@ -1,29 +1,17 @@
-// Carga el cliente de la página (/clientes/:id) cada vez que se entra a ella.
+// El cliente de la página (/clientes/:id), con lo que falta por subir ya contado.
+// Se pone al día cada vez que se entra a ella; sin internet usa la copia del celular.
 
-import { ref } from 'vue';
+import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { onIonViewWillEnter } from '@ionic/vue';
-import type { CustomerAccount } from '@/models/Customer';
-import { listCustomers } from '@/services/customers';
-import { useSessionStore } from '@/stores/session';
-import { useSubmit } from './useSubmit';
+import { useCatalogStore } from '@/stores/catalog';
 
-export function useCustomer(alsoLoad?: (businessId: string, id: string) => Promise<void>) {
-  const session = useSessionStore();
-  const { loading, error, submit } = useSubmit();
+export function useCustomer() {
+  const catalog = useCatalogStore();
   const id = String(useRoute().params.id);
-  const customer = ref<CustomerAccount | null>(null);
-  const notFound = ref(false);
+  const customer = computed(() => catalog.customers.find((c) => c.id === id) ?? null);
+  const notFound = computed(() => catalog.loaded && !catalog.downloading && !customer.value);
 
-  async function fetchAll() {
-    const businessId = session.member?.businessId;
-    if (!businessId) return;
-    const [customers] = await Promise.all([listCustomers(businessId), alsoLoad?.(businessId, id)]);
-    customer.value = customers.find((c) => c.id === id) ?? null;
-    notFound.value = !customer.value;
-  }
-  const load = () => submit(fetchAll);
-
-  onIonViewWillEnter(load);
-  return { id, session, customer, notFound, loading, error, submit, fetchAll, load };
+  onIonViewWillEnter(catalog.load);
+  return { id, catalog, customer, notFound };
 }

@@ -1,7 +1,7 @@
 <!-- Últimas ventas -->
 <template>
   <SubPage title="Ventas" back="/mas">
-    <PendingSales detail />
+    <PendingUploads detail />
     <FormMessage :text="error" />
     <ion-button v-if="error" expand="block" fill="outline" @click="load">Reintentar</ion-button>
     <ion-spinner v-if="loading && !loaded" aria-label="Cargando" />
@@ -29,7 +29,7 @@ import { IonButton, IonIcon, IonItem, IonLabel, IonList, IonSpinner, onIonViewWi
 import { downloadOutline } from 'ionicons/icons';
 import FormMessage from '@/components/FormMessage.vue';
 import IconTile from '@/components/IconTile.vue';
-import PendingSales from '@/components/PendingSales.vue';
+import PendingUploads from '@/components/PendingUploads.vue';
 import SubPage from '@/components/SubPage.vue';
 import { useSubmit } from '@/composables/useSubmit';
 import { formatDateTime, formatMoney } from '@/models/format';

@@ -2,7 +2,8 @@
 <template>
   <SubPage :title="session.member ? `Hola, ${session.member.displayName}` : 'OutOfStock'">
     <div v-if="session.member" class="stack">
-      <PendingSales />
+      <PendingUploads />
+      <FormMessage v-if="catalog.notice" kind="info" :text="catalog.notice" />
       <ion-button v-if="can('sales.create') && !canSeeProfit" expand="block" router-link="/vender" router-direction="root">
         <ion-icon slot="start" :icon="cashOutline" aria-hidden="true" />
         Nueva venta
@@ -31,18 +32,18 @@
 import { computed, ref, watch } from 'vue';
 import { IonButton, IonIcon, onIonViewWillEnter } from '@ionic/vue';
 import { addCircleOutline, alertCircleOutline, cashOutline, cubeOutline, timeOutline } from 'ionicons/icons';
+import FormMessage from '@/components/FormMessage.vue';
 import HomeCard from '@/components/HomeCard.vue';
-import PendingSales from '@/components/PendingSales.vue';
+import PendingUploads from '@/components/PendingUploads.vue';
 import ProfitBars from '@/components/ProfitBars.vue';
 import SubPage from '@/components/SubPage.vue';
 import { useMenu } from '@/composables/useMenu';
-import { isOverdue, OVERDUE_DAYS, totalOwed, type CustomerAccount } from '@/models/Customer';
+import { isOverdue, OVERDUE_DAYS, totalOwed } from '@/models/Customer';
 import { formatMoney } from '@/models/format';
-import { isLow, type StockedProduct } from '@/models/Product';
+import { isLow } from '@/models/Product';
 import { lastDays, toBars, type DayProfit, type ProfitBar } from '@/models/Profit';
-import { listCustomers } from '@/services/customers';
-import { listProducts } from '@/services/inventory';
 import { getDailyProfit } from '@/services/reports';
+import { useCatalogStore } from '@/stores/catalog';
 import { useOutboxStore } from '@/stores/outbox';
 import { useSessionStore } from '@/stores/session';
 
@@ -54,8 +55,9 @@ const { tabs, canSeeStock, canSeeProfit } = useMenu();
 // Un abono parcial puede dar centavos
 const money = (amount: number) => formatMoney(Math.round(amount));
 
-const customers = ref<CustomerAccount[] | null>(null);
-const products = ref<StockedProduct[] | null>(null);
+const catalog = useCatalogStore();
+const customers = computed(() => (catalog.loaded && can('sales.credit') ? catalog.customers : null));
+const products = computed(() => (catalog.loaded && (canSeeStock.value || can('products.manage')) ? catalog.products : null));
 const days = ref<DayProfit[]>([]);
 const bars = ref<ProfitBar[]>([]);
 const today = computed(() => days.value.at(-1));
@@ -74,15 +76,15 @@ const stockTitle = computed(() => {
   return rest.length ? `${rest.length + 1} productos por acabarse` : `${first.name}: ${first.units > 0 ? 'queda poco' : 'agotado'}`;
 });
 
-/** Todo esto es un resumen: sin internet se deja lo que había, sin molestar */
+/** Además deja en el celular la copia para trabajar sin internet */
 async function load() {
   const businessId = session.member?.businessId;
   if (!businessId) return;
+  if (!canSeeProfit.value) days.value = [];
   await Promise.all([
-    can('sales.credit') ? listCustomers(businessId).then((r) => { customers.value = r; }) : (customers.value = null),
-    canSeeStock.value || can('products.manage') ? listProducts(businessId).then((r) => { products.value = r; }) : (products.value = null),
-    canSeeProfit.value ? loadDays(businessId) : (days.value = []),
-  ].map((task) => Promise.resolve(task).catch((e: unknown) => console.warn(e))));
+    catalog.load(),
+    canSeeProfit.value && loadDays(businessId).catch((e: unknown) => console.warn(e)),
+  ]);
 }
 
 async function loadDays(businessId: string) {
@@ -98,8 +100,8 @@ async function loadDays(businessId: string) {
 }
 
 onIonViewWillEnter(load);
-// Una venta que se acaba de subir ya cuenta
-watch(() => outbox.sales.length, load);
+// Lo que se acaba de subir ya cuenta
+watch(() => outbox.items.length, load);
 </script>
 
 <style scoped>

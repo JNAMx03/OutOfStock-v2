@@ -1,7 +1,7 @@
 <!-- Dinero: cuánto debería haber, y qué entró y salió -->
 <template>
   <SubPage title="Dinero" back="/mas">
-    <PendingSales />
+    <PendingUploads />
     <ion-spinner v-if="loading && !balance" aria-label="Cargando" />
     <FormMessage :text="error" />
     <ion-button v-if="error" expand="block" fill="outline" @click="load">Reintentar</ion-button>
@@ -60,7 +60,7 @@ import { IonButton, IonIcon, IonItem, IonLabel, IonList, IonListHeader, IonSpinn
 import { arrowDownCircleOutline, arrowUpCircleOutline, cartOutline, peopleOutline, receiptOutline } from 'ionicons/icons';
 import FormMessage from '@/components/FormMessage.vue';
 import IconTile from '@/components/IconTile.vue';
-import PendingSales from '@/components/PendingSales.vue';
+import PendingUploads from '@/components/PendingUploads.vue';
 import SubPage from '@/components/SubPage.vue';
 import { confirmAction } from '@/composables/useConfirm';
 import { useSubmit } from '@/composables/useSubmit';
@@ -97,7 +97,7 @@ async function cancel(entry: MoneyEntry) {
 }
 
 // Una venta que estaba por subir ya cuenta en el saldo
-watch(() => outbox.sales.length, load);
+watch(() => outbox.items.length, load);
 onIonViewWillEnter(load);
 </script>
 

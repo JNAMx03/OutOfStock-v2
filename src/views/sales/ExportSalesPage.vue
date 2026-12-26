@@ -4,7 +4,7 @@
     <div class="stack">
       <p>Escoge el mes. Se descarga un archivo que abre en Excel.</p>
       <PeriodNav v-model="back" :label="range.label" :disabled="loading" />
-      <PendingSales />
+      <PendingUploads />
       <ion-button expand="block" :disabled="loading" @click="download">
         <ion-icon slot="start" :icon="downloadOutline" aria-hidden="true" />
         {{ loading ? 'Preparando…' : 'Descargar' }}
@@ -20,7 +20,7 @@ import { computed, ref, watch } from 'vue';
 import { IonButton, IonIcon } from '@ionic/vue';
 import { downloadOutline } from 'ionicons/icons';
 import FormMessage from '@/components/FormMessage.vue';
-import PendingSales from '@/components/PendingSales.vue';
+import PendingUploads from '@/components/PendingUploads.vue';
 import PeriodNav from '@/components/PeriodNav.vue';
 import SubPage from '@/components/SubPage.vue';
 import { useSubmit } from '@/composables/useSubmit';

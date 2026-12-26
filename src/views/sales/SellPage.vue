@@ -7,20 +7,19 @@
       <p>{{ done.customer }} · {{ formatMoney(done.total) }} · {{ SALE_METHODS[done.method] }}</p>
       <p v-if="done.change > 0" class="big">Vueltas: {{ formatMoney(done.change) }}</p>
       <p v-if="done.method === 'credit'">Queda debiendo {{ formatMoney(done.owes) }} de esta venta.</p>
-      <PendingSales />
+      <PendingUploads />
       <ion-button expand="block" @click="restart">Nueva venta</ion-button>
       <ion-button expand="block" fill="clear" router-link="/ventas">Ver ventas</ion-button>
     </div>
 
     <template v-else>
-      <ion-spinner v-if="downloading && !loaded" aria-label="Cargando" />
-      <template v-if="!loaded && !downloading">
-        <FormMessage :text="loadError" />
-        <ion-button expand="block" fill="outline" @click="load">Reintentar</ion-button>
+      <ion-spinner v-if="catalog.downloading && !catalog.loaded" aria-label="Cargando" />
+      <template v-if="!catalog.loaded && !catalog.downloading">
+        <FormMessage :text="catalog.error" />
+        <ion-button expand="block" fill="outline" @click="catalog.load()">Reintentar</ion-button>
       </template>
-      <FormMessage v-if="loaded && loadError" kind="info" class="note"
-                   :text="`Sin conexión: puedes vender igual. Precios y existencias de ${formatDateTime(new Date(catalog?.savedAt ?? 0).toISOString())}.`" />
-      <FormMessage v-if="loaded && !rows.length" kind="info" text="No hay productos con precio. Créalos en Inventario." />
+      <FormMessage v-if="catalog.notice" kind="info" class="note" :text="`${catalog.notice} Puedes vender igual.`" />
+      <FormMessage v-if="catalog.loaded && !rows.length" kind="info" text="No hay productos con precio. Créalos en Inventario." />
 
       <form v-if="rows.length" id="venta" novalidate @submit.prevent="save">
         <section>
@@ -49,7 +48,7 @@
 
         <section>
           <h2>¿Quién compra?</h2>
-          <CustomerPicker v-model:picked="picked" v-model:name="newName" :customers="customers" :disabled="loading" />
+          <CustomerPicker v-model:picked="picked" v-model:name="newName" :customers="catalog.customers" :disabled="loading" />
         </section>
 
         <section>
@@ -68,7 +67,7 @@
         </section>
       </form>
       <ion-button v-if="draft.started" expand="block" fill="clear" color="danger" :disabled="loading" @click="draft.reset()">Vaciar esta venta</ion-button>
-      <ion-button v-if="loaded" expand="block" fill="clear" router-link="/ventas">Ver ventas</ion-button>
+      <ion-button v-if="catalog.loaded" expand="block" fill="clear" router-link="/ventas">Ver ventas</ion-button>
     </template>
 
     <template v-if="!done && rows.length" #footer>
@@ -82,7 +81,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onUnmounted, ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { storeToRefs } from 'pinia';
 import { IonButton, IonIcon, IonSpinner, onIonViewWillEnter } from '@ionic/vue';
 import { addOutline, beerOutline, checkmarkCircle, removeOutline } from 'ionicons/icons';
@@ -91,18 +90,14 @@ import CustomerPicker from '@/components/CustomerPicker.vue';
 import IconTile from '@/components/IconTile.vue';
 import FormMessage from '@/components/FormMessage.vue';
 import NumberInput from '@/components/NumberInput.vue';
-import PendingSales from '@/components/PendingSales.vue';
+import PendingUploads from '@/components/PendingUploads.vue';
 import SubPage from '@/components/SubPage.vue';
 import { useSubmit } from '@/composables/useSubmit';
-import { readCatalog, writeCatalog, type Catalog } from '@/db/database';
 import { findByName } from '@/models/Customer';
-import { errorMessage } from '@/models/errors';
-import { formatDateTime, formatMoney } from '@/models/format';
-import { withPendingCustomers, withPendingStock } from '@/models/PendingSale';
+import { formatMoney } from '@/models/format';
 import { describeStock, type StockedProduct } from '@/models/Product';
 import { SALE_METHODS, subtotal, toLines, unitsOf, validateSale, type SaleDraft, type SaleMethod } from '@/models/Sale';
-import { listCustomers } from '@/services/customers';
-import { listProducts } from '@/services/inventory';
+import { useCatalogStore } from '@/stores/catalog';
 import { useOutboxStore } from '@/stores/outbox';
 import { useSaleDraftStore } from '@/stores/saleDraft';
 import { useSessionStore } from '@/stores/session';
@@ -111,13 +106,8 @@ import { methodOptions, PAYMENT_OPTIONS } from '@/theme/icons';
 const session = useSessionStore();
 const outbox = useOutboxStore();
 const { loading, error, submit } = useSubmit();
-/** Lo último descargado; sin internet, la copia del celular */
-const catalog = ref<Catalog | null>(null);
-const downloading = ref(false);
-const loadError = ref('');
-const loaded = computed(() => catalog.value !== null);
-const products = computed(() => withPendingStock(catalog.value?.products ?? [], outbox.sales).filter((p) => p.active));
-const customers = computed(() => withPendingCustomers(catalog.value?.customers ?? [], outbox.sales));
+const catalog = useCatalogStore();
+const products = computed(() => catalog.products.filter((p) => p.active));
 const problem = ref('');
 const done = ref<{ customer: string; total: number; method: SaleMethod; change: number; owes: number } | null>(null);
 
@@ -148,35 +138,6 @@ function add(id: string, amount: number) {
   quantities.value[id] = Math.max(0, (quantities.value[id] ?? 0) + amount);
 }
 
-let lastDownload = 0;
-
-/** Muestra enseguida la copia del celular y por detrás trae lo nuevo */
-async function load() {
-  const userId = session.user?.id;
-  const businessId = session.member?.businessId;
-  if (!userId || !businessId) return;
-  const download = ++lastDownload;
-  downloading.value = true;
-  try {
-    catalog.value ??= await readCatalog(userId).catch(() => undefined) ?? null;
-    // Sin señal ni se intenta: así el aviso sale de una vez
-    if (!navigator.onLine) throw new TypeError('Failed to fetch');
-    const [allProducts, allCustomers] = await Promise.all([listProducts(businessId), listCustomers(businessId)]);
-    if (download !== lastDownload || session.user?.id !== userId) return;
-    // Los costos no hacen falta para vender: no se dejan en el celular
-    catalog.value = {
-      products: allProducts.map((p) => ({ ...p, averageCost: null })), customers: allCustomers, savedAt: Date.now(),
-    };
-    loadError.value = '';
-    await writeCatalog(userId, catalog.value).catch((e: unknown) => console.warn('No se guardó la copia', e));
-  } catch (e) {
-    console.warn(e);
-    if (download === lastDownload) loadError.value = errorMessage(e);
-  } finally {
-    if (download === lastDownload) downloading.value = false;
-  }
-}
-
 async function save() {
   const userId = session.user?.id;
   const businessId = session.member?.businessId;
@@ -187,14 +148,14 @@ async function save() {
     id: saleId.value,
     customerId,
     // También si se creó en otra venta que aún no sube: cualquiera de las dos lo crea
-    newCustomerName: catalog.value?.customers.some((c) => c.id === customerId) ? '' : customerName,
+    newCustomerName: catalog.isUploaded(customerId) ? '' : customerName,
     method: method.value,
     lines: lines.value,
     discount: discount.value ?? 0,
     paid: method.value === 'credit' ? paid.value ?? 0 : 0,
     paidMethod: paidMethod.value,
   };
-  const repeated = picked.value ? undefined : findByName(customers.value, customerName);
+  const repeated = picked.value ? undefined : findByName(catalog.customers, customerName);
   problem.value = validateSale(sale, received.value)
     || (repeated ? `Ya tienes un cliente llamado ${repeated.name}. Escógelo de la lista o, si es otra persona, agrégale algo para distinguirla.` : '');
   if (problem.value) return;
@@ -212,16 +173,10 @@ async function save() {
 function restart() {
   problem.value = '';
   done.value = null;
-  void load();
+  void catalog.load();
 }
 
-// Al subir ventas o volver la conexión, traer las existencias al día
-watch(() => outbox.sales.length, (now, before) => { if (now < before) void load(); });
-
-window.addEventListener('online', load);
-onUnmounted(() => window.removeEventListener('online', load));
-
-onIonViewWillEnter(load);
+onIonViewWillEnter(catalog.load);
 </script>
 
 <style scoped>

@@ -100,7 +100,9 @@ Saldo del cliente = suma de sus movimientos. Ganancia = Σ (cobrado − costo) g
 
 ### Ventas sin internet
 
-- Toda venta se guarda primero en IndexedDB (`src/db/database.ts`) y después se sube (`src/sync/pushSales.ts`, `src/stores/outbox.ts`), haya señal o no.
+- Toda venta, abono y fiado se guarda primero en IndexedDB (`src/db/database.ts`) y después se sube (`src/sync/pushPending.ts`, `src/stores/outbox.ts`), haya señal o no. Es una sola fila, en orden de hora: un abono puede ser de una venta que tampoco ha subido.
+- `src/stores/catalog.ts` tiene la copia de productos y clientes (Inicio, Vender y Clientes) con lo pendiente ya contado. Al subir algo, la copia se corrige en la misma transacción (`finishPending`): si la señal se va otra vez, no reaparece una deuda pagada.
+- Un abono mayor que la deuda (por ejemplo, porque otro celular ya lo anotó) se rechaza y queda avisado para reintentar o borrar. Dos abonos **parciales** iguales no se pueden distinguir de dos pagos reales: entran los dos.
 - Se intenta al guardar, al volver la conexión, al reabrir la app y cada 30 segundos mientras falte algo. En orden y con el mismo `id`: no se duplican.
 - Falla de red, sesión vencida o servidor caído: la venta espera. Si la base la **rechaza** (por ejemplo, sin permiso), se muestra con el motivo para reintentar o borrar. Una que solo espera no se puede borrar, porque quizá ya llegó.
 - Cada venta pendiente es de quien la hizo: otra persona en el mismo celular no la ve ni la sube. Cerrar sesión avisa y no la borra.

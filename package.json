@@ -1,7 +1,7 @@
 {
   "name": "outofstock",
   "private": true,
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Inventario, ventas, fiados y caja para un negocio pequeño. Offline-first.",
   "type": "module",
   "engines": {

@@ -2,20 +2,27 @@
 import 'fake-indexeddb/auto';
 import { createPinia, setActivePinia } from 'pinia';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
-import { clearCatalogs, deletePendingSale, listPendingSales, readCatalog, writeCatalog } from '@/db/database';
-import type { PendingSale } from '@/models/PendingSale';
+import { clearCatalogs, deletePending, listPending, readCatalog, writeCatalog } from '@/db/database';
+import type { PendingEntry, PendingSale } from '@/models/Pending';
+import { registerEntry } from '@/services/customers';
 import { registerSale } from '@/services/sales';
 import { useOutboxStore } from '@/stores/outbox';
 import { useSessionStore } from '@/stores/session';
 
 vi.mock('@/services/auth');
 vi.mock('@/services/sales');
+vi.mock('@/services/customers');
 const subir = vi.mocked(registerSale);
+const subirAbono = vi.mocked(registerEntry);
 const sinRed = new TypeError('Failed to fetch');
 
 const venta = (id: string, soldAt = Date.now(), userId = 'ana'): PendingSale => ({
   id, userId, businessId: 'b', customerName: 'Carlos', soldAt, error: '',
   sale: { id, customerId: 'c', newCustomerName: 'Carlos', method: 'cash', lines: [], discount: 0, paid: 0, paidMethod: 'cash' },
+});
+const abono = (id: string, soldAt = Date.now(), customerId = 'c'): PendingEntry => ({
+  id, userId: 'ana', businessId: 'b', customerName: 'Carlos', soldAt, error: '',
+  entry: { customerId, amount: 5000, method: 'cash', note: '' },
 });
 const enviadas = () => subir.mock.calls.map(([, sale]) => sale.id);
 
@@ -36,7 +43,7 @@ beforeEach(async () => {
   vi.spyOn(console, 'warn').mockImplementation(() => undefined);
   vi.spyOn(navigator, 'onLine', 'get').mockImplementation(() => internet);
   internet = true;
-  for (const u of ['ana', 'laura']) for (const s of await listPendingSales(u)) await deletePendingSale(s.id);
+  for (const u of ['ana', 'laura']) for (const s of await listPending(u)) await deletePending(s.id);
 });
 
 describe('ventas por subir', () => {
@@ -53,7 +60,7 @@ describe('ventas por subir', () => {
     await despues.flush();
     expect(enviadas()).toEqual(['v1']);
     expect(despues.sales).toEqual([]);
-    expect(await listPendingSales('ana')).toEqual([]);
+    expect(await listPending('ana')).toEqual([]);
   });
 
   test('suben en orden y con el tiempo que esperaron', async () => {
@@ -146,6 +153,46 @@ describe('ventas por subir', () => {
   });
 });
 
+describe('abonos y fiados por subir', () => {
+  test('suben después de la venta de la que dependen, y con el tiempo que esperaron', async () => {
+    internet = false;
+    const outbox = reabrir();
+    await outbox.add(abono('a1', Date.now() - 60_000));
+    await outbox.add(venta('v1', Date.now() - 3_600_000));
+    internet = true;
+    // Si la venta no pudo subir por la señal, el abono espera
+    subir.mockRejectedValueOnce(sinRed);
+    await outbox.flush();
+    expect(subirAbono).not.toHaveBeenCalled();
+    await outbox.flush();
+    expect(subirAbono.mock.calls).toEqual([['a1', 'c', 5000, 'cash', '', expect.any(Number)]]);
+    expect(subirAbono.mock.calls[0]?.[5]).toBeGreaterThanOrEqual(60);
+    expect(outbox.items).toEqual([]);
+  });
+
+  test('si otro celular ya cobró, queda avisado y no frena lo demás', async () => {
+    const outbox = reabrir();
+    subirAbono.mockRejectedValueOnce({ code: 'P0001', message: 'abono_mayor' });
+    await outbox.add(abono('a1', 1));
+    await outbox.add(venta('v1', 2));
+    await outbox.flush();
+    await vi.waitFor(() => expect(enviadas()).toEqual(['v1']));
+    await outbox.flush();
+    expect(outbox.rejected.map((p) => p.id)).toEqual(['a1']);
+    expect(outbox.rejected[0]?.error).toContain('mayor');
+  });
+
+  test('al subir, la copia del celular queda con la deuda ya pagada', async () => {
+    const cliente = { id: 'c', name: 'Carlos', phone: '', note: '', active: true, balance: 5000, lastPaymentAt: null, lastMovementAt: null };
+    await writeCatalog('ana', { products: [], customers: [cliente], savedAt: 1 });
+    const outbox = reabrir();
+    await outbox.add(abono('a1'));
+    await outbox.flush();
+    expect(outbox.items).toEqual([]);
+    expect((await readCatalog('ana'))?.customers[0]?.balance).toBe(0);
+  });
+});
+
 test('la copia de productos y clientes se borra sin tocar las ventas', async () => {
   internet = false;
   await reabrir().add(venta('v1'));
@@ -153,5 +200,5 @@ test('la copia de productos y clientes se borra sin tocar las ventas', async () 
   expect((await readCatalog('ana'))?.savedAt).toBe(1);
   await clearCatalogs();
   expect(await readCatalog('ana')).toBeUndefined();
-  expect(await listPendingSales('ana')).toHaveLength(1);
+  expect(await listPending('ana')).toHaveLength(1);
 });

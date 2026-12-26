@@ -31,7 +31,7 @@ CI (`.github/workflows/ci.yml`) runs lint, typecheck, tests and build on every p
 
 Target (see ARQUITECTURA.md): offline-first. Every write (sale, purchase, adjustment, payment, cash close) is a new record with a client-generated UUID, stored first in IndexedDB (outbox) and synced with idempotent upserts. **Stock = sum of `stock_movements`**, never an editable number. Every table carries `business_id`.
 
-Folders: `src/models/` pure types + functions (with tests) · `src/db/` IndexedDB (pending sales + catalog copy) · `src/sync/` uploads pending sales · `src/services/` the only code that talks to Supabase (Fase 1) · `src/stores/` Pinia setup stores (read from db/, write via outbox) · `src/views/`, `src/components/`, `src/router/`, `src/theme/`.
+Folders: `src/models/` pure types + functions (with tests) · `src/db/` IndexedDB (pending sales, payments and debts + catalog copy) · `src/sync/` uploads them · `src/services/` the only code that talks to Supabase (Fase 1) · `src/stores/` Pinia setup stores (read from db/, write via outbox) · `src/views/`, `src/components/`, `src/router/`, `src/theme/`.
 
 Everything is counted in units (cans); six-packs and cases are `presentations`.
 
@@ -41,7 +41,7 @@ Notes:
 - Vitest has its own `vitest.config.ts` — don't add a `test` block to `vite.config.ts`.
 - DB access rules: RLS on every table, explicit GRANTs (new tables are not auto-exposed), helpers in the unexposed `private` schema (`es_miembro`, `es_dueno`, `tiene_permiso`). Seller permissions are a list in `members.permissions`; costs must live in separate tables because RLS is per row.
 - Every sale has a customer. `register_sale` creates the customer if new, moves stock and writes the debt atomically; it takes seconds elapsed (not a clock time) so late offline sales respect later counts. Old prices are accepted and recorded next to `list_price`.
-- Sales always go through `src/stores/outbox.ts` (IndexedDB first, then upload); never call `registerSale` from a view. Only sales work offline so far. `isRejected()` in `models/errors.ts` decides retry vs. show-to-user.
+- Sales always go through `src/stores/outbox.ts` (IndexedDB first, then upload); never call `registerSale` or `registerEntry` from a view. Payments and debts (`registerEntry`) go through the same outbox. Sales, payments, debts and viewing customers work offline; everything else needs internet. Read products/customers for those screens from `src/stores/catalog.ts`, which already includes pending items. `isRejected()` in `models/errors.ts` decides retry vs. show-to-user.
 - Money is derived, never stored: `private.dinero` unions paid sales, payments, purchases (always cash) and `money_movements`; read through `money_balance`/`money_entries` (`reports.view`). No cash open/close (D16).
 - Profit is recognized when money is collected (D20): `profit_report` matches payments to the oldest debts and counts that share of revenue and cost.
 - Navigation: `useMenu.ts` decides what each member sees in `BottomNav` and in `/mas`. A `SubPage` without `back` is a section and shows the bottom menu; go to sections with router direction `root`. The half-made sale lives in `stores/saleDraft.ts` so changing section keeps it. Colors live in `src/theme/variables.css`; dark mode is the `ion-palette-dark` class set by `useTheme.ts`. Bump `version` in package.json on visible releases (shown in Más).

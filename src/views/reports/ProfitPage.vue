@@ -1,7 +1,7 @@
 <!-- Ganancias: cuánto quedó de lo que ya pagaron, por día, semana o mes -->
 <template>
   <SubPage title="Ganancias" back="/mas">
-    <PendingSales />
+    <PendingUploads />
     <ion-segment v-model="period" aria-label="Qué período ver">
       <ion-segment-button v-for="(label, key) in PERIODS" :key="key" :value="key"><ion-label>{{ label }}</ion-label></ion-segment-button>
     </ion-segment>
@@ -57,7 +57,7 @@ import {
   onIonViewWillEnter,
 } from '@ionic/vue';
 import FormMessage from '@/components/FormMessage.vue';
-import PendingSales from '@/components/PendingSales.vue';
+import PendingUploads from '@/components/PendingUploads.vue';
 import PeriodNav from '@/components/PeriodNav.vue';
 import ProfitBars from '@/components/ProfitBars.vue';
 import SubPage from '@/components/SubPage.vue';
@@ -146,7 +146,7 @@ watch(back, () => {
   report.value = null;
   void load();
 });
-watch(() => outbox.sales.length, load);
+watch(() => outbox.items.length, load);
 onIonViewWillEnter(load);
 </script>
 

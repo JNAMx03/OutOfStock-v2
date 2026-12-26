@@ -874,6 +874,7 @@ export type Database = {
           p_id: string
           p_method: string
           p_note: string
+          p_seconds_ago?: number
         }
         Returns: undefined
       }

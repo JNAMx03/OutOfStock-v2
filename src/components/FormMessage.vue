@@ -14,11 +14,15 @@ withDefaults(defineProps<{ text: string; kind?: 'error' | 'info' }>(), { kind: '
 </script>
 
 <style scoped>
+/* Aparte, para que cada página pueda ponerle su propio margen */
+p {
+  margin: 0;
+}
+
 p.error,
 p.info {
   display: flex;
   gap: 8px;
-  margin: 0;
   padding: 12px;
   border-radius: 8px;
   background: rgba(var(--ion-color-primary-rgb), 0.15);
