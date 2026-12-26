@@ -45,6 +45,7 @@ Notes:
 - Money is derived, never stored: `private.dinero` unions paid sales, payments, purchases (always cash) and `money_movements`; read through `money_balance`/`money_entries` (`reports.view`). No cash open/close (D16).
 - Profit is recognized when money is collected (D20): `profit_report` matches payments to the oldest debts and counts that share of revenue and cost.
 - Navigation: `useMenu.ts` decides what each member sees in `BottomNav` and in `/mas`. A `SubPage` without `back` is a section and shows the bottom menu; go to sections with router direction `root`. The half-made sale lives in `stores/saleDraft.ts` so changing section keeps it. Colors live in `src/theme/variables.css`; dark mode is the `ion-palette-dark` class set by `useTheme.ts`. Bump `version` in package.json on visible releases (shown in Más).
+- Choosing between 2–3 options uses `ChoiceButtons.vue` (icons in `src/theme/icons.ts`); form fields go inside `.panel.fields`.
 - UI must stay very simple: few visible options, the rest behind "Ver más" / "Más opciones".
 - Stock, purchases, sales and customer ledger are written only through SQL functions (`register_*`, `void_*`, `save_product`), idempotent by client-generated id. Never update or delete movements; a count is authoritative over anything before it.
 - `tests/db/` runs the real migrations in PGlite; add tests there for every new table. Never edit an applied migration — add a new one. The owner runs `supabase login/link/db push --remote` (CLI v3 targets the local stack without `--remote`).

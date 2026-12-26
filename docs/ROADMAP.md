@@ -83,7 +83,7 @@
 - [x] Parte 1: color azul, menú fijo abajo, Inicio con gráfica de 7 días, Más y Configuración
 - [x] Parte 2: Vender e Inventario
 - [x] Parte 3: Clientes, Dinero y Ganancias (y Ventas con iconos)
-- [ ] Parte 4: entrada, formularios y detalles
+- [x] Parte 4: entrada, formularios y detalles
 
 ## Fase 6 — Uso real *(2–4 semanas)*
 - [x] Publicar la PWA (hecho en la Fase 1)

@@ -2,9 +2,10 @@
 <template>
   <ion-list inset>
     <ion-list-header><ion-label>Qué puede hacer</ion-label></ion-list-header>
-    <ion-item v-for="(label, key) in PERMISSIONS" :key="key">
+    <ion-item v-for="key in VISIBLE_PERMISSIONS" :key="key">
+      <IconTile slot="start" :icon="PERMISSION_ICONS[key]" />
       <ion-toggle :checked="model.includes(key)" :disabled="disabled" @ion-change="set(key, $event.detail.checked)">
-        <span class="label">{{ label }}</span>
+        <span class="label">{{ PERMISSIONS[key] }}</span>
       </ion-toggle>
     </ion-item>
   </ion-list>
@@ -12,7 +13,9 @@
 
 <script setup lang="ts">
 import { IonItem, IonLabel, IonList, IonListHeader, IonToggle } from '@ionic/vue';
-import { PERMISSIONS, type Permission } from '@/models/Permission';
+import IconTile from './IconTile.vue';
+import { PERMISSIONS, VISIBLE_PERMISSIONS, type Permission } from '@/models/Permission';
+import { PERMISSION_ICONS } from '@/theme/icons';
 
 defineProps<{ disabled?: boolean }>();
 const model = defineModel<string[]>({ required: true });

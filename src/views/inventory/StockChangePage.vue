@@ -5,19 +5,22 @@
     <p v-if="notFound">Ese producto no existe.</p>
 
     <div v-if="product && result" class="stack">
+      <ion-icon class="ok" :icon="checkmarkCircle" aria-hidden="true" />
       <h1>{{ result }}</h1>
       <ion-button expand="block" :router-link="`/inventario/${id}`" router-direction="back">Listo</ion-button>
     </div>
 
     <form v-else-if="product" novalidate @submit.prevent="save">
-      <ion-segment v-if="!isCount" v-model="type" aria-label="Qué pasó" :disabled="loading">
-        <ion-segment-button value="waste"><ion-label>Dañadas</ion-label></ion-segment-button>
-        <ion-segment-button value="own_use"><ion-label>Consumo</ion-label></ion-segment-button>
-      </ion-segment>
-      <p v-if="isCount">La app dice que hay {{ describeStock(product, product.units) }}.</p>
-      <p>{{ HELP[type] }}</p>
-      <QuantityInput v-model="units" :presentations="stockPresentations(product)" :disabled="loading" />
-      <ion-input v-if="!isCount" v-model="note" fill="outline" label="Nota (opcional)" label-placement="stacked" autocomplete="off" :maxlength="200" />
+      <ChoiceButtons v-if="!isCount" v-model="type" label="Qué pasó" :options="LOSSES" :disabled="loading" />
+      <div v-else class="panel">
+        <p>La app dice que hay</p>
+        <p class="figure">{{ describeStock(product, product.units) }}</p>
+      </div>
+      <div class="panel fields">
+        <p>{{ HELP[type] }}</p>
+        <QuantityInput v-model="units" :presentations="stockPresentations(product)" :disabled="loading" />
+        <ion-input v-if="!isCount" v-model="note" fill="outline" label="Nota (opcional)" label-placement="stacked" autocomplete="off" :maxlength="200" />
+      </div>
       <FormMessage :text="problem || error" />
       <ion-button type="submit" expand="block" :disabled="loading">{{ loading ? 'Guardando…' : 'Guardar' }}</ion-button>
     </form>
@@ -31,7 +34,9 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { useRoute } from 'vue-router';
-import { IonButton, IonInput, IonLabel, IonSegment, IonSegmentButton, IonSpinner } from '@ionic/vue';
+import { IonButton, IonIcon, IonInput, IonSpinner } from '@ionic/vue';
+import { beerOutline, checkmarkCircle, trashBinOutline } from 'ionicons/icons';
+import ChoiceButtons from '@/components/ChoiceButtons.vue';
 import FormMessage from '@/components/FormMessage.vue';
 import QuantityInput from '@/components/QuantityInput.vue';
 import SubPage from '@/components/SubPage.vue';
@@ -44,6 +49,10 @@ const HELP = {
   waste: 'Latas rotas, golpeadas o vencidas que ya no se pueden vender.',
   own_use: 'Lo que se tomaron o regalaron sin cobrar.',
 };
+const LOSSES: { value: keyof typeof HELP; label: string; icon: string }[] = [
+  { value: 'waste', label: 'Dañadas', icon: trashBinOutline },
+  { value: 'own_use', label: 'Consumo', icon: beerOutline },
+];
 
 const { id, product, notFound, loading, error, submit, load } = useProduct();
 const isCount = useRoute().name === 'StockCount';
@@ -75,17 +84,19 @@ async function save() {
 </script>
 
 <style scoped>
-h1,
-p {
-  margin: 0;
-}
-
 h1 {
+  margin: 0;
   font-size: 1.4rem;
+  text-align: center;
 }
 
-ion-segment-button {
-  text-transform: none;
-  letter-spacing: 0;
+.panel .figure {
+  font-size: 1.7rem;
+}
+
+.ok {
+  align-self: center;
+  color: var(--ion-color-success);
+  font-size: 4rem;
 }
 </style>

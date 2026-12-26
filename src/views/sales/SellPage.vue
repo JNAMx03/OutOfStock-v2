@@ -2,6 +2,7 @@
 <template>
   <SubPage title="Vender">
     <div v-if="done" class="stack">
+      <ion-icon class="ok" :icon="checkmarkCircle" aria-hidden="true" />
       <h1>Venta guardada</h1>
       <p>{{ done.customer }} · {{ formatMoney(done.total) }} · {{ SALE_METHODS[done.method] }}</p>
       <p v-if="done.change > 0" class="big">Vueltas: {{ formatMoney(done.change) }}</p>
@@ -18,7 +19,7 @@
         <ion-button expand="block" fill="outline" @click="load">Reintentar</ion-button>
       </template>
       <FormMessage v-if="loaded && loadError" kind="info" class="note"
-        :text="`Sin conexión: puedes vender igual. Precios y existencias de ${formatDateTime(new Date(catalog?.savedAt ?? 0).toISOString())}.`" />
+                   :text="`Sin conexión: puedes vender igual. Precios y existencias de ${formatDateTime(new Date(catalog?.savedAt ?? 0).toISOString())}.`" />
       <FormMessage v-if="loaded && !rows.length" kind="info" text="No hay productos con precio. Créalos en Inventario." />
 
       <form v-if="rows.length" id="venta" novalidate @submit.prevent="save">
@@ -35,7 +36,7 @@
                 </span>
               </div>
               <ion-button fill="outline" :disabled="loading || !quantities[r.id]" :aria-label="`Quitar ${r.name} de ${r.product.name}`"
-                @click="add(r.id, -1)">
+                          @click="add(r.id, -1)">
                 <ion-icon slot="icon-only" :icon="removeOutline" aria-hidden="true" />
               </ion-button>
               <output :aria-label="`${r.name} de ${r.product.name}`">{{ quantities[r.id] ?? 0 }}</output>
@@ -53,19 +54,12 @@
 
         <section>
           <h2>¿Cómo paga?</h2>
-          <div class="methods" role="group" aria-label="Cómo paga">
-            <button v-for="m in methods" :key="m" type="button" :aria-pressed="method === m" :disabled="loading" @click="method = m">
-              <ion-icon :icon="METHOD_ICONS[m]" aria-hidden="true" />
-              {{ SALE_METHODS[m] }}
-            </button>
-          </div>
+          <ChoiceButtons v-model="method" label="Cómo paga" :options="methods" :disabled="loading" />
           <NumberInput v-if="method === 'cash'" v-model="received" label="¿Con cuánto paga? (opcional)" money :disabled="loading" />
           <p v-if="method === 'cash' && change > 0" class="big">Vueltas: {{ formatMoney(change) }}</p>
           <template v-if="method === 'credit'">
             <NumberInput v-model="paid" label="¿Abona algo ahora? (opcional)" money :disabled="loading" />
-            <ion-segment v-if="paid" v-model="paidMethod" aria-label="Cómo abona" :disabled="loading">
-              <ion-segment-button v-for="(label, key) in METHODS" :key="key" :value="key"><ion-label>{{ label }}</ion-label></ion-segment-button>
-            </ion-segment>
+            <ChoiceButtons v-if="paid" v-model="paidMethod" label="Cómo abona" :options="PAYMENT_OPTIONS" :disabled="loading" />
           </template>
           <template v-if="session.member?.role === 'owner'">
             <NumberInput v-if="showDiscount" v-model="discount" label="Rebaja" money :disabled="loading" />
@@ -90,8 +84,9 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, watch } from 'vue';
 import { storeToRefs } from 'pinia';
-import { IonButton, IonIcon, IonLabel, IonSegment, IonSegmentButton, IonSpinner, onIonViewWillEnter } from '@ionic/vue';
-import { addOutline, beerOutline, removeOutline } from 'ionicons/icons';
+import { IonButton, IonIcon, IonSpinner, onIonViewWillEnter } from '@ionic/vue';
+import { addOutline, beerOutline, checkmarkCircle, removeOutline } from 'ionicons/icons';
+import ChoiceButtons from '@/components/ChoiceButtons.vue';
 import CustomerPicker from '@/components/CustomerPicker.vue';
 import IconTile from '@/components/IconTile.vue';
 import FormMessage from '@/components/FormMessage.vue';
@@ -100,7 +95,7 @@ import PendingSales from '@/components/PendingSales.vue';
 import SubPage from '@/components/SubPage.vue';
 import { useSubmit } from '@/composables/useSubmit';
 import { readCatalog, writeCatalog, type Catalog } from '@/db/database';
-import { findByName, METHODS } from '@/models/Customer';
+import { findByName } from '@/models/Customer';
 import { errorMessage } from '@/models/errors';
 import { formatDateTime, formatMoney } from '@/models/format';
 import { withPendingCustomers, withPendingStock } from '@/models/PendingSale';
@@ -111,7 +106,7 @@ import { listProducts } from '@/services/inventory';
 import { useOutboxStore } from '@/stores/outbox';
 import { useSaleDraftStore } from '@/stores/saleDraft';
 import { useSessionStore } from '@/stores/session';
-import { METHOD_ICONS } from '@/theme/icons';
+import { methodOptions, PAYMENT_OPTIONS } from '@/theme/icons';
 
 const session = useSessionStore();
 const outbox = useOutboxStore();
@@ -129,9 +124,7 @@ const done = ref<{ customer: string; total: number; method: SaleMethod; change: 
 const draft = useSaleDraftStore();
 const { saleId, newCustomerId, quantities, picked, newName, method, received, paid, paidMethod, discount, showDiscount } = storeToRefs(draft);
 
-const methods = computed(() => [
-  'cash' as const, 'transfer' as const, 'credit' as const,
-].filter((m) => m !== 'credit' || session.can('sales.credit')));
+const methods = computed(() => methodOptions(session.can('sales.credit') ? ['cash', 'transfer', 'credit'] : ['cash', 'transfer']));
 
 const rows = computed(() => products.value.flatMap((product) =>
   [...product.presentations].reverse().filter((p) => p.forSale).map((p) => ({ ...p, product }))));
@@ -280,36 +273,9 @@ li > span {
   margin: 0;
 }
 
-li.chosen,
-.methods [aria-pressed='true'] {
+li.chosen {
   border-color: var(--ion-color-primary);
   box-shadow: inset 0 0 0 1px var(--ion-color-primary);
-}
-
-.methods {
-  display: grid;
-  gap: 8px;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
-}
-
-.methods button {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 12px 2px;
-  border: 1px solid var(--app-line);
-  border-radius: var(--app-radius);
-  background: var(--ion-item-background);
-  color: inherit;
-  font: inherit;
-  font-size: 0.85rem;
-}
-
-.methods ion-icon {
-  color: var(--ion-color-primary);
-  font-size: 1.6rem;
 }
 
 .what {
@@ -317,6 +283,17 @@ li.chosen,
   flex: 1;
   flex-direction: column;
   min-width: 0;
+}
+
+.ok {
+  align-self: center;
+  color: var(--ion-color-success);
+  font-size: 4rem;
+}
+
+.ok ~ h1,
+.ok ~ p {
+  text-align: center;
 }
 
 .short {
@@ -340,13 +317,5 @@ output {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-}
-
-ion-segment-button {
-  --padding-start: 4px;
-  --padding-end: 4px;
-  min-width: 0;
-  text-transform: none;
-  letter-spacing: 0;
 }
 </style>

@@ -1,15 +1,19 @@
 <!-- Muestra una clave temporal o un código, con botón para compartirlo o copiarlo -->
 <template>
-  <div class="secret">
+  <div class="secret panel">
     <p class="value">{{ value }}</p>
-    <ion-button expand="block" @click="share">{{ canShare ? 'Compartir' : 'Copiar' }}</ion-button>
+    <ion-button expand="block" @click="share">
+      <ion-icon slot="start" :icon="canShare ? shareSocialOutline : copyOutline" aria-hidden="true" />
+      {{ canShare ? 'Compartir' : 'Copiar' }}
+    </ion-button>
     <p role="status">{{ status }}</p>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import { IonButton } from '@ionic/vue';
+import { IonButton, IonIcon } from '@ionic/vue';
+import { copyOutline, shareSocialOutline } from 'ionicons/icons';
 
 const props = defineProps<{ value: string; message: string }>();
 
@@ -36,7 +40,8 @@ async function share() {
   text-align: center;
 }
 
-.value {
+.panel .value {
+  color: var(--ion-text-color, #000);
   margin: 8px 0 16px;
   font-family: ui-monospace, monospace;
   font-size: 1.5rem;

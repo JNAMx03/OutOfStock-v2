@@ -1,18 +1,24 @@
 <!-- Descargar las ventas de un mes para abrirlas en Excel -->
 <template>
   <SubPage title="Descargar ventas" back="/ventas">
-    <p>Escoge el mes. Se descarga un archivo que abre en Excel.</p>
-    <PeriodNav v-model="back" :label="range.label" :disabled="loading" />
-    <PendingSales />
-    <ion-button expand="block" :disabled="loading" @click="download">{{ loading ? 'Preparando…' : 'Descargar' }}</ion-button>
-    <FormMessage :text="error" />
-    <p role="status">{{ status }}</p>
+    <div class="stack">
+      <p>Escoge el mes. Se descarga un archivo que abre en Excel.</p>
+      <PeriodNav v-model="back" :label="range.label" :disabled="loading" />
+      <PendingSales />
+      <ion-button expand="block" :disabled="loading" @click="download">
+        <ion-icon slot="start" :icon="downloadOutline" aria-hidden="true" />
+        {{ loading ? 'Preparando…' : 'Descargar' }}
+      </ion-button>
+      <FormMessage :text="error" />
+      <p role="status">{{ status }}</p>
+    </div>
   </SubPage>
 </template>
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { IonButton } from '@ionic/vue';
+import { IonButton, IonIcon } from '@ionic/vue';
+import { downloadOutline } from 'ionicons/icons';
 import FormMessage from '@/components/FormMessage.vue';
 import PendingSales from '@/components/PendingSales.vue';
 import PeriodNav from '@/components/PeriodNav.vue';
@@ -50,3 +56,9 @@ const download = () => submit(async () => {
   status.value = `Listo: ${sales.length === 1 ? '1 venta' : `${sales.length} ventas`} en ${link.download}. Búscalo en tus descargas.`;
 });
 </script>
+
+<style scoped>
+p {
+  margin: 0;
+}
+</style>

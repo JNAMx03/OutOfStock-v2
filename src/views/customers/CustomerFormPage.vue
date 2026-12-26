@@ -3,13 +3,15 @@
   <SubPage :title="isNew ? 'Nuevo cliente' : 'Editar cliente'" :back="back">
     <ion-spinner v-if="!draft && loading" aria-label="Cargando" />
     <form v-if="draft" novalidate @submit.prevent="save">
-      <ion-input v-model="draft.name" fill="outline" label="Nombre" label-placement="stacked" autocapitalize="words"
-        autocomplete="off" :maxlength="80" />
-      <ion-input v-model="draft.phone" type="tel" inputmode="tel" fill="outline" label="Teléfono (opcional)"
-        label-placement="stacked" autocomplete="off" :maxlength="30" />
-      <ion-input v-model="draft.note" fill="outline" label="Nota (opcional)" label-placement="stacked"
-        placeholder="Vecino de la esquina" autocomplete="off" :maxlength="200" />
-      <ion-toggle v-if="!isNew" v-model="draft.active">Cliente activo</ion-toggle>
+      <div class="panel fields">
+        <ion-input v-model="draft.name" fill="outline" label="Nombre" label-placement="stacked" placeholder="Marta, casa 4" autocapitalize="words"
+                   autocomplete="off" :maxlength="80" />
+        <ion-input v-model="draft.phone" type="tel" inputmode="tel" fill="outline" label="Teléfono (opcional)"
+                   label-placement="stacked" autocomplete="off" :maxlength="30" />
+        <ion-input v-model="draft.note" fill="outline" label="Nota (opcional)" label-placement="stacked"
+                   placeholder="Paga los viernes" autocomplete="off" :maxlength="200" />
+        <ion-toggle v-if="!isNew" v-model="draft.active">Cliente activo</ion-toggle>
+      </div>
       <FormMessage :text="problem || error" />
       <ion-button type="submit" expand="block" :disabled="loading">{{ loading ? 'Guardando…' : 'Guardar' }}</ion-button>
     </form>

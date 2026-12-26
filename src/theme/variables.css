@@ -18,6 +18,8 @@
   --app-line: #d9e0e8;
   --app-muted: #566270;
   --app-radius: 14px;
+  /* Franja azul de arriba */
+  --app-bar: #185fa5;
 }
 
 .ion-palette-dark {
@@ -31,6 +33,7 @@
 
   --app-line: #383c42;
   --app-muted: #a9b1bb;
+  --app-bar: #0c447c;
 }
 
 .ion-palette-dark.ios {
@@ -40,7 +43,7 @@
 
 /* La barra de arriba sigue siendo azul oscuro */
 .ion-palette-dark ion-header ion-toolbar.ion-color-primary {
-  --ion-color-base: #0c447c !important;
+  --ion-color-base: var(--app-bar) !important;
   --ion-color-contrast: #ffffff !important;
 }
 
@@ -78,6 +81,13 @@ ion-list.list-inset.list-inset {
   font-size: 2.2rem;
   font-weight: 700;
   line-height: 1.2;
+}
+
+/* Campos de un formulario, uno debajo de otro */
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
 .panel h2 {

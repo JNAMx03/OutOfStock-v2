@@ -112,7 +112,7 @@ Saldo del cliente = suma de sus movimientos. Ganancia = Σ (cobrado − costo) g
 - El saldo **no se guarda**: `private.dinero` junta ventas pagadas, abonos, compras (siempre en efectivo) y lo que se mete o se saca a mano (`money_movements`). Lo anulado no cuenta.
 - `money_balance` y `money_entries` suman todo aunque quien consulta no pueda ver costos; por eso piden `reports.view`. Un vendedor no lo tiene al empezar.
 - El saldo puede dar negativo: falta anotar el dinero que ya había. La pantalla lo explica.
-- `cash.manage` queda reservado para la caja diaria opcional.
+- `cash.manage` queda reservado para la caja diaria opcional. La app no muestra su interruptor (`VISIBLE_PERMISSIONS`).
 
 ### Ganancias
 

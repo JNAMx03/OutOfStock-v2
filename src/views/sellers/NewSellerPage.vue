@@ -2,6 +2,7 @@
 <template>
   <SubPage title="Agregar vendedor" back="/vendedores">
     <div v-if="result" class="stack">
+      <ion-icon class="ok" :icon="checkmarkCircle" aria-hidden="true" />
       <h1>{{ result.type === 'account' ? `Cuenta de ${displayName} creada` : 'Código listo' }}</h1>
       <p v-if="result.type === 'account'">
         Esta es su clave temporal. <strong>Solo se muestra esta vez</strong>: pásasela ahora.
@@ -13,17 +14,14 @@
     </div>
 
     <form v-else @submit.prevent="save">
-      <ion-segment v-model="type" aria-label="Cómo agregarlo">
-        <ion-segment-button value="account"><ion-label>Crear su cuenta</ion-label></ion-segment-button>
-        <ion-segment-button value="code"><ion-label>Darle un código</ion-label></ion-segment-button>
-      </ion-segment>
+      <ChoiceButtons v-model="type" label="Cómo agregarlo" :options="TYPES" :disabled="loading" />
 
-      <template v-if="type === 'account'">
+      <div v-if="type === 'account'" class="panel fields">
         <ion-input v-model="displayName" fill="outline" label="Nombre del vendedor" label-placement="stacked"
-          autocomplete="off" :maxlength="60" required />
+                   autocomplete="off" :maxlength="60" required />
         <ion-input v-model="email" type="email" inputmode="email" fill="outline" label="Su correo"
-          label-placement="stacked" helper-text="Con este correo iniciará sesión." autocomplete="off" required />
-      </template>
+                   label-placement="stacked" helper-text="Con este correo iniciará sesión." autocomplete="off" required />
+      </div>
       <p v-else>El vendedor crea su propia cuenta y escribe el código.</p>
 
       <PermissionToggles v-model="permissions" :disabled="loading" />
@@ -37,7 +35,9 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import { IonButton, IonInput, IonLabel, IonSegment, IonSegmentButton } from '@ionic/vue';
+import { IonButton, IonIcon, IonInput } from '@ionic/vue';
+import { checkmarkCircle, keyOutline, personAddOutline } from 'ionicons/icons';
+import ChoiceButtons from '@/components/ChoiceButtons.vue';
 import FormMessage from '@/components/FormMessage.vue';
 import PermissionToggles from '@/components/PermissionToggles.vue';
 import ShareSecret from '@/components/ShareSecret.vue';
@@ -46,6 +46,11 @@ import { useSubmit } from '@/composables/useSubmit';
 import { DEFAULT_PERMISSIONS } from '@/models/Permission';
 import { createInvitation, createSeller } from '@/services/sellers';
 import { useSessionStore } from '@/stores/session';
+
+const TYPES = [
+  { value: 'account', label: 'Crear su cuenta', icon: personAddOutline },
+  { value: 'code', label: 'Darle un código', icon: keyOutline },
+] as const;
 
 const session = useSessionStore();
 const { loading, error, submit } = useSubmit();
@@ -87,10 +92,12 @@ p {
 
 h1 {
   font-size: 1.4rem;
+  text-align: center;
 }
 
-ion-segment-button {
-  text-transform: none;
-  letter-spacing: 0;
+.ok {
+  align-self: center;
+  color: var(--ion-color-success);
+  font-size: 4rem;
 }
 </style>

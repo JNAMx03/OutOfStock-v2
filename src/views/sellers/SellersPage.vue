@@ -1,7 +1,10 @@
 <!-- El resto del equipo (vendedores y otros dueños) y los códigos sin usar -->
 <template>
   <SubPage title="Vendedores" back="/mas">
-    <ion-button expand="block" router-link="/vendedores/nuevo">Agregar vendedor</ion-button>
+    <ion-button expand="block" router-link="/vendedores/nuevo">
+      <ion-icon slot="start" :icon="personAddOutline" aria-hidden="true" />
+      Agregar vendedor
+    </ion-button>
 
     <FormMessage :text="error" />
     <ion-button v-if="error" expand="block" fill="outline" @click="load">Reintentar</ion-button>
@@ -11,6 +14,7 @@
       <p v-if="!sellers.length">Todavía no tienes vendedores.</p>
       <ion-list v-else inset>
         <ion-item v-for="seller in sellers" :key="seller.id" :router-link="`/vendedores/${seller.id}`" detail>
+          <IconTile slot="start" :name="seller.displayName" />
           <ion-label>
             <h2>{{ seller.displayName }}</h2>
             <p>{{ summary(seller) }}</p>
@@ -21,12 +25,13 @@
       <ion-list v-if="invitations.length" inset>
         <ion-list-header><ion-label>Códigos sin usar</ion-label></ion-list-header>
         <ion-item v-for="invitation in invitations" :key="invitation.id">
+          <IconTile slot="start" :icon="keyOutline" />
           <ion-label>
             <h2 class="code">{{ invitation.code }}</h2>
             <p>Vence el {{ formatDate(invitation.expiresAt) }}</p>
           </ion-label>
           <ion-button slot="end" fill="clear" color="danger" :disabled="loading"
-            :aria-label="`Cancelar el código ${invitation.code}`" @click="cancel(invitation.id)">
+                      :aria-label="`Cancelar el código ${invitation.code}`" @click="cancel(invitation.id)">
             Cancelar
           </ion-button>
         </ion-item>
@@ -37,10 +42,13 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import { IonButton, IonItem, IonLabel, IonList, IonListHeader, IonSpinner, onIonViewWillEnter } from '@ionic/vue';
+import { IonButton, IonIcon, IonItem, IonLabel, IonList, IonListHeader, IonSpinner, onIonViewWillEnter } from '@ionic/vue';
+import { keyOutline, personAddOutline } from 'ionicons/icons';
 import FormMessage from '@/components/FormMessage.vue';
+import IconTile from '@/components/IconTile.vue';
 import SubPage from '@/components/SubPage.vue';
 import { useSubmit } from '@/composables/useSubmit';
+import { VISIBLE_PERMISSIONS } from '@/models/Permission';
 import {
   cancelInvitation, listInvitations, listTeam, type Invitation, type SellerInfo,
 } from '@/services/sellers';
@@ -55,7 +63,8 @@ const loaded = ref(false);
 function summary({ active, role, permissions }: SellerInfo): string {
   if (!active) return 'Desactivado';
   if (role === 'owner') return 'Dueño: puede todo';
-  return permissions.length === 1 ? '1 permiso' : `${permissions.length} permisos`;
+  const count = VISIBLE_PERMISSIONS.filter((p) => permissions.includes(p)).length;
+  return count === 1 ? '1 permiso' : `${count} permisos`;
 }
 
 const formatDate = (iso: string) =>

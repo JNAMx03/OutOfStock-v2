@@ -5,10 +5,16 @@
     <p v-if="notFound">Ese vendedor no existe.</p>
 
     <template v-if="seller">
+      <div class="panel person">
+        <IconTile :name="seller.displayName" />
+        <div>
+          <h2>{{ seller.displayName }}</h2>
+          <p>{{ seller.role === 'owner' ? 'Dueño: puede hacer y ver todo' : 'Vendedor' }}</p>
+        </div>
+      </div>
       <FormMessage v-if="!seller.active" kind="info" text="Está desactivado: no puede entrar al negocio. Su historial se conserva." />
-      <FormMessage v-if="seller.role === 'owner'" kind="info" text="Es dueño del negocio: puede hacer y ver todo." />
-      <PermissionToggles v-else :key="version" :model-value="seller.permissions" :disabled="loading || !seller.active"
-        @update:model-value="save({ permissions: $event })" />
+      <PermissionToggles v-if="seller.role === 'seller'" :key="version" :model-value="seller.permissions" :disabled="loading || !seller.active"
+                         @update:model-value="save({ permissions: $event })" />
       <p role="status" class="status">{{ loading ? 'Guardando…' : saved ? 'Guardado.' : '' }}</p>
     </template>
 
@@ -23,12 +29,15 @@
         <ShareSecret :value="password" :message="`Tu clave temporal de OutOfStock: ${password}\nAl entrar tendrás que cambiarla.`" />
       </div>
       <ion-button v-else-if="seller.active" expand="block" fill="outline" :disabled="loading" @click="confirmReset">
+        <ion-icon slot="start" :icon="keyOutline" aria-hidden="true" />
         Olvidó su clave
       </ion-button>
       <ion-button v-if="seller.active" expand="block" fill="outline" :disabled="loading" @click="changeRole('owner')">
+        <ion-icon slot="start" :icon="ribbonOutline" aria-hidden="true" />
         Convertir en dueño
       </ion-button>
       <ion-button v-if="seller.active" expand="block" fill="clear" color="danger" :disabled="loading" @click="confirmDisable">
+        <ion-icon slot="start" :icon="personRemoveOutline" aria-hidden="true" />
         Desactivar
       </ion-button>
       <ion-button v-else expand="block" :disabled="loading" @click="save({ active: true })">Reactivar</ion-button>
@@ -40,8 +49,10 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { useRoute } from 'vue-router';
-import { IonButton, IonSpinner, onIonViewWillEnter } from '@ionic/vue';
+import { IonButton, IonIcon, IonSpinner, onIonViewWillEnter } from '@ionic/vue';
+import { keyOutline, personRemoveOutline, ribbonOutline } from 'ionicons/icons';
 import FormMessage from '@/components/FormMessage.vue';
+import IconTile from '@/components/IconTile.vue';
 import PermissionToggles from '@/components/PermissionToggles.vue';
 import ShareSecret from '@/components/ShareSecret.vue';
 import SubPage from '@/components/SubPage.vue';
@@ -109,6 +120,12 @@ onIonViewWillEnter(load);
 </script>
 
 <style scoped>
+.person {
+  display: flex;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
 .status {
   min-height: 1.5em;
   margin: 0 0 8px;

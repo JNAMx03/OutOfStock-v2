@@ -2,37 +2,56 @@
 <template>
   <SubPage title="Registrar compra" back="/mas">
     <ion-spinner v-if="loading && !products.length" aria-label="Cargando" />
-    <form v-if="products.length" novalidate @submit.prevent="save">
-      <p>Llena solo lo que llegó y deja lo demás vacío.</p>
-      <fieldset v-for="p in products" :key="p.id">
-        <legend>{{ p.name }}</legend>
-        <QuantityInput v-model="line(p.id).units" :presentations="purchasable(p)" :disabled="loading" />
-        <NumberInput v-model="line(p.id).total" label="Total pagado" money :disabled="loading" />
-        <p v-if="unitCost(p)">{{ unitCost(p) }}</p>
-      </fieldset>
-      <ion-input v-model="supplier" fill="outline" label="Proveedor (opcional)" label-placement="stacked" autocomplete="off" :maxlength="80" />
-      <p v-if="total > 0"><strong>Total de la compra: {{ formatMoney(total) }}</strong> (se resta del efectivo)</p>
-      <FormMessage :text="problem || error" />
-      <ion-button type="submit" expand="block" :disabled="loading">{{ loading ? 'Guardando…' : 'Guardar compra' }}</ion-button>
+    <form v-if="products.length" id="compra" novalidate @submit.prevent="save">
+      <p>Toca cada cerveza que llegó y escribe cuánta y cuánto pagaste.</p>
+      <div v-for="p in products" :key="p.id" class="panel" :class="{ chosen: line(p.id).units || line(p.id).total }">
+        <button type="button" :aria-expanded="opened.has(p.id)" @click="toggle(p.id)">
+          <IconTile :icon="beerOutline" />
+          <span class="what">
+            <strong>{{ p.name }}</strong>
+            <span v-if="summary(p)">{{ summary(p) }}</span>
+          </span>
+          <ion-icon :icon="opened.has(p.id) ? chevronUpOutline : chevronDownOutline" aria-hidden="true" />
+        </button>
+        <!-- v-show: al cerrarla no se pierde lo escrito -->
+        <div v-show="opened.has(p.id)" class="fields">
+          <QuantityInput v-model="line(p.id).units" :presentations="purchasable(p)" :disabled="loading" />
+          <NumberInput v-model="line(p.id).total" label="Total pagado" money :disabled="loading" />
+          <p v-if="unitCost(p)">{{ unitCost(p) }}</p>
+        </div>
+      </div>
+      <div class="panel">
+        <ion-input v-model="supplier" fill="outline" label="Proveedor (opcional)" label-placement="stacked" autocomplete="off" :maxlength="80" />
+      </div>
       <ion-button expand="block" fill="clear" router-link="/compras">Ver compras anteriores</ion-button>
     </form>
     <template v-else-if="!loading">
       <FormMessage :text="error || 'Primero crea un producto en el inventario.'" />
       <ion-button expand="block" fill="outline" @click="load">Reintentar</ion-button>
     </template>
+
+    <template v-if="products.length" #footer>
+      <FormMessage :text="problem || error" />
+      <div class="pay">
+        <span aria-live="polite"><strong>{{ formatMoney(total) }}</strong><br>Sale del efectivo</span>
+        <ion-button type="submit" form="compra" :disabled="loading">{{ loading ? 'Guardando…' : 'Guardar compra' }}</ion-button>
+      </div>
+    </template>
   </SubPage>
 </template>
 
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue';
-import { IonButton, IonInput, IonSpinner, onIonViewWillEnter, useIonRouter } from '@ionic/vue';
+import { IonButton, IonIcon, IonInput, IonSpinner, onIonViewWillEnter, useIonRouter } from '@ionic/vue';
+import { beerOutline, chevronDownOutline, chevronUpOutline } from 'ionicons/icons';
 import FormMessage from '@/components/FormMessage.vue';
+import IconTile from '@/components/IconTile.vue';
 import NumberInput from '@/components/NumberInput.vue';
 import QuantityInput from '@/components/QuantityInput.vue';
 import SubPage from '@/components/SubPage.vue';
 import { useSubmit } from '@/composables/useSubmit';
 import { formatMoney } from '@/models/format';
-import { mainPresentation, type StockedProduct } from '@/models/Product';
+import { describeUnits, mainPresentation, type StockedProduct } from '@/models/Product';
 import { listProducts, registerPurchase } from '@/services/inventory';
 import { useSessionStore } from '@/stores/session';
 
@@ -43,6 +62,7 @@ const router = useIonRouter();
 const { loading, error, submit } = useSubmit();
 const products = ref<StockedProduct[]>([]);
 const lines = reactive<Record<string, Line>>({});
+const opened = reactive(new Set<string>());
 const supplier = ref('');
 const problem = ref('');
 const purchaseId = crypto.randomUUID();
@@ -53,6 +73,16 @@ const line = (productId: string): Line => lines[productId] ?? { units: null, tot
 function purchasable(p: StockedProduct) {
   const list = p.presentations.filter((x) => x.forPurchase);
   return list.length ? list : p.presentations;
+}
+
+function toggle(productId: string) {
+  if (!opened.delete(productId)) opened.add(productId);
+}
+
+/** Lo escrito, para verlo con la tarjeta cerrada */
+function summary(p: StockedProduct): string {
+  const { units, total: paid } = line(p.id);
+  return [units && describeUnits(units, purchasable(p)), paid && formatMoney(paid)].filter(Boolean).join(' · ');
 }
 
 /** Para detectar un error de digitación antes de guardar */
@@ -69,6 +99,7 @@ const load = () => submit(async () => {
   const list = (await listProducts(businessId)).filter((p) => p.active);
   for (const p of list) lines[p.id] ??= { units: null, total: null };
   products.value = list;
+  if (list.length === 1 && list[0]) opened.add(list[0].id);
 });
 
 async function save() {
@@ -78,6 +109,7 @@ async function save() {
   const incomplete = filled.find((p) => !line(p.id).units || !line(p.id).total);
   problem.value = !filled.length ? 'Escribe qué llegó.'
     : incomplete ? `Falta la cantidad o lo pagado de ${incomplete.name}.` : '';
+  if (incomplete) opened.add(incomplete.id);
   if (problem.value) return;
   const items = filled.map((p) => ({ productId: p.id, units: line(p.id).units ?? 0, total: line(p.id).total ?? 0 }));
   if (await submit(() => registerPurchase(purchaseId, businessId, supplier.value, items))) {
@@ -90,23 +122,49 @@ onIonViewWillEnter(load);
 </script>
 
 <style scoped>
-fieldset {
+.panel > button {
   display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-width: 0;
-  margin: 0;
-  padding: 12px;
-  border: 1px solid var(--ion-color-medium);
-  border-radius: 8px;
+  align-items: center;
+  width: 100%;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
 }
 
-legend {
-  padding: 0 6px;
-  font-weight: 700;
+.panel .fields {
+  margin-top: 16px;
+}
+
+.chosen {
+  border-color: var(--ion-color-primary);
+  box-shadow: inset 0 0 0 1px var(--ion-color-primary);
+}
+
+.what {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.what > span {
+  color: var(--app-muted);
 }
 
 p {
   margin: 0;
+}
+
+.pay {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.pay strong {
+  font-size: 1.5rem;
 }
 </style>

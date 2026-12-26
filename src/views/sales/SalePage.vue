@@ -8,12 +8,18 @@
 
     <template v-if="sale">
       <FormMessage v-if="sale.voided" kind="info" text="Esta venta está anulada." />
-      <p class="total">{{ formatMoney(sale.total) }}</p>
-      <p>{{ sale.customerName }} · {{ SALE_METHODS[sale.method] }}</p>
-      <p>{{ formatDateTime(sale.soldAt) }}{{ sale.createdBy ? ` · ${sale.createdBy}` : '' }}</p>
+      <div class="panel head">
+        <IconTile :icon="METHOD_ICONS[sale.method]" />
+        <div>
+          <p class="figure">{{ formatMoney(sale.total) }}</p>
+          <p><strong>{{ sale.customerName }}</strong> · {{ SALE_METHODS[sale.method] }}</p>
+          <p>{{ formatDateTime(sale.soldAt) }}{{ sale.createdBy ? ` · ${sale.createdBy}` : '' }}</p>
+        </div>
+      </div>
       <ion-list inset>
         <ion-item v-for="l in sale.lines" :key="l.id">
-          <ion-label>
+          <IconTile slot="start" :icon="beerOutline" />
+          <ion-label class="ion-text-wrap">
             <h2>{{ l.productName }}</h2>
             <p>{{ l.quantity }} {{ plural(l.presentation, l.quantity).toLowerCase() }} a {{ formatMoney(l.price) }}</p>
             <p v-if="l.listPrice !== null && l.listPrice !== l.price">El precio del producto era {{ formatMoney(l.listPrice) }}</p>
@@ -26,6 +32,7 @@
         </ion-item>
       </ion-list>
       <ion-button v-if="!sale.voided && session.can('sales.void')" expand="block" fill="clear" color="danger" :disabled="loading" @click="cancel">
+        <ion-icon slot="start" :icon="closeCircleOutline" aria-hidden="true" />
         Anular venta
       </ion-button>
     </template>
@@ -35,8 +42,10 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { useRoute } from 'vue-router';
-import { IonButton, IonItem, IonLabel, IonList, IonSpinner, onIonViewWillEnter } from '@ionic/vue';
+import { IonButton, IonIcon, IonItem, IonLabel, IonList, IonSpinner, onIonViewWillEnter } from '@ionic/vue';
+import { beerOutline, closeCircleOutline } from 'ionicons/icons';
 import FormMessage from '@/components/FormMessage.vue';
+import IconTile from '@/components/IconTile.vue';
 import SubPage from '@/components/SubPage.vue';
 import { confirmAction } from '@/composables/useConfirm';
 import { useSubmit } from '@/composables/useSubmit';
@@ -45,6 +54,7 @@ import { plural } from '@/models/Product';
 import { SALE_METHODS } from '@/models/Sale';
 import { getSale, voidSale, type SaleDetail } from '@/services/sales';
 import { useSessionStore } from '@/stores/session';
+import { METHOD_ICONS } from '@/theme/icons';
 
 const session = useSessionStore();
 const { loading, error, submit } = useSubmit();
@@ -71,12 +81,16 @@ onIonViewWillEnter(load);
 </script>
 
 <style scoped>
-p {
-  margin: 4px 0;
+.head {
+  display: flex;
+  align-items: center;
 }
 
-.total {
-  font-size: 1.5rem;
-  font-weight: 700;
+.head strong {
+  color: var(--ion-text-color, #000);
+}
+
+p.info + .head {
+  margin-top: 16px;
 }
 </style>

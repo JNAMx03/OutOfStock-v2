@@ -4,11 +4,13 @@
   <SubPage :title="isNew ? 'Nuevo producto' : 'Editar producto'" :back="back">
     <ion-spinner v-if="!draft && loading" aria-label="Cargando" />
     <form v-if="draft" novalidate @submit.prevent="save">
-      <ion-input v-model="draft.name" fill="outline" label="Nombre" label-placement="stacked" placeholder="Poker"
-        autocapitalize="words" autocomplete="off" :maxlength="60" />
-      <NumberInput v-for="p in forSale" :key="p.id" v-model="p.price" :label="`Precio: ${p.name.toLowerCase()}`" money />
-      <div v-if="isNew && session.can('stock.adjust')">
-        <p>¿Cuántos tienes ahora?</p>
+      <div class="panel fields">
+        <ion-input v-model="draft.name" fill="outline" label="Nombre" label-placement="stacked" placeholder="Poker"
+                   autocapitalize="words" autocomplete="off" :maxlength="60" />
+        <NumberInput v-for="p in forSale" :key="p.id" v-model="p.price" :label="`Precio: ${p.name.toLowerCase()}`" money />
+      </div>
+      <div v-if="isNew && session.can('stock.adjust')" class="panel fields">
+        <h2>¿Cuántos tienes ahora?</h2>
         <QuantityInput v-model="units" :presentations="stockPresentations(draft)" />
       </div>
 
@@ -16,13 +18,13 @@
         {{ more ? 'Menos opciones' : 'Más opciones' }}
       </ion-button>
       <template v-if="more">
-        <div>
-          <p>Avisarme cuando queden:</p>
+        <div class="panel fields">
+          <h2>Avisarme cuando queden</h2>
           <NumberInput :label="plural(minimum.name, 2)" :model-value="draft.minUnits / minimum.units || null"
-            helper="Déjalo vacío para no recibir aviso." @update:model-value="draft.minUnits = ($event ?? 0) * minimum.units" />
+                       helper="Déjalo vacío para no recibir aviso." @update:model-value="draft.minUnits = ($event ?? 0) * minimum.units" />
         </div>
-        <fieldset v-for="p in draft.presentations" :key="p.id">
-          <legend>{{ p.name || 'Presentación' }}</legend>
+        <div v-for="p in draft.presentations" :key="p.id" class="panel fields" role="group" :aria-label="p.name || 'Presentación'">
+          <h2>{{ p.name || 'Presentación' }}</h2>
           <div class="row">
             <ion-input v-model="p.name" fill="outline" label="Nombre" label-placement="stacked" autocomplete="off" :maxlength="30" />
             <NumberInput label="Unidades que trae" :model-value="p.units || null" @update:model-value="p.units = $event ?? 0" />
@@ -30,7 +32,7 @@
           <ion-toggle v-model="p.forSale">Se vende así</ion-toggle>
           <ion-toggle v-model="p.forPurchase">Se compra así</ion-toggle>
           <ion-button v-if="p.units !== 1" fill="clear" size="small" color="danger" @click="remove(p.id)">Quitar</ion-button>
-        </fieldset>
+        </div>
         <ion-button expand="block" fill="outline" @click="add">Agregar otra presentación</ion-button>
         <ion-toggle v-if="!isNew" v-model="draft.active">Producto activo</ion-toggle>
       </template>
@@ -114,22 +116,6 @@ onIonViewWillEnter(load);
 </script>
 
 <style scoped>
-fieldset {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-width: 0;
-  margin: 0;
-  padding: 12px;
-  border: 1px solid var(--ion-color-medium);
-  border-radius: 8px;
-}
-
-legend {
-  padding: 0 6px;
-  font-weight: 700;
-}
-
 .row {
   display: flex;
   gap: 8px;

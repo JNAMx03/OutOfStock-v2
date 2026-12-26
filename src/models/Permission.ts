@@ -7,7 +7,7 @@ export const PERMISSIONS = {
   'sales.credit': 'Vender fiado y recibir abonos',
   'sales.void': 'Anular ventas, fiados y abonos',
   'stock.view': 'Ver existencias',
-  'stock.adjust': 'Ajustar stock, mermas y conteo',
+  'stock.adjust': 'Corregir cantidades y sacar dañadas',
   'products.manage': 'Crear productos y cambiar precios',
   'purchases.create': 'Registrar compras',
   'cash.manage': 'Abrir y cerrar su caja',
@@ -16,6 +16,9 @@ export const PERMISSIONS = {
 } as const;
 
 export type Permission = keyof typeof PERMISSIONS;
+
+/** Los que se muestran: la caja diaria todavía no existe y su interruptor no haría nada */
+export const VISIBLE_PERMISSIONS = (Object.keys(PERMISSIONS) as Permission[]).filter((p) => p !== 'cash.manage');
 
 /** Con qué empieza un vendedor nuevo (igual que el valor por defecto en la base) */
 export const DEFAULT_PERMISSIONS: readonly Permission[] = ['sales.create', 'stock.view', 'cash.manage'];

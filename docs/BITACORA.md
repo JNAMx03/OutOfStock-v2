@@ -5,6 +5,21 @@
 
 ---
 
+## 2026-12-26 — Diseño, parte 4: entrada, formularios y detalles
+
+**Qué se hizo** (rama `diseno-3-formularios`, versión 0.4.0, sin cambios en la base)
+- Entrada, crear cuenta y contraseña: franja azul con la marca y el formulario en una tarjeta.
+- `ChoiceButtons.vue`: botones con icono para escoger (efectivo o transferencia, dañadas o consumo, negocio o código). Vender usa el mismo.
+- Registrar compra: una tarjeta por cerveza que se abre al tocarla. El total y Guardar quedan fijos abajo.
+- Abono y fiado: arriba lo que debe, y "Paga todo" con el valor.
+- Producto, venta, compras y vendedores: tarjetas e iconos. Las confirmaciones llevan un chulo verde.
+
+**Decisión:** se oculta el permiso "Abrir y cerrar su caja", porque esa función no existe y el interruptor no hacía nada. En la base sigue reservado. "Ajustar stock, mermas y conteo" ahora dice "Corregir cantidades y sacar dañadas".
+
+**Cómo se comprobó:** pruebas, lint, tipos y compilación, y un recorrido simulado guardando un abono, una corrección, una compra y una venta fiada. Falta en celulares reales.
+
+---
+
 ## 2026-12-26 — Diseño, parte 3: Clientes, Dinero y Ganancias
 
 **Qué se hizo** (rama `diseno-2-cuentas`, versión 0.3.0, sin cambios en la base)
