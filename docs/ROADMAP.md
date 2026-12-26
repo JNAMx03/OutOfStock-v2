@@ -89,7 +89,7 @@
 - [x] Publicar la PWA (hecho en la Fase 1)
 - [x] Cargar la tienda real (productos, clientes y deudas) y hacer el primer respaldo
 - [x] Clientes, abonos y fiados sin internet
-- [ ] Aplicar la migración `20261230000000_abonos_sin_internet`, comparar tipos y publicar
+- [x] Aplicar la migración `20261230000000_abonos_sin_internet`, comparar tipos y publicar
 - [ ] Instalarla en los celulares del negocio
 - [ ] Usar la app en el negocio todos los días
 - [ ] Anotar fallas y fricciones en una lista y corregir
