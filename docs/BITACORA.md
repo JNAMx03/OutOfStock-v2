@@ -10,6 +10,9 @@
 - `npm run respaldo` copia los datos y comprueba que se puedan restaurar. Guía en [RESPALDO.md](RESPALDO.md).
 - `supabase db dump` necesita Docker, que no está instalado. Se usa `pg_dump` directamente, con el acceso temporal que da la sesión de Supabase: no hay que escribir la contraseña de la base.
 - La copia queda fuera del proyecto, porque el repositorio es público.
+- El dueño hizo el primer respaldo real; se cargó sin errores en una base vacía.
+
+**Decisiones para la Fase 4:** dinero compartido sin caja formal, caja diaria opcional y compras pagadas con las ventas (D16 a D18 en VISION.md).
 
 ---
 

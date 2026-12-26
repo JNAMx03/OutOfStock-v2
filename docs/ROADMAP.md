@@ -49,7 +49,8 @@
 - [x] Unir a `main` y publicar
 - [x] Simplificar pantallas tras la primera prueba del dueño (inventario, producto, clientes)
 - [ ] Probar en el celular
-- [ ] Respaldo de la base, antes de usarla con datos reales
+- [x] Primer respaldo hecho y comprobado (2026-12-25)
+- [ ] Limpiar los datos de prueba, cuando el dueño lo pida, con respaldo antes
 
 ## Fase 3 — Venta rápida offline *(2 semanas)*
 - [x] Pantalla Vender: productos con + / −, total siempre a la vista
@@ -67,8 +68,10 @@
 ## Fase 4 — Fiados y caja *(1–2 semanas)*
 - [x] Clientes, saldos, abonos e historial (hecho en la Fase 2)
 - [ ] Alerta de fiados vencidos
-- [ ] Abrir caja con base; cerrar contando efectivo; esperado vs. contado; diferencia
-- [ ] Cierre separado por efectivo / transferencia y por vendedor
+- [ ] **Dinero**: cuánto debe haber en efectivo y en transferencias (ventas + abonos + lo que se mete − compras − lo que se saca)
+- [ ] Anotar plata que se saca o se mete, con motivo
+- [ ] Las compras restan del dinero de las ventas
+- [ ] Opción para activar la caja diaria (apagada): abrir con base, cerrar contando, diferencia
 
 ## Fase 5 — Ganancias y reportes *(1 semana)*
 - [ ] Ventas, costo y utilidad por día / semana / mes
