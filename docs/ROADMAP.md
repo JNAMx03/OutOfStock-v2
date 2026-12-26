@@ -74,8 +74,8 @@
 - [ ] Opción para activar la caja diaria (apagada): abrir con base, cerrar contando, diferencia
 
 ## Fase 5 — Ganancias y reportes *(1 semana)*
-- [ ] Ventas, costo y utilidad por día / semana / mes
-- [ ] Productos más vendidos y de mayor margen
+- [x] Ganancias por día / semana / mes: cobrado, costo y utilidad
+- [x] Cuánto se vendió y cuánto dejó cada producto
 - [ ] Resumen diario para el dueño (pantalla de inicio)
 - [ ] Exportar a CSV
 

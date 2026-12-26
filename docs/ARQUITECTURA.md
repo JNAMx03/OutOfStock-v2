@@ -84,7 +84,7 @@ La app llama a la función del servidor `supabase/functions/sellers/`, porque cr
 
 ✅ = ya existe en `supabase/migrations/`.
 
-Saldo del cliente = suma de sus movimientos. Ganancia = Σ (precio − costo) guardando el costo en el momento de la venta.
+Saldo del cliente = suma de sus movimientos. Ganancia = Σ (cobrado − costo) guardando el costo en el momento de la venta (ver "Ganancias").
 
 ### Reglas del inventario
 
@@ -114,6 +114,14 @@ Saldo del cliente = suma de sus movimientos. Ganancia = Σ (precio − costo) gu
 - El saldo puede dar negativo: falta anotar el dinero que ya había. La pantalla lo explica.
 - `cash.manage` queda reservado para la caja diaria opcional.
 
+### Ganancias
+
+- `profit_report(negocio, desde, hasta)` calcula todo al consultar; no guarda nada. Pide `reports.view` y `costs.view`.
+- Una venta pagada cuenta el día que se vende. Un fiado cuenta cuando se abona, en proporción a lo pagado y empezando por la deuda más vieja del cliente.
+- Costo: el de `sale_costs`. Si la venta se hizo antes de conocer el costo, se usa el promedio actual. Si tampoco hay, lo cobrado se muestra aparte y no suma.
+- Lo dañado y lo consumido se muestran aparte, al costo de hoy. El dinero que se mete o se saca no afecta la ganancia.
+- Las fechas (día, semana desde el lunes, mes) las pone el celular según su hora: `periodRange` en `src/models/Profit.ts`.
+
 ### Permisos
 
 El dueño siempre puede todo. A cada vendedor se le guarda una lista en `members.permissions`:
@@ -129,7 +137,7 @@ El dueño siempre puede todo. A cada vendedor se le guarda una lista en `members
 | `products.manage` | Crear y editar productos y precios | |
 | `purchases.create` | Registrar compras al proveedor | |
 | `costs.view` | Ver costos | |
-| `reports.view` | Ver y anotar el dinero, y ver ganancias | |
+| `reports.view` | Ver y anotar el dinero; con `costs.view`, también las ganancias | |
 
 - Las reglas RLS preguntan con `private.tiene_permiso(business_id, 'permiso')`. La app también esconde botones, pero **quien protege es la base**.
 - RLS filtra filas, no columnas: para que un vendedor sin `costs.view` no pueda leer costos, **los costos irán en tablas aparte** (Fases 2 y 3), no en `products`, `stock_movements` ni `sale_items`.

@@ -65,3 +65,4 @@ OutOfStock nació para controlar el inventario de un negocio propio de venta de 
 | D17 | **Las compras se pagan con el dinero de las ventas**: registrar una compra resta del efectivo (al proveedor siempre se le paga en efectivo) | **Confirmada (2026-12-25)** |
 | D18 | Los datos actuales son **de prueba**. Al terminar el desarrollo, y cuando el dueño lo pida, se limpian las tablas y se empieza de cero (con respaldo antes) | **Confirmada (2026-12-25)** |
 | D19 | **Fiado atrasado = 15 días o más** desde el último abono o, si no ha abonado, desde que empezó a deber. Solo es un recordatorio: no bloquea ventas ni le escribe al cliente | **Confirmada (2026-12-25)** |
+| D20 | **Los fiados suman en la ganancia cuando se pagan**, no cuando se venden. Cada abono paga primero la deuda más vieja y suma su parte de la ganancia | **Confirmada (2026-12-25)**; el reparto de los abonos lo propuso Claude |

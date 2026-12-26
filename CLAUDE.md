@@ -43,6 +43,7 @@ Notes:
 - Every sale has a customer. `register_sale` creates the customer if new, moves stock and writes the debt atomically; it takes seconds elapsed (not a clock time) so late offline sales respect later counts. Old prices are accepted and recorded next to `list_price`.
 - Sales always go through `src/stores/outbox.ts` (IndexedDB first, then upload); never call `registerSale` from a view. Only sales work offline so far. `isRejected()` in `models/errors.ts` decides retry vs. show-to-user.
 - Money is derived, never stored: `private.dinero` unions paid sales, payments, purchases (always cash) and `money_movements`; read through `money_balance`/`money_entries` (`reports.view`). No cash open/close (D16).
+- Profit is recognized when money is collected (D20): `profit_report` matches payments to the oldest debts and counts that share of revenue and cost.
 - UI must stay very simple: few visible options, the rest behind "Ver más" / "Más opciones".
 - Stock, purchases, sales and customer ledger are written only through SQL functions (`register_*`, `void_*`, `save_product`), idempotent by client-generated id. Never update or delete movements; a count is authoritative over anything before it.
 - `tests/db/` runs the real migrations in PGlite; add tests there for every new table. Never edit an applied migration — add a new one. The owner runs `supabase login/link/db push --remote` (CLI v3 targets the local stack without `--remote`).

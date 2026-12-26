@@ -5,6 +5,20 @@
 
 ---
 
+## 2026-12-25 — Fase 5, parte 1: Ganancias
+
+**Qué se hizo** (rama `fase-5-ganancias`, migración `20261228000000_ganancias.sql`)
+- Pantalla **Ganancias** por día, semana o mes, con flechas para ver fechas anteriores.
+- Dice cuánto se ganó, cuánto pagaron, cuánto costó, cuánto deben y qué dejó cada producto.
+
+**Decisiones**
+- Los fiados suman cuando se pagan (D20). Un abono parcial suma la parte que le toca, empezando por lo más viejo.
+- Lo cobrado sin costo conocido no suma, para no inflar la ganancia. Se corrige solo al registrar la compra.
+
+**Cómo se comprobó:** 11 pruebas de la base, 3 de fechas y totales, y un recorrido en el navegador con datos simulados.
+
+---
+
 ## 2026-12-25 — Fase 4, parte 2: alerta de fiados
 
 **Qué se hizo** (rama `fase-4-alerta-fiados`, migración `20261227000000_fiados_atrasados.sql`)
