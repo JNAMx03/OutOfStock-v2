@@ -98,7 +98,7 @@ Saldo del cliente = suma de sus movimientos. Ganancia = Σ (cobrado − costo) g
 - Cada vendedor ve sus ventas. Las ve todas quien tenga `sales.void` o `reports.view`.
 - Existencias y saldos son vistas (`product_stock`, `customer_balances`) con `security_invoker`: respetan RLS.
 
-### Ventas sin internet
+### Ventas, abonos y fiados sin internet
 
 - Toda venta, abono y fiado se guarda primero en IndexedDB (`src/db/database.ts`) y después se sube (`src/sync/pushPending.ts`, `src/stores/outbox.ts`), haya señal o no. Es una sola fila, en orden de hora: un abono puede ser de una venta que tampoco ha subido.
 - `src/stores/catalog.ts` tiene la copia de productos y clientes (Inicio, Vender y Clientes) con lo pendiente ya contado. Al subir algo, la copia se corrige en la misma transacción (`finishPending`): si la señal se va otra vez, no reaparece una deuda pagada.
@@ -107,7 +107,7 @@ Saldo del cliente = suma de sus movimientos. Ganancia = Σ (cobrado − costo) g
 - Falla de red, sesión vencida o servidor caído: la venta espera. Si la base la **rechaza** (por ejemplo, sin permiso), se muestra con el motivo para reintentar o borrar. Una que solo espera no se puede borrar, porque quizá ya llegó.
 - Cada venta pendiente es de quien la hizo: otra persona en el mismo celular no la ve ni la sube. Cerrar sesión avisa y no la borra.
 - Productos y clientes se descargan completos (son pocos) y se guarda una copia por usuario, sin costos. En pantalla se les descuenta lo pendiente. La copia se borra al cerrar sesión.
-- Lo demás (inventario, compras, abonos, anular) necesita internet.
+- Lo demás (inventario, compras, crear o editar clientes sueltos, anular, historial completo) necesita internet.
 
 ### Dinero
 
