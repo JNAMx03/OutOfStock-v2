@@ -5,6 +5,19 @@
 
 ---
 
+## 2026-12-25 — Fase 4, parte 2: alerta de fiados
+
+**Qué se hizo** (rama `fase-4-alerta-fiados`, migración `20261227000000_fiados_atrasados.sql`)
+- Aviso en Inicio cuando alguien lleva 15 días o más sin abonar. Al tocarlo se abren los que deben, con los atrasados primero.
+- En Clientes y en la ficha dice "No paga hace 20 días".
+- La base calcula desde cuándo no paga (`owing_since`), sin contar lo anulado. Los 15 días están en `OVERDUE_DAYS` (`src/models/Customer.ts`).
+
+**Error encontrado en el navegador:** el aviso no salía, porque Ionic solo ejecuta `onIonViewWillEnter` en la página y no en sus componentes. La carga quedó en `HomePage.vue`.
+
+**Límite:** sin internet el aviso no se actualiza.
+
+---
+
 ## 2026-12-25 — Fase 4, parte 1: Dinero
 
 **Qué se hizo** (rama `fase-4-dinero`, migración `20261226000000_dinero.sql`)

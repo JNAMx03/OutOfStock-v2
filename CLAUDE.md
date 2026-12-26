@@ -48,6 +48,7 @@ Notes:
 - `tests/db/` runs the real migrations in PGlite; add tests there for every new table. Never edit an applied migration — add a new one. The owner runs `supabase login/link/db push --remote` (CLI v3 targets the local stack without `--remote`).
 - Session: `src/stores/session.ts` (cached in localStorage so the app opens offline) + `src/router/access.ts` (who enters which page; routes default to `member`). Use `session.can('permission')` to show/hide UI. Regenerate `src/services/database.types.ts` after each migration.
 - Edge Function `supabase/functions/sellers/` (Deno): rules in `logic.ts` (tested in `tests/functions/`), wiring in `index.ts`. It is the only code using the secret key. The owner deploys with `npx supabase@latest functions deploy sellers --use-api`.
+- `onIonViewWillEnter` only fires in the routed page component, never in child components: load data in the page and pass it down.
 - Ionic pages must keep one stable root element (no `v-if`/`v-else` between two page roots).
 - Pages are lazy-loaded via `() => import(...)` in the router so each gets its own chunk.
 - Production build strips `console.log/info/debug` via `build.rolldownOptions.treeshake.manualPureFunctions`; `console.warn/error` are kept.

@@ -67,7 +67,7 @@
 
 ## Fase 4 — Fiados y caja *(1–2 semanas)*
 - [x] Clientes, saldos, abonos e historial (hecho en la Fase 2)
-- [ ] Alerta de fiados vencidos
+- [x] Alerta de fiados: 15 días o más sin abonar
 - [x] **Dinero**: cuánto debe haber en efectivo y en transferencias (ventas + abonos + lo que se mete − compras − lo que se saca)
 - [x] Anotar plata que se saca o se mete, con motivo
 - [x] Las compras restan del efectivo

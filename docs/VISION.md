@@ -64,3 +64,4 @@ OutOfStock nació para controlar el inventario de un negocio propio de venta de 
 | D16 | **El dinero es uno solo y compartido** (dueño y socia). No se abre ni se cierra caja: solo entra y sale plata. La caja diaria con apertura y cierre será una **opción que se activa**, apagada al empezar | **Confirmada (2026-12-25)** |
 | D17 | **Las compras se pagan con el dinero de las ventas**: registrar una compra resta del efectivo (al proveedor siempre se le paga en efectivo) | **Confirmada (2026-12-25)** |
 | D18 | Los datos actuales son **de prueba**. Al terminar el desarrollo, y cuando el dueño lo pida, se limpian las tablas y se empieza de cero (con respaldo antes) | **Confirmada (2026-12-25)** |
+| D19 | **Fiado atrasado = 15 días o más** desde el último abono o, si no ha abonado, desde que empezó a deber. Solo es un recordatorio: no bloquea ventas ni le escribe al cliente | **Confirmada (2026-12-25)** |
