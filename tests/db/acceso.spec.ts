@@ -66,6 +66,7 @@ describe('separación entre negocios', () => {
     expect(await como(AJENO, 'select name from public.businesses')).toEqual([{ name: 'Otro negocio' }]);
     expect(await como(AJENO, 'select * from public.members where business_id = $1', [negocio])).toEqual([]);
     expect(await como(AJENO, `update public.businesses set name = 'Robado' where id = $1 returning id`, [negocio])).toEqual([]);
+    expect(await como(DUENO, `update public.businesses set name = 'Nuevo nombre' where id = $1 returning name`, [negocio])).toEqual([{ name: 'Nuevo nombre' }]);
     expect(await como(AJENO, `update public.members set active = false where business_id = $1 returning id`, [negocio])).toEqual([]);
     await expect(como(AJENO, `select public.create_invitation($1, '{}')`, [negocio])).rejects.toThrow('solo_dueno');
   });
