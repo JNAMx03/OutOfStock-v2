@@ -15,6 +15,8 @@ declare module 'vue-router' {
     ownerOnly?: boolean;
     /** Hace falta alguno de estos permisos */
     anyPermission?: Permission[];
+    /** Hacen falta todos estos permisos */
+    allPermissions?: Permission[];
   }
 }
 
@@ -192,6 +194,12 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/views/money/MoneyEntryPage.vue'),
     meta: { anyPermission: ['reports.view'] },
   },
+  {
+    path: '/ganancias',
+    name: 'Profit',
+    component: () => import('@/views/reports/ProfitPage.vue'),
+    meta: { allPermissions: ['reports.view', 'costs.view'] },
+  },
   // Cualquier ruta desconocida vuelve al inicio
   {
     path: '/:pathMatch(.*)*',
@@ -223,6 +231,7 @@ router.beforeEach(async (to) => {
   if (redirect) return { name: redirect, replace: true };
   const needed = to.meta.anyPermission;
   if (needed && !needed.some(session.can)) return { name: 'Home', replace: true };
+  if (!(to.meta.allPermissions ?? []).every(session.can)) return { name: 'Home', replace: true };
   if (to.meta.ownerOnly && session.member?.role !== 'owner') return { name: 'Home', replace: true };
   return true;
 });

@@ -12,7 +12,7 @@ export const PERMISSIONS = {
   'purchases.create': 'Registrar compras',
   'cash.manage': 'Abrir y cerrar su caja',
   'costs.view': 'Ver costos',
-  'reports.view': 'Ver y anotar el dinero, y ver ganancias',
+  'reports.view': 'Ver y anotar el dinero (con costos, también las ganancias)',
 } as const;
 
 export type Permission = keyof typeof PERMISSIONS;

@@ -32,7 +32,7 @@ import {
   IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonItem, IonLabel, IonList, IonPage, IonTitle, IonToolbar,
   onIonViewWillEnter,
 } from '@ionic/vue';
-import { cartOutline, cashOutline, cubeOutline, peopleOutline, walletOutline, statsChartOutline } from 'ionicons/icons';
+import { cardOutline, cartOutline, cashOutline, cubeOutline, peopleOutline, walletOutline, statsChartOutline } from 'ionicons/icons';
 import OverdueNotice from '@/components/OverdueNotice.vue';
 import PendingSales from '@/components/PendingSales.vue';
 import { confirmAction } from '@/composables/useConfirm';
@@ -76,7 +76,8 @@ const links = computed(() => [
   },
   { path: '/compras/nueva', label: 'Registrar compra', icon: cartOutline, show: can('purchases.create') },
   { path: '/clientes', label: 'Clientes', icon: walletOutline, show: can('sales.credit') },
-  { path: '/dinero', label: 'Dinero', icon: statsChartOutline, show: can('reports.view') },
+  { path: '/dinero', label: 'Dinero', icon: cardOutline, show: can('reports.view') },
+  { path: '/ganancias', label: 'Ganancias', icon: statsChartOutline, show: can('reports.view') && can('costs.view') },
   { path: '/vendedores', label: 'Vendedores', icon: peopleOutline, show: session.member?.role === 'owner' },
 ].filter((link) => link.show));
 </script>
