@@ -30,7 +30,7 @@ CI (`.github/workflows/ci.yml`) runs lint, typecheck, tests and build on every p
 
 Target (see ARQUITECTURA.md): offline-first. Every write (sale, purchase, adjustment, payment, cash close) is a new record with a client-generated UUID, stored first in IndexedDB (outbox) and synced with idempotent upserts. **Stock = sum of `stock_movements`**, never an editable number. Every table carries `business_id`.
 
-Folders: `src/models/` pure types + functions (with tests) · `src/db/` IndexedDB + outbox (Fase 3) · `src/sync/` sync engine (Fase 3) · `src/services/` the only code that talks to Supabase (Fase 1) · `src/stores/` Pinia setup stores (read from db/, write via outbox) · `src/views/`, `src/components/`, `src/router/`, `src/theme/`.
+Folders: `src/models/` pure types + functions (with tests) · `src/db/` IndexedDB (pending sales + catalog copy) · `src/sync/` uploads pending sales · `src/services/` the only code that talks to Supabase (Fase 1) · `src/stores/` Pinia setup stores (read from db/, write via outbox) · `src/views/`, `src/components/`, `src/router/`, `src/theme/`.
 
 Everything is counted in units (cans); six-packs and cases are `presentations`.
 
@@ -40,6 +40,7 @@ Notes:
 - Vitest has its own `vitest.config.ts` — don't add a `test` block to `vite.config.ts`.
 - DB access rules: RLS on every table, explicit GRANTs (new tables are not auto-exposed), helpers in the unexposed `private` schema (`es_miembro`, `es_dueno`, `tiene_permiso`). Seller permissions are a list in `members.permissions`; costs must live in separate tables because RLS is per row.
 - Every sale has a customer. `register_sale` creates the customer if new, moves stock and writes the debt atomically; it takes seconds elapsed (not a clock time) so late offline sales respect later counts. Old prices are accepted and recorded next to `list_price`.
+- Sales always go through `src/stores/outbox.ts` (IndexedDB first, then upload); never call `registerSale` from a view. Only sales work offline so far. `isRejected()` in `models/errors.ts` decides retry vs. show-to-user.
 - UI must stay very simple: few visible options, the rest behind "Ver más" / "Más opciones".
 - Stock, purchases, sales and customer ledger are written only through SQL functions (`register_*`, `void_*`, `save_product`), idempotent by client-generated id. Never update or delete movements; a count is authoritative over anything before it.
 - `tests/db/` runs the real migrations in PGlite; add tests there for every new table. Never edit an applied migration — add a new one. The owner runs `supabase login/link/db push --remote` (CLI v3 targets the local stack without `--remote`).

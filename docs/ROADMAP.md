@@ -59,9 +59,10 @@
 - [x] Rebaja, solo para el dueño
 - [x] Lista de ventas y detalle
 - [x] Aplicar la migración `20261225000000_ventas`, regenerar tipos y publicar
-- [ ] Outbox en IndexedDB + sincronización automática + indicador "pendientes por sincronizar"
+- [x] Outbox en IndexedDB + sincronización automática + indicador "pendientes por sincronizar"
 - [x] Anulación de venta con movimiento inverso
-- [ ] Probar: 2 celulares vendiendo en modo avión y luego sincronizando
+- [x] Probar con 2 celulares simulados, sin red y luego sincronizando
+- [ ] Probar con 2 celulares reales en modo avión
 
 ## Fase 4 — Fiados y caja *(1–2 semanas)*
 - [x] Clientes, saldos, abonos e historial (hecho en la Fase 2)

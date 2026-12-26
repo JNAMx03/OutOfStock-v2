@@ -98,6 +98,15 @@ Saldo del cliente = suma de sus movimientos. Ganancia = Σ (precio − costo) gu
 - Cada vendedor ve sus ventas. Las ve todas quien tenga `sales.void` o `reports.view`.
 - Existencias y saldos son vistas (`product_stock`, `customer_balances`) con `security_invoker`: respetan RLS.
 
+### Ventas sin internet
+
+- Toda venta se guarda primero en IndexedDB (`src/db/database.ts`) y después se sube (`src/sync/pushSales.ts`, `src/stores/outbox.ts`), haya señal o no.
+- Se intenta al guardar, al volver la conexión, al reabrir la app y cada 30 segundos mientras falte algo. En orden y con el mismo `id`: no se duplican.
+- Falla de red, sesión vencida o servidor caído: la venta espera. Si la base la **rechaza** (por ejemplo, sin permiso), se muestra con el motivo para reintentar o borrar. Una que solo espera no se puede borrar, porque quizá ya llegó.
+- Cada venta pendiente es de quien la hizo: otra persona en el mismo celular no la ve ni la sube. Cerrar sesión avisa y no la borra.
+- Productos y clientes se descargan completos (son pocos) y se guarda una copia por usuario, sin costos. En pantalla se les descuenta lo pendiente. La copia se borra al cerrar sesión.
+- Lo demás (inventario, compras, abonos, anular) necesita internet.
+
 ### Permisos
 
 El dueño siempre puede todo. A cada vendedor se le guarda una lista en `members.permissions`:
@@ -144,7 +153,7 @@ Precaución del plan gratuito: el proyecto se pausa tras ~1 semana sin actividad
 3. **RLS en todas las tablas**: un usuario solo ve filas cuyo `business_id` está en sus `members`; escrituras de dueño vs. vendedor según rol. Funciones SQL `private.es_miembro`, `private.es_dueno` y `private.tiene_permiso` para no repetir reglas.
 4. **Auth**: Supabase Auth con email + contraseña (y confirmación por email). Tras registrarse y confirmar el correo, la app llama a `create_business`, que crea el `business`, la `store` por defecto y el `member` con rol `owner`. Quien tiene un código llama a `redeem_invitation`.
 5. **Front**: un solo cliente en `src/services/supabase.ts` (`@supabase/supabase-js`). El rol sale de `members`.
-6. **Sync** (Fase 3): la outbox envía con `upsert(..., { onConflict: 'id', ignoreDuplicates: true })`; la descarga pide filas con `updated_at > última_sync`.
+6. **Sync** (Fase 3) ✅ para ventas: ver "Ventas sin internet".
 7. **Respaldo**: exportar con `npx supabase db dump` de forma periódica (o plan Pro cuando el negocio dependa de la app).
 
 ### Estructura de carpetas

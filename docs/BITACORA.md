@@ -5,6 +5,26 @@
 
 ---
 
+## 2026-12-25 — Fase 3, parte 2: vender sin internet
+
+**Qué se hizo** (rama `fase-3-sin-internet`, sin cambios en la base)
+- La venta se guarda en el celular y se sube sola. Ya no hay que esperar la señal.
+- Productos, precios y clientes quedan en el celular, con lo pendiente ya descontado.
+- Avisos en Inicio, Vender y Ventas: cuántas faltan por subir, y cuáles rechazó la base y por qué.
+- Salir con ventas pendientes pide confirmación.
+- Dependencias: `idb` y, solo para pruebas, `fake-indexeddb`.
+
+**Error encontrado por las pruebas:** si el primer intento era sin señal, no se volvía a intentar hasta reabrir la app.
+
+**Cómo se comprobó:** pruebas de la cola y dos celulares simulados (perfiles separados de Edge, con la red cortada). Vendieron a la vez, uno reabrió la app sin señal y, al volver la red, subió todo y la deuda cuadró.
+
+**Límites**
+- Si dos celulares sin señal crean al mismo cliente nuevo, quedan dos fichas.
+- La primera vez hay que abrir Vender con internet, para guardar la copia.
+- Borrar los datos del navegador, o desinstalar la app, borra las ventas que no hayan subido.
+
+---
+
 ## 2026-12-24 — Fase 3, parte 1: Vender (con internet)
 
 **Qué se hizo** (rama `fase-3-ventas`)
