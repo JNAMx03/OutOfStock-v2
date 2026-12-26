@@ -14,7 +14,8 @@
     "typecheck": "vue-tsc -b",
     "lint": "eslint .",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "respaldo": "node scripts/respaldo.mjs"
   },
   "dependencies": {
     "@ionic/vue": "^9.1.1",

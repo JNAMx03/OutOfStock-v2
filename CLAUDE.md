@@ -20,6 +20,7 @@ npm run build        # vue-tsc -b, then vite build -> dist/
 npm run preview      # serve the production build (port 4173)
 npm run typecheck    # vue-tsc -b only
 npm run lint         # eslint . (flat config: eslint.config.js)
+npm run respaldo     # backup of the cloud DB to ~/Respaldos OutOfStock, needs pg_dump 17 (docs/RESPALDO.md)
 npm test             # vitest run (tests/unit + tests/db + tests/functions)
 npm run test:watch   # vitest watch; one file: npx vitest run tests/unit/models/sale.spec.ts
 ```

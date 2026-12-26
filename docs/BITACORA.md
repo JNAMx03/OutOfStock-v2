@@ -5,6 +5,14 @@
 
 ---
 
+## 2026-12-25 — Respaldo de la base
+
+- `npm run respaldo` copia los datos y comprueba que se puedan restaurar. Guía en [RESPALDO.md](RESPALDO.md).
+- `supabase db dump` necesita Docker, que no está instalado. Se usa `pg_dump` directamente, con el acceso temporal que da la sesión de Supabase: no hay que escribir la contraseña de la base.
+- La copia queda fuera del proyecto, porque el repositorio es público.
+
+---
+
 ## 2026-12-25 — Fase 3, parte 2: vender sin internet
 
 **Qué se hizo** (rama `fase-3-sin-internet`, sin cambios en la base)

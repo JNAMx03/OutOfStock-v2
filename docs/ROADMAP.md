@@ -32,7 +32,7 @@
 - [x] Configuración para publicar en Cloudflare (`wrangler.jsonc`)
 - [x] Unir la fase a `main` y publicar en https://outofstock.jnamx03.workers.dev
 - [ ] Instalar la app en un celular y probarla
-- [ ] Respaldo de la base (`supabase db dump`)
+- [x] Comando de respaldo con comprobación: `npm run respaldo` (ver [RESPALDO.md](RESPALDO.md))
 - [ ] Borrar los recursos de AWS que quedaron de la v1 (DynamoDB, Pinpoint, identity pool)
 
 ## Fase 2 — Inventario, clientes y fiados *(rama `fase-2-inventario`)*
