@@ -58,7 +58,7 @@
 - [x] Métodos de pago: efectivo (con vueltas), transferencia, fiado (con abono en el momento)
 - [x] Rebaja, solo para el dueño
 - [x] Lista de ventas y detalle
-- [ ] Aplicar la migración `20261225000000_ventas`, regenerar tipos y publicar
+- [x] Aplicar la migración `20261225000000_ventas`, regenerar tipos y publicar
 - [ ] Outbox en IndexedDB + sincronización automática + indicador "pendientes por sincronizar"
 - [x] Anulación de venta con movimiento inverso
 - [ ] Probar: 2 celulares vendiendo en modo avión y luego sincronizando

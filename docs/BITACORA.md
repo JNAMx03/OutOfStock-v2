@@ -24,7 +24,9 @@
 
 **Cómo se comprobó:** pruebas de base, de lógica y recorrido en navegador como dueña y como vendedora, con la migración real sobre una base en memoria.
 
-**Falta:** aplicar la migración en la nube, regenerar tipos y la parte 2 (vender sin internet).
+La migración ya está aplicada en la nube y los tipos se regeneraron desde ella.
+
+**Falta:** la parte 2 (vender sin internet).
 
 ---
 

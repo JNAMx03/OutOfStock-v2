@@ -92,6 +92,13 @@ export type Database = {
             referencedColumns: ["id", "business_id"]
           },
           {
+            foreignKeyName: "customer_movements_sale_id_business_id_fkey"
+            columns: ["sale_id", "business_id"]
+            isOneToOne: false
+            referencedRelation: "sales"
+            referencedColumns: ["id", "business_id"]
+          },
+          {
             foreignKeyName: "customer_movements_void_of_fkey"
             columns: ["void_of"]
             isOneToOne: true
@@ -449,7 +456,22 @@ export type Database = {
           sale_item_id?: string
           total?: number
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "sale_costs_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sale_costs_sale_item_id_fkey"
+            columns: ["sale_item_id"]
+            isOneToOne: true
+            referencedRelation: "sale_items"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       sale_items: {
         Row: {
@@ -486,7 +508,22 @@ export type Database = {
           sale_id?: string
           units?: number
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "sale_items_product_id_business_id_fkey"
+            columns: ["product_id", "business_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id", "business_id"]
+          },
+          {
+            foreignKeyName: "sale_items_sale_id_business_id_fkey"
+            columns: ["sale_id", "business_id"]
+            isOneToOne: false
+            referencedRelation: "sales"
+            referencedColumns: ["id", "business_id"]
+          },
+        ]
       }
       sales: {
         Row: {
@@ -532,7 +569,29 @@ export type Database = {
           voided_at?: string | null
           voided_by?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "sales_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_customer_id_business_id_fkey"
+            columns: ["customer_id", "business_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id", "business_id"]
+          },
+          {
+            foreignKeyName: "sales_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       stock_movements: {
         Row: {
@@ -594,6 +653,13 @@ export type Database = {
             columns: ["purchase_id", "business_id"]
             isOneToOne: false
             referencedRelation: "purchases"
+            referencedColumns: ["id", "business_id"]
+          },
+          {
+            foreignKeyName: "stock_movements_sale_id_business_id_fkey"
+            columns: ["sale_id", "business_id"]
+            isOneToOne: false
+            referencedRelation: "sales"
             referencedColumns: ["id", "business_id"]
           },
           {
@@ -760,7 +826,6 @@ export type Database = {
         }
         Returns: undefined
       }
-      void_sale: { Args: { p_id: string }; Returns: undefined }
       save_product: {
         Args: {
           p_active: boolean
@@ -788,6 +853,7 @@ export type Database = {
         Returns: undefined
       }
       void_purchase: { Args: { p_id: string }; Returns: undefined }
+      void_sale: { Args: { p_id: string }; Returns: undefined }
     }
     Enums: {
       [_ in never]: never
