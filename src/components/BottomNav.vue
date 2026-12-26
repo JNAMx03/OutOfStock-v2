@@ -1,4 +1,4 @@
-<!-- Menú fijo de abajo. En Vender no sale, para no perder una venta a medias por un toque. -->
+<!-- Menú fijo de abajo. Una venta a medias no se pierde al usarlo: la guarda stores/saleDraft.ts -->
 <template>
   <nav aria-label="Menú principal">
     <a v-for="t in tabs" :key="t.path" :href="t.path" :aria-current="t.path === current ? 'page' : undefined" @click.prevent="go(t.path)">
@@ -17,10 +17,7 @@ const { tabs } = useMenu();
 const ionRouter = useIonRouter();
 
 function go(path: string) {
-  if (path === current) return;
-  // Vender se abre encima y tiene botón de volver; las demás cambian de sección
-  if (path === '/vender') ionRouter.push(path);
-  else ionRouter.navigate(path, 'root', 'push');
+  if (path !== current) ionRouter.navigate(path, 'root', 'push');
 }
 </script>
 

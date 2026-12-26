@@ -1,6 +1,6 @@
 <!-- Vender: qué se lleva, quién compra y cómo paga -->
 <template>
-  <SubPage title="Vender" back="/">
+  <SubPage title="Vender">
     <div v-if="done" class="stack">
       <h1>Venta guardada</h1>
       <p>{{ done.customer }} · {{ formatMoney(done.total) }} · {{ SALE_METHODS[done.method] }}</p>
@@ -25,7 +25,8 @@
         <section>
           <h2>¿Qué se lleva?</h2>
           <ul>
-            <li v-for="r in rows" :key="r.id">
+            <li v-for="r in rows" :key="r.id" :class="{ chosen: quantities[r.id] }">
+              <IconTile :icon="beerOutline" />
               <div class="what">
                 <strong>{{ r.product.name }}</strong>
                 <span>{{ r.name }} · {{ formatMoney(r.price ?? 0) }}</span>
@@ -52,11 +53,12 @@
 
         <section>
           <h2>¿Cómo paga?</h2>
-          <ion-segment v-model="method" aria-label="Cómo paga" :disabled="loading">
-            <ion-segment-button value="cash"><ion-label>Efectivo</ion-label></ion-segment-button>
-            <ion-segment-button value="transfer"><ion-label>Transferencia</ion-label></ion-segment-button>
-            <ion-segment-button v-if="session.can('sales.credit')" value="credit"><ion-label>Fiado</ion-label></ion-segment-button>
-          </ion-segment>
+          <div class="methods" role="group" aria-label="Cómo paga">
+            <button v-for="m in methods" :key="m.key" type="button" :aria-pressed="method === m.key" :disabled="loading" @click="method = m.key">
+              <ion-icon :icon="m.icon" aria-hidden="true" />
+              {{ SALE_METHODS[m.key] }}
+            </button>
+          </div>
           <NumberInput v-if="method === 'cash'" v-model="received" label="¿Con cuánto paga? (opcional)" money :disabled="loading" />
           <p v-if="method === 'cash' && change > 0" class="big">Vueltas: {{ formatMoney(change) }}</p>
           <template v-if="method === 'credit'">
@@ -71,6 +73,7 @@
           </template>
         </section>
       </form>
+      <ion-button v-if="draft.started" expand="block" fill="clear" color="danger" :disabled="loading" @click="draft.reset()">Vaciar esta venta</ion-button>
       <ion-button v-if="loaded" expand="block" fill="clear" router-link="/ventas">Ver ventas</ion-button>
     </template>
 
@@ -86,16 +89,18 @@
 
 <script setup lang="ts">
 import { computed, onUnmounted, ref, watch } from 'vue';
+import { storeToRefs } from 'pinia';
 import { IonButton, IonIcon, IonLabel, IonSegment, IonSegmentButton, IonSpinner, onIonViewWillEnter } from '@ionic/vue';
-import { addOutline, removeOutline } from 'ionicons/icons';
+import { addOutline, beerOutline, bookOutline, cashOutline, phonePortraitOutline, removeOutline } from 'ionicons/icons';
 import CustomerPicker from '@/components/CustomerPicker.vue';
+import IconTile from '@/components/IconTile.vue';
 import FormMessage from '@/components/FormMessage.vue';
 import NumberInput from '@/components/NumberInput.vue';
 import PendingSales from '@/components/PendingSales.vue';
 import SubPage from '@/components/SubPage.vue';
 import { useSubmit } from '@/composables/useSubmit';
 import { readCatalog, writeCatalog, type Catalog } from '@/db/database';
-import { findByName, METHODS, type CustomerAccount, type PaymentMethod } from '@/models/Customer';
+import { findByName, METHODS } from '@/models/Customer';
 import { errorMessage } from '@/models/errors';
 import { formatDateTime, formatMoney } from '@/models/format';
 import { withPendingCustomers, withPendingStock } from '@/models/PendingSale';
@@ -104,6 +109,7 @@ import { SALE_METHODS, subtotal, toLines, unitsOf, validateSale, type SaleDraft,
 import { listCustomers } from '@/services/customers';
 import { listProducts } from '@/services/inventory';
 import { useOutboxStore } from '@/stores/outbox';
+import { useSaleDraftStore } from '@/stores/saleDraft';
 import { useSessionStore } from '@/stores/session';
 
 const session = useSessionStore();
@@ -119,17 +125,14 @@ const customers = computed(() => withPendingCustomers(catalog.value?.customers ?
 const problem = ref('');
 const done = ref<{ customer: string; total: number; method: SaleMethod; change: number; owes: number } | null>(null);
 
-const saleId = ref(crypto.randomUUID());
-const newCustomerId = ref(crypto.randomUUID());
-const quantities = ref<Record<string, number>>({});
-const picked = ref<CustomerAccount | null>(null);
-const newName = ref('');
-const method = ref<SaleMethod>('cash');
-const received = ref<number | null>(null);
-const paid = ref<number | null>(null);
-const paidMethod = ref<PaymentMethod>('cash');
-const discount = ref<number | null>(null);
-const showDiscount = ref(false);
+const draft = useSaleDraftStore();
+const { saleId, newCustomerId, quantities, picked, newName, method, received, paid, paidMethod, discount, showDiscount } = storeToRefs(draft);
+
+const methods = computed(() => [
+  { key: 'cash' as const, icon: cashOutline },
+  { key: 'transfer' as const, icon: phonePortraitOutline },
+  { key: 'credit' as const, icon: bookOutline },
+].filter((m) => m.key !== 'credit' || session.can('sales.credit')));
 
 const rows = computed(() => products.value.flatMap((product) =>
   [...product.presentations].reverse().filter((p) => p.forSale).map((p) => ({ ...p, product }))));
@@ -209,21 +212,12 @@ async function save() {
   };
   // Se guarda en el celular y la subida sigue por detrás: no hay que esperar la señal
   const saved = await submit(() => outbox.add({ id: sale.id, userId, businessId, customerName, sale, soldAt: Date.now(), error: '' }));
-  if (saved) done.value = result;
+  if (!saved) return;
+  done.value = result;
+  draft.reset();
 }
 
 function restart() {
-  saleId.value = crypto.randomUUID();
-  newCustomerId.value = crypto.randomUUID();
-  quantities.value = {};
-  picked.value = null;
-  newName.value = '';
-  method.value = 'cash';
-  received.value = null;
-  paid.value = null;
-  paidMethod.value = 'cash';
-  discount.value = null;
-  showDiscount.value = false;
   problem.value = '';
   done.value = null;
   void load();
@@ -265,6 +259,9 @@ h2 {
 }
 
 ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -274,8 +271,46 @@ li {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding-block: 8px;
-  border-bottom: 1px solid var(--app-line);
+  padding: 10px;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-radius);
+  background: var(--ion-item-background);
+}
+
+li > span {
+  margin: 0;
+}
+
+li.chosen,
+.methods [aria-pressed='true'] {
+  border-color: var(--ion-color-primary);
+  box-shadow: inset 0 0 0 1px var(--ion-color-primary);
+}
+
+.methods {
+  display: grid;
+  gap: 8px;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+}
+
+.methods button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 2px;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-radius);
+  background: var(--ion-item-background);
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+}
+
+.methods ion-icon {
+  color: var(--ion-color-primary);
+  font-size: 1.6rem;
 }
 
 .what {

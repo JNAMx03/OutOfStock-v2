@@ -2,6 +2,7 @@
 // Configuración de Vite: servidor de desarrollo, build de producción y PWA.
 // Las pruebas tienen su propia configuración en vitest.config.ts.
 
+import { readFileSync } from 'node:fs';
 import { fileURLToPath, URL } from 'node:url';
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
@@ -13,7 +14,12 @@ if (process.env.WORKERS_CI && !(process.env.VITE_SUPABASE_URL && process.env.VIT
   throw new Error('Faltan VITE_SUPABASE_URL y VITE_SUPABASE_PUBLISHABLE_KEY en "Build variables and secrets" de Cloudflare');
 }
 
+const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string };
+
 export default defineConfig({
+  // Lo que se ve en Más y en Configuración (src/models/version.ts)
+  define: { __APP_VERSION__: JSON.stringify(version), __BUILD_DATE__: JSON.stringify(new Date().toISOString()) },
+
   plugins: [
     vue(),
     VitePWA({

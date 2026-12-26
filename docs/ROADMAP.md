@@ -80,8 +80,8 @@
 - [x] Descargar las ventas de un mes para Excel (CSV)
 
 ## Diseño — más claro y más bonito *(antes del uso real)*
-- [ ] Parte 1: color azul, menú fijo abajo e Inicio con gráfica de 7 días (rama `diseno-1-inicio`, falta aplicar la migración y publicar)
-- [ ] Parte 2: Vender e Inventario
+- [x] Parte 1: color azul, menú fijo abajo, Inicio con gráfica de 7 días, Más y Configuración
+- [x] Parte 2: Vender e Inventario
 - [ ] Parte 3: Clientes, Dinero y Ganancias
 - [ ] Parte 4: entrada, formularios y detalles
 

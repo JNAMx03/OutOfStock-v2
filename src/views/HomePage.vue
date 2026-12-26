@@ -3,26 +3,26 @@
   <SubPage :title="session.member ? `Hola, ${session.member.displayName}` : 'OutOfStock'">
     <div v-if="session.member" class="stack">
       <PendingSales />
-      <ion-button v-if="can('sales.create')" expand="block" router-link="/vender">
+      <ion-button v-if="can('sales.create') && !canSeeProfit" expand="block" router-link="/vender" router-direction="root">
         <ion-icon slot="start" :icon="cashOutline" aria-hidden="true" />
         Nueva venta
       </ion-button>
-      <HomeCard v-if="products && !products.length && can('products.manage')" to="/inventario/nuevo" :icon="addCircleOutline"
-        title="Crea tu primer producto" text="Nombre, precio y cuántos tienes" />
       <template v-if="today">
         <router-link to="/ganancias" class="today">
           <span>Hoy {{ today.profit < 0 ? 'perdiste' : 'ganaste' }}</span>
           <strong>{{ money(Math.abs(today.profit)) }}</strong>
           <span>Te pagaron {{ money(today.received) }}</span>
         </router-link>
-        <ProfitBars v-if="days.some((d) => Math.round(d.profit) !== 0)" :days="days" />
+        <ProfitBars :days="days" />
       </template>
-      <HomeCard v-if="owed > 0" to="/clientes?ver=deben" :icon="timeOutline" :tone="overdue.length ? 'warning' : 'plain'"
-        :title="`Te deben ${formatMoney(owed)}`" :text="owedText" />
-      <HomeCard v-if="low.length" to="/inventario" :icon="alertCircleOutline" tone="warning"
-        :title="low.length === 1 ? `${low[0]?.name}: ${lowText(low[0])}` : `${low.length} productos por acabarse`"
-        :text="low.length === 1 ? '' : low.map((p) => p.name).join(', ')" />
-      <p v-if="tabs.length === 2 && !more.length">Todavía no hay nada para ti aquí. Pídele permisos al dueño.</p>
+      <HomeCard v-if="customers" to="/clientes?ver=deben" :icon="timeOutline" :tone="overdue.length ? 'warning' : 'plain'" section
+        :title="owed > 0 ? `Te deben ${formatMoney(owed)}` : 'Nadie te debe'" :text="owed > 0 ? owedText : 'Aquí verás los fiados'" />
+      <HomeCard v-if="products && !products.length && can('products.manage')" to="/inventario/nuevo" :icon="addCircleOutline"
+        title="Crea tu primer producto" text="Nombre, precio y cuántos tienes" />
+      <HomeCard v-else-if="products?.length && canSeeStock" to="/inventario" section
+        :icon="low.length ? alertCircleOutline : cubeOutline" :tone="low.length ? 'warning' : 'plain'" :title="stockTitle"
+        :text="low.length > 1 ? low.map((p) => p.name).join(', ') : ''" />
+      <p v-if="tabs.length === 2 && !can('sales.void') && !can('reports.view')">Todavía no hay nada para ti aquí. Pídele permisos al dueño.</p>
     </div>
   </SubPage>
 </template>
@@ -30,7 +30,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { IonButton, IonIcon, onIonViewWillEnter } from '@ionic/vue';
-import { addCircleOutline, alertCircleOutline, cashOutline, timeOutline } from 'ionicons/icons';
+import { addCircleOutline, alertCircleOutline, cashOutline, cubeOutline, timeOutline } from 'ionicons/icons';
 import HomeCard from '@/components/HomeCard.vue';
 import PendingSales from '@/components/PendingSales.vue';
 import ProfitBars from '@/components/ProfitBars.vue';
@@ -50,31 +50,35 @@ const DAYS = 7;
 const session = useSessionStore();
 const outbox = useOutboxStore();
 const { can } = session;
-const { tabs, more, canSeeStock, canSeeProfit } = useMenu();
+const { tabs, canSeeStock, canSeeProfit } = useMenu();
 // Un abono parcial puede dar centavos
 const money = (amount: number) => formatMoney(Math.round(amount));
 
-const customers = ref<CustomerAccount[]>([]);
+const customers = ref<CustomerAccount[] | null>(null);
 const products = ref<StockedProduct[] | null>(null);
 const days = ref<DayProfit[]>([]);
 const today = computed(() => days.value.at(-1));
 
-const owed = computed(() => totalOwed(customers.value));
-const overdue = computed(() => customers.value.filter((c) => isOverdue(c)));
+const owed = computed(() => totalOwed(customers.value ?? []));
+const overdue = computed(() => (customers.value ?? []).filter((c) => isOverdue(c)));
 const owedText = computed(() => {
   const [first, ...rest] = overdue.value;
   if (!first) return 'Toca para ver quiénes';
   return `${rest.length ? `${rest.length + 1} clientes llevan` : `${first.name} lleva`} ${OVERDUE_DAYS} días o más sin abonar`;
 });
 const low = computed(() => (canSeeStock.value ? products.value ?? [] : []).filter((p) => p.active && (p.units <= 0 || isLow(p))));
-const lowText = (p?: StockedProduct) => (p && p.units > 0 ? 'queda poco' : 'agotado');
+const stockTitle = computed(() => {
+  const [first, ...rest] = low.value;
+  if (!first) return 'Inventario al día';
+  return rest.length ? `${rest.length + 1} productos por acabarse` : `${first.name}: ${first.units > 0 ? 'queda poco' : 'agotado'}`;
+});
 
 /** Todo esto es un resumen: sin internet se deja lo que había, sin molestar */
 async function load() {
   const businessId = session.member?.businessId;
   if (!businessId) return;
   await Promise.all([
-    can('sales.credit') ? listCustomers(businessId).then((r) => { customers.value = r; }) : (customers.value = []),
+    can('sales.credit') ? listCustomers(businessId).then((r) => { customers.value = r; }) : (customers.value = null),
     canSeeStock.value || can('products.manage') ? listProducts(businessId).then((r) => { products.value = r; }) : (products.value = null),
     canSeeProfit.value ? loadDays(businessId) : (days.value = []),
   ].map((task) => Promise.resolve(task).catch((e: unknown) => console.warn(e))));
@@ -99,14 +103,16 @@ watch(() => outbox.sales.length, load);
 .today {
   display: flex;
   flex-direction: column;
-  padding: 16px;
+  padding: 14px;
+  border: 1px solid var(--app-line);
   border-radius: var(--app-radius);
-  background: #0c447c;
-  color: #fff;
+  background: var(--ion-item-background);
+  color: var(--app-muted);
   text-decoration: none;
 }
 
 .today strong {
+  color: var(--ion-text-color, #000);
   font-size: 2.2rem;
   line-height: 1.2;
 }

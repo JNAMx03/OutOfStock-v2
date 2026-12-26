@@ -5,6 +5,23 @@
 
 ---
 
+## 2026-12-26 — Diseño, parte 2: Vender, Stock y Configuración
+
+**Por qué:** el dueño vio la parte 1 y no se parecía a la muestra: sin datos faltaban la gráfica y las tarjetas, y Vender no tenía menú.
+
+**Qué se hizo** (misma rama, versión 0.2.0, sin cambios en la base)
+- Inicio siempre muestra la gráfica y las tarjetas, aunque estén en cero.
+- Vender: menú abajo, tarjetas con icono y formas de pago con icono.
+- Inventario ("Stock" en el menú): barra por cerveza, comparada con la que más hay, y botón de registrar compra.
+- Más, por grupos: Cuentas, Negocio y App. Abajo sale la versión.
+- **Configuración**: nombre del negocio (solo dueño), apariencia clara u oscura, cambiar contraseña, versión y buscar actualización.
+
+**Decisión:** la venta a medias se guarda en `stores/saleDraft.ts`. Así el menú en Vender no la borra. Se limpia al guardar, con "Vaciar esta venta" o si entra otra persona. No sobrevive a cerrar la app.
+
+**Cómo se comprobó:** 1 prueba nueva y un recorrido simulado, vacío y con datos, claro y oscuro. Falta en celulares reales.
+
+---
+
 ## 2026-12-26 — Diseño, parte 1: azul, menú e Inicio
 
 **Qué se hizo** (rama `diseno-1-inicio`, migración `20261229000000_ganancias_por_dia.sql`)
@@ -14,7 +31,7 @@
 - Color azul `#185fa5` elegido por el dueño, también en modo oscuro.
 
 **Decisiones**
-- El menú no sale en Vender: un toque por error borraría una venta a medias.
+- El menú no salía en Vender, para no perder una venta a medias (cambió en la parte 2).
 - `profit_by_day` trae los 7 días en una consulta y usa `profit_report`, para no repetir las reglas de la ganancia.
 - La gráfica es propia, sin librerías: la app no pesa más. Al tocar una barra se lee su cifra.
 

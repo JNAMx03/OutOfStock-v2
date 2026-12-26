@@ -124,6 +124,12 @@ export async function createBusiness(businessName: string, displayName: string):
   if (error) throw error;
 }
 
+export async function renameBusiness(businessId: string, name: string): Promise<void> {
+  // select + single: si las reglas no dejan, falla en vez de no hacer nada en silencio
+  const { error } = await supabase.from('businesses').update({ name }).eq('id', businessId).select('id').single();
+  if (error) throw error;
+}
+
 export async function redeemInvitation(code: string, displayName: string): Promise<void> {
   const { error } = await supabase.rpc('redeem_invitation', { p_code: code, p_display_name: displayName });
   if (error) throw error;

@@ -1,5 +1,5 @@
 /* Colores y formas de la app. Lo que no está aquí usa los valores de Ionic.
-   El modo oscuro lo pone el celular; Ionic trae sus grises en dark.system.css. */
+   El modo oscuro lo enciende useTheme.ts; Ionic trae sus grises en dark.class.css. */
 
 :root {
   --ion-color-primary: #185fa5;
@@ -20,30 +20,28 @@
   --app-radius: 14px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    /* Más claro, para que se lea sobre fondo oscuro */
-    --ion-color-primary: #7ab4ee;
-    --ion-color-primary-rgb: 122, 180, 238;
-    --ion-color-primary-contrast: #0b1f33;
-    --ion-color-primary-contrast-rgb: 11, 31, 51;
-    --ion-color-primary-shade: #6b9ed1;
-    --ion-color-primary-tint: #87bcf0;
+.ion-palette-dark {
+  /* Más claro, para que se lea sobre fondo oscuro */
+  --ion-color-primary: #7ab4ee;
+  --ion-color-primary-rgb: 122, 180, 238;
+  --ion-color-primary-contrast: #0b1f33;
+  --ion-color-primary-contrast-rgb: 11, 31, 51;
+  --ion-color-primary-shade: #6b9ed1;
+  --ion-color-primary-tint: #87bcf0;
 
-    --app-line: #383c42;
-    --app-muted: #a9b1bb;
-  }
+  --app-line: #383c42;
+  --app-muted: #a9b1bb;
+}
 
-  :root.ios {
-    --ion-item-background: #1c1c1e;
-    --ion-toolbar-background: #1c1c1e;
-  }
+.ion-palette-dark.ios {
+  --ion-item-background: #1c1c1e;
+  --ion-toolbar-background: #1c1c1e;
+}
 
-  /* La barra de arriba sigue siendo azul oscuro */
-  ion-header ion-toolbar.ion-color-primary {
-    --ion-color-base: #0c447c !important;
-    --ion-color-contrast: #ffffff !important;
-  }
+/* La barra de arriba sigue siendo azul oscuro */
+.ion-palette-dark ion-header ion-toolbar.ion-color-primary {
+  --ion-color-base: #0c447c !important;
+  --ion-color-contrast: #ffffff !important;
 }
 
 ion-toolbar {

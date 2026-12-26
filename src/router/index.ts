@@ -32,6 +32,11 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/views/MorePage.vue'),
   },
   {
+    path: '/configuracion',
+    name: 'Settings',
+    component: () => import('@/views/SettingsPage.vue'),
+  },
+  {
     path: '/login',
     name: 'Login',
     component: () => import('@/views/auth/LoginPage.vue'),

@@ -1,6 +1,7 @@
 <!-- Últimas compras, con opción de anular una mal registrada -->
 <template>
   <SubPage title="Compras" back="/mas">
+    <ion-button v-if="session.can('purchases.create')" expand="block" router-link="/compras/nueva">Registrar compra</ion-button>
     <FormMessage :text="error" />
     <ion-button v-if="error" expand="block" fill="outline" @click="load">Reintentar</ion-button>
     <ion-spinner v-if="loading && !loaded" aria-label="Cargando" />

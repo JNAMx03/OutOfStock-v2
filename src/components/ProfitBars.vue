@@ -1,13 +1,15 @@
 <!-- Gráfica de ganancia por día. Al tocar una barra se lee su cifra; empieza en hoy. -->
 <template>
   <section>
-    <h2>Últimos {{ days.length }} días</h2>
-    <p aria-live="polite">{{ name(chosen, 'long') }}: <strong>{{ describe(days[chosen]) }}</strong></p>
+    <h2>Ganancia de los últimos {{ days.length }} días</h2>
+    <p v-if="empty">Aquí verás cuánto ganas cada día.</p>
+    <p v-else aria-live="polite">{{ name(chosen, 'long') }}: <strong>{{ describe(days[chosen]) }}</strong></p>
     <div class="bars">
       <button v-for="(d, i) in days" :key="d.day.getTime()" type="button" :aria-pressed="i === chosen"
         :aria-label="`${name(i, 'long')}: ${describe(d)}`" @click="chosen = i">
         <span class="plot">
           <span class="bar" :class="{ loss: d.profit < 0 }" :style="place(d.profit)" />
+          <span v-if="i === chosen && d.profit > 0" class="value" :style="{ bottom: `${topOf(d.profit)}%` }">{{ short(d.profit) }}</span>
           <span class="zero" :style="{ bottom: `${zero}%` }" />
         </span>
         <span class="day">{{ name(i, 'short') }}</span>
@@ -32,6 +34,12 @@ const place = (profit: number) => ({
   bottom: `${((Math.min(0, profit) - low.value) / span.value) * 100}%`,
   height: `${(Math.abs(profit) / span.value) * 100}%`,
 });
+
+const topOf = (profit: number) => ((profit - low.value) / span.value) * 100;
+const empty = computed(() => days.every((d) => Math.round(d.profit) === 0));
+/** 42500 → "42,5k": cabe encima de la barra */
+const short = (amount: number) => (amount < 1000 ? String(Math.round(amount))
+  : `${(amount / 1000).toLocaleString('es-CO', { maximumFractionDigits: amount < 100_000 ? 1 : 0 })}k`);
 
 function name(i: number, size: 'long' | 'short'): string {
   if (i === days.length - 1) return 'Hoy';
@@ -92,6 +100,7 @@ button {
   position: relative;
   display: block;
   height: 110px;
+  margin-top: 20px;
 }
 
 .bar {
@@ -102,6 +111,14 @@ button {
   background: var(--ion-color-primary);
   opacity: 0.45;
   transform: translateX(-50%);
+}
+
+.value {
+  position: absolute;
+  right: 0;
+  left: 0;
+  padding-bottom: 2px;
+  color: var(--ion-text-color, #000);
 }
 
 .loss {

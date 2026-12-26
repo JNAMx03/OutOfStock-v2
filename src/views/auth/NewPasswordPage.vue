@@ -6,6 +6,7 @@
       <ion-button type="submit" expand="block" :disabled="loading">
         {{ loading ? 'Guardando…' : 'Guardar y entrar' }}
       </ion-button>
+      <ion-button v-if="!session.user?.mustChangePassword" expand="block" fill="clear" router-link="/" router-direction="root">Ahora no</ion-button>
     </form>
   </AuthLayout>
 </template>

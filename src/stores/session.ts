@@ -147,11 +147,18 @@ export const useSessionStore = defineStore('session', () => {
   const createBusiness = (businessName: string, displayName: string) =>
     join(() => auth.createBusiness(businessName, displayName));
 
+  async function renameBusiness(name: string): Promise<void> {
+    if (!member.value) return;
+    await auth.renameBusiness(member.value.businessId, name);
+    member.value = { ...member.value, businessName: name };
+    saveCache();
+  }
+
   const redeemInvitation = (code: string, displayName: string) =>
     join(() => auth.redeemInvitation(code, displayName));
 
   return {
     user, member, status, can, start, refreshMember,
-    signIn, signOut, changePassword, createBusiness, redeemInvitation,
+    signIn, signOut, changePassword, createBusiness, redeemInvitation, renameBusiness,
   };
 });

@@ -6,6 +6,7 @@ import { createPinia } from 'pinia';
 
 import App from './App.vue';
 import router from './router';
+import { startTheme } from './composables/useTheme';
 
 /* CSS base que Ionic necesita para funcionar */
 import '@ionic/vue/css/core.css';
@@ -19,11 +20,13 @@ import '@ionic/vue/css/flex-utils.css';
 import '@ionic/vue/css/display.css';
 import '@ionic/vue/css/text-alignment.css';
 
-/* Modo oscuro según el sistema del celular */
-import '@ionic/vue/css/palettes/dark.system.css';
+/* Modo oscuro: lo enciende useTheme.ts */
+import '@ionic/vue/css/palettes/dark.class.css';
 
 /* Colores de la app */
 import './theme/variables.css';
+
+startTheme();
 
 // Pinia va antes que el router: el guard de rutas usa la sesión
 const app = createApp(App).use(IonicVue).use(createPinia()).use(router);
